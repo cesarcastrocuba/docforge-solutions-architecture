@@ -1,0 +1,6 @@
+id,action,type,priority,owner,due,status,ticket
+AI-01,Alert on consumer lag per partition instead of the consumer group average,detect,p0,Alerting team lead,2026-12-05,done,TEL-101
+AI-02,Rate-limit each device identifier at ingestion,prevent,p0,Streaming platform lead,2026-12-02,done,TEL-102
+AI-03,Key gateway measurements by gateway and sensor so one gateway spreads over partitions,prevent,p1,Streaming platform lead,2027-01-15,open,TEL-103
+AI-04,Add a hot-partition load test with reconnecting gateways to the release checks,prevent,p1,Alerting team lead,2027-01-15,open,TEL-104
+AI-05,Roll out gateway firmware in rings with a lag check between rings,mitigate,p2,Fleet operations lead,2027-01-31,open,TEL-105

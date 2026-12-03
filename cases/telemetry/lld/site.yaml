@@ -1,0 +1,5 @@
+summary: "How the alerting processor consumes, replays and survives poison messages."
+section: "A.3"
+shows:
+  - "A component diagram, a replay sequence and a Google Cloud deployment"
+  - "Requirement traceability generated from a CSV file"

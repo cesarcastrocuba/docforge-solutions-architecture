@@ -1,0 +1,6 @@
+criterion,group,weight,Synchronous ingestion,Message queue,Partitioned event stream
+Burst absorption,Performance Efficiency,25,1,4,5
+Per-device ordering,Functional Suitability,20,4,2,5
+Replay and backfill,Functional Suitability,20,1,1,5
+Operational effort,Maintainability,20,5,4,2
+Consistency for readers,Functional Suitability,15,5,3,3

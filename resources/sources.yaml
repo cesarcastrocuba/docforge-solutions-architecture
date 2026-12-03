@@ -68,3 +68,19 @@ sources:
       - "Backup and restore: hours RTO, hours RPO"
       - "Active-active: near zero RTO and RPO"
       - "Backups that have never been restored are unverified recovery plans"
+  - id: telemetry-handbook-a3
+    title: "Solutions Architecture Handbook, Appendix A.3: Streaming telemetry platform"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-03"
+    url: "https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.0.3/manuscript/appendices/appendix-a-worked-architecture-cases.qmd"
+    facts:
+      - "Millions of devices emit measurements"
+      - "end-to-end lag SLOs"
+  - id: telemetry-handbook-10-1-6
+    title: "Solutions Architecture Handbook, Section 10.1.6: Event streaming, partitioning and replay"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-03"
+    url: "https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.0.3/manuscript/chapters/ch10-integration-architecture.qmd"
+    facts:
+      - "order within a partition, not across the whole stream"
+      - "a replay test that rebuilds a projection to the same state"

@@ -1,0 +1,49 @@
+# Figures the handbook does not give. Each one is illustrative and needs the
+# author's approval before a document uses it (status: proposed -> approved).
+case: telemetry
+assumptions:
+  - id: fleet-size
+    value: "2 million devices, one measurement every 10 seconds each (about 200,000 measurements per second)"
+    used_in: [data-architecture, lld]
+    why: "The handbook says millions of devices; the rate sizes the partitions."
+    status: proposed
+  - id: partitions
+    value: "256 partitions keyed by device identifier"
+    used_in: [lld]
+    why: "The handbook says to choose partition keys by ordering needs and skew risk, not how many."
+    status: proposed
+  - id: retention
+    value: "7 days on the streams; raw measurements archived for 2 years; history kept 5 years in the analytical store; alerts kept 90 days"
+    used_in: [data-architecture, lld]
+    why: "The handbook asks for bounded retention matched to the backfill need, not its length."
+    status: proposed
+  - id: lag-slo
+    value: "end-to-end alert lag under 30 seconds for 99% of measurements"
+    used_in: [lld]
+    why: "The handbook asks for end-to-end lag SLOs, not their value."
+    status: proposed
+  - id: gcp-placement
+    value: "Google Cloud products in the deployment view, in region europe-west1: GKE, Bigtable, BigQuery, Cloud Storage, Cloud Monitoring"
+    used_in: [lld]
+    why: "The handbook leaves products open; Google Cloud is one illustration."
+    status: proposed
+  - id: evaluation-scores
+    value: "weights and scores of the technology evaluation"
+    used_in: [tech-eval]
+    why: "Scores are a judgement for the example, following the handbook's trade-offs."
+    status: proposed
+  - id: incident
+    value: "the hot-partition incident: its dates, times, durations, affected devices and action items"
+    used_in: [postmortem, deck]
+    why: "The handbook names skew as the risk; the incident shows it happening and is invented."
+    status: proposed
+  - id: data-owners
+    value: "data domains, owners, stewards and classifications"
+    used_in: [data-architecture]
+    why: "The handbook gives no organisation."
+    status: proposed
+  - id: document-dates
+    value: "dates and versions in document control"
+    used_in: [data-architecture, tech-eval, lld, postmortem, deck]
+    why: "The handbook gives no dates; the examples use 2026-12 dates."
+    status: proposed

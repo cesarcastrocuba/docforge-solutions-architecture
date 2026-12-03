@@ -1,0 +1,4 @@
+summary: "Why partitioned streams rather than synchronous ingestion or a queue."
+section: "A.3"
+shows:
+  - "A weighted scoring matrix generated from a CSV file"

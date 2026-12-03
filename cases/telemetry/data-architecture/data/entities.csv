@@ -1,0 +1,7 @@
+entity,domain,owner,steward,classification,system_of_record,retention,quality_dimensions
+Device,Fleet,Fleet product owner,Device registry team,internal,Device registry,Life of the device,"Uniqueness; Completeness"
+Measurement,Telemetry,Telemetry product owner,Streaming platform team,internal,Measurement stream,7 days in the stream; 5 years in the analytical store,"Timeliness; Validity; Completeness"
+Measurement schema,Telemetry,Telemetry product owner,Streaming platform team,internal,Schema registry,Every version kept,"Consistency"
+Alert rule,Alerting,Operations lead,Alerting team,internal,Alert rule store,Until retired,"Accuracy; Consistency"
+Alert,Alerting,Operations lead,Alerting team,internal,Hot store,90 days,"Timeliness; Accuracy"
+Device customer link,Fleet,Fleet product owner,Device registry team,confidential,Device registry,Life of the contract,"Accuracy; Uniqueness"

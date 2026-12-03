@@ -1,0 +1,5 @@
+summary: "Which data the platform holds, who owns it, how it flows and how long it is kept."
+section: "A.3"
+shows:
+  - "A data-flow diagram from devices to the hot and analytical stores"
+  - "Ownership and catalog tables generated from a CSV file"

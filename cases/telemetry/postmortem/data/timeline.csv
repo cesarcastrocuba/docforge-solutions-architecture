@@ -1,0 +1,10 @@
+time,event,source
+2026-11-24T06:10:00+00:00,A gateway firmware update starts rolling out to the fleet,deploy log
+2026-11-24T06:42:00+00:00,Updated gateways reconnect and resend their buffered measurements under one device identifier each,ingestion metrics
+2026-11-24T06:45:00+00:00,One stream partition receives far more measurements than the others; its consumer starts falling behind,partition metrics
+2026-11-24T07:05:00+00:00,Operators notice alerts arriving late for devices in one customer site,operator report
+2026-11-24T07:12:00+00:00,On-call engineer finds lag on a single partition; the consumer group average looks normal,on-call notes
+2026-11-24T07:20:00+00:00,Firmware rollout paused,deploy log
+2026-11-24T07:31:00+00:00,Ingestion rate limit applied to the gateway identifiers,change record
+2026-11-24T08:15:00+00:00,Partition lag back inside the objective,partition metrics
+2026-11-24T09:30:00+00:00,Backlog fully drained and alert state checked against a replay,on-call notes
