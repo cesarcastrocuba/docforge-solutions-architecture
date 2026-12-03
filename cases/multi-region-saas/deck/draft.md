@@ -62,7 +62,7 @@ Kicker: 2 · Regions
 type: deployment
 id: fig-deck-regions
 title: "Regions and planes"
-alt: "Global DNS routes EU tenants to the EU application plane and, after failover, to the EU warm standby; US tenants go to the US application plane; both planes send daily backups to an isolated backup account."
+alt: "Global DNS routes EU tenants to the EU application plane and, after failover, to the EU warm standby; UK tenants go to the UK application plane; both planes send daily backups to an isolated backup account."
 orientation: landscape
 spacing: auto
 contrast: aa
@@ -84,7 +84,7 @@ Kicker: 2 · Strategy per capability
 | Capability | Strategy | Recovery time | Data loss |
 | :--- | :--- | :--- | :--- |
 | EU records {.highlight} | Warm standby | Minutes | Seconds to minutes |
-| US records | Backup and restore | Hours | Hours |
+| UK records | Point-in-time restore | Hours | Minutes |
 | Tenant management | Backup and restore | Hours | Hours |
 | Imports and exports | Backup and restore | Hours | Hours |
 
@@ -121,13 +121,13 @@ Backups never restored are unverified recovery plans
 
 <!-- layout: cards -->
 Kicker: 3 · Drills
-# EU failover passes; the US restore needs work
+# EU failover passes; the UK restore needs work
 
 ## EU regional failover
 - Passed (illustrative)
 - Recovery time and data loss measured
 
-## US restore
+## UK restore
 - Failed: took longer than its objective (illustrative)
 - Automate the manual rebuild steps, then repeat
 
@@ -136,10 +136,10 @@ Kicker: 3 · Drills
 - Tested under tenant traffic
 
 Note:
-The risk register tracks the slow US restore as an issue and its manual rebuild steps as technical debt.
+The risk register tracks the slow UK restore as an issue and its manual rebuild steps as technical debt.
 
 ---
 
 <!-- layout: closing -->
 # Recover by tier, keep data at home, measure every claim
-Next: automate the US rebuild and repeat its drill
+Next: automate the UK rebuild and repeat its drill

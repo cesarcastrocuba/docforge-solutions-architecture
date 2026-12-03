@@ -3,20 +3,20 @@
 case: multi-region-saas
 assumptions:
   - id: regions
-    value: "an EU primary region, an EU secondary region and one US region, on one cloud provider"
+    value: "an EU primary region, an EU secondary region and one UK region, on one cloud provider"
     used_in: [reference-arch, bcdr, tco, deck]
     why: "The handbook asks for tenant-specific data placement, not for a region list."
     status: proposed
   - id: tenant-counts
-    value: "120 EU tenants and 30 US tenants"
+    value: "120 EU tenants and 30 UK tenants"
     used_in: [reference-arch, tco]
     why: "Sizes the pooled application plane and the cost model."
     status: proposed
   - id: recovery-objectives
-    value: "EU records: RTO 1 h, RPO 5 min; global DNS routing: RTO 15 min, RPO 0; US records: RTO 8 h, RPO 24 h; tenant management: RTO 8 h, RPO 1 h; imports and exports: RTO 24 h, RPO 24 h"
+    value: "EU records: RTO 1 h, RPO 5 min; global DNS routing: RTO 15 min, RPO 0; UK records: RTO 4 h, RPO 15 min (point-in-time restore); tenant management: RTO 8 h, RPO 1 h; imports and exports: RTO 24 h, RPO 24 h"
     used_in: [bcdr, reference-arch, risk-register, deck]
     why: "The handbook says each tenant has defined RTO and RPO but gives none; the values sit inside the ranges of its Table 12.8 for the chosen strategies."
-    status: proposed
+    status: approved
   - id: mtpd
     value: "maximum tolerable period of disruption per capability (4 h to 72 h)"
     used_in: [bcdr]

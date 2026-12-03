@@ -4,14 +4,14 @@ type: infra-model
 id: saas
 title: Tenant records platform
 zones:
-  - {id: provider, label: Cloud provider, kind: cloud, description: "One provider, three regions", contains: [eu-primary, eu-secondary, us-region, backup-account]}
+  - {id: provider, label: Cloud provider, kind: cloud, description: "One provider, three regions", contains: [eu-primary, eu-secondary, uk-region, backup-account]}
   - {id: eu-primary, label: EU primary region, kind: region, contains: [control-net, eu-app-net]}
   - {id: control-net, label: Control plane, kind: network, description: Manages tenants, contains: [tenant-mgmt, config-store, onboarding]}
   - {id: eu-app-net, label: EU application plane, kind: network, description: Serves EU tenants, contains: [eu-edge, eu-api, eu-workers, eu-db, eu-queue]}
   - {id: eu-secondary, label: EU secondary region, kind: region, contains: [eu-standby-net]}
   - {id: eu-standby-net, label: EU warm standby, kind: network, description: Promoted on failover, contains: [eu2-api, eu2-db]}
-  - {id: us-region, label: US region, kind: region, contains: [us-app-net]}
-  - {id: us-app-net, label: US application plane, kind: network, description: Serves US tenants, contains: [us-api, us-db]}
+  - {id: uk-region, label: UK region, kind: region, contains: [uk-app-net]}
+  - {id: uk-app-net, label: UK application plane, kind: network, description: Serves UK tenants, contains: [uk-api, uk-db]}
   - {id: backup-account, label: Isolated backup account, kind: network, description: Separate credentials and keys, contains: [vault]}
 elements:
   - {id: users, kind: person, label: Tenant users, description: Staff of regulated tenants}
@@ -27,15 +27,15 @@ elements:
   - {id: eu-db, kind: store, label: EU tenant database, technology: Managed relational, description: Primary for EU tenants}
   - {id: eu2-api, kind: workload, label: EU standby API, technology: Containers, description: Scaled down until failover}
   - {id: eu2-db, kind: store, label: EU replica database, technology: Managed relational, description: Asynchronous replica}
-  - {id: us-api, kind: workload, label: US records API, technology: Containers, description: Serves US tenants}
-  - {id: us-db, kind: store, label: US tenant database, technology: Managed relational, description: US data stays in the US}
+  - {id: uk-api, kind: workload, label: UK records API, technology: Containers, description: Serves UK tenants}
+  - {id: uk-db, kind: store, label: UK tenant database, technology: Managed relational, description: UK data stays in the UK}
   - {id: vault, kind: store, label: Backup vault, technology: Immutable backups, description: Separate account and keys}
 relations:
   - {from: users, to: dns, label: Sign in and use, technology: HTTPS}
   - {from: users, to: idp, label: Authenticate, technology: SAML or OIDC}
   - {from: dns, to: eu-edge, label: EU tenants, technology: HTTPS 443}
   - {from: dns, to: eu2-api, label: After failover, technology: HTTPS 443}
-  - {from: dns, to: us-api, label: US tenants, technology: HTTPS 443}
+  - {from: dns, to: uk-api, label: UK tenants, technology: HTTPS 443}
   - {from: eu-edge, to: eu-api, label: Requests, technology: HTTPS}
   - {from: eu-api, to: eu-db, label: Reads and writes, technology: SQL}
   - {from: eu-api, to: eu-queue, label: Long jobs, technology: Queue API}
@@ -43,9 +43,9 @@ relations:
   - {from: eu-workers, to: eu-db, label: Writes results, technology: SQL}
   - {from: eu-db, to: eu2-db, label: Replicates, technology: Asynchronous}
   - {from: eu2-api, to: eu2-db, label: Reads and writes, technology: SQL}
-  - {from: us-api, to: us-db, label: Reads and writes, technology: SQL}
+  - {from: uk-api, to: uk-db, label: Reads and writes, technology: SQL}
   - {from: eu-db, to: vault, label: Daily backup, technology: Snapshot copy}
-  - {from: us-db, to: vault, label: Daily backup, technology: Snapshot copy}
+  - {from: uk-db, to: vault, label: Daily backup, technology: Snapshot copy}
   - {from: tenant-mgmt, to: config-store, label: Versions settings, technology: HTTPS}
   - {from: tenant-mgmt, to: onboarding, label: Starts runs, technology: HTTPS}
   - {from: onboarding, to: eu-db, label: Creates tenant, technology: SQL}

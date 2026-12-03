@@ -38,7 +38,7 @@ Every amount in this document is illustrative. The handbook compares recovery st
 # Scope and Assumptions {#sec-scope_and_assumptions}
 
 - **In scope:** the costs that differ between the two strategies for the EU records service: capacity in the EU secondary region, replication traffic, the engineering to build the strategy, and the drills that prove it.
-- **Out of scope:** the EU primary region, the US region and the control plane, which are the same in both scenarios.
+- **Out of scope:** the EU primary region, the UK region and the control plane, which are the same in both scenarios.
 - **Benefit:** the outage cost each strategy avoids, estimated from the recovery time and data loss it allows.
 - The amounts, the horizon and the discount rate are illustrative and listed in the case's assumptions.
 

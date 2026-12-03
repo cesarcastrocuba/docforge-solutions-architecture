@@ -6,49 +6,54 @@ assumptions:
     value: "3 seconds"
     used_in: [interface-spec, sad]
     why: "Client timeout for one authorization call; leaves room inside the 2-second acknowledgment because payment runs after the acknowledgment."
-    status: proposed
+    status: approved
   - id: outbox-age-objective
     value: "30 seconds"
     used_in: [adr, readiness]
     why: "Objective for the age of the oldest unpublished outbox row; ADR-021's review trigger refers to it."
-    status: proposed
+    status: approved
   - id: reconciliation-interval
     value: "5 minutes"
     used_in: [sad, readiness]
     why: "How often reconciliation queries the provider for PAYMENT_PENDING orders."
-    status: proposed
+    status: approved
   - id: credential-rotation
     value: "90 days"
     used_in: [interface-spec, threat-model]
     why: "Rotation period of the mutual-TLS client certificate for PAYMENT-AUTH-v1."
-    status: proposed
+    status: approved
   - id: threat-ratings
     value: "likelihood and impact per threat (low, medium, high)"
     used_in: [threat-model]
     why: "Ratings are a judgement for the example, not measurements."
-    status: proposed
+    status: approved
   - id: document-dates
     value: "dates and versions in document control"
     used_in: [sad, adr, threat-model, interface-spec, readiness]
     why: "The handbook gives no dates; the examples use 2026-12 dates."
-    status: proposed
+    status: approved
   - id: azure-placement
     value: "Azure products in the deployment view"
     used_in: [sad]
     why: "The handbook leaves cloud products open; Azure is one illustration."
-    status: proposed
+    status: approved
+  - id: recovery-tier
+    value: "orders and payments are tier 0: RTO 15 min, RPO 1 min"
+    used_in: [sad]
+    why: "Typical tier-0 targets for payment and order data; the handbook gives no values."
+    status: approved
   - id: provider-sla
-    value: "availability 99.9%, p95 latency 800 ms"
+    value: "availability 99.95% per month, p95 latency 1 s"
     used_in: [interface-spec]
     why: "The handbook states no provider service levels; these are typical of a card provider contract."
-    status: proposed
+    status: approved
   - id: provider-throughput
     value: "500 authorizations per second"
     used_in: [interface-spec]
     why: "Follows from the handbook's 500 order submissions per second at peak, one attempt per order."
-    status: proposed
+    status: approved
   - id: readiness-results
     value: "status, risk, owner and due date of each readiness item"
     used_in: [readiness]
     why: "The handbook gives the verification plan, not its results; the statuses show how a review reads."
-    status: proposed
+    status: approved

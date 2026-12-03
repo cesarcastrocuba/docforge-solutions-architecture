@@ -10,8 +10,8 @@ consumers:
 style: "rest"
 contract: "contracts/payment-auth.yaml"
 sla:
-  availability: "99.9% (illustrative)"
-  latency_p95_ms: 800
+  availability: "99.95% (illustrative)"
+  latency_p95_ms: 1000
   throughput: "500 authorizations per second at peak"
 language: "en"
 date: "2026-12-02"

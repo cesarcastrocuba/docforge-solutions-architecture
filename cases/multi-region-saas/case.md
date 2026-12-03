@@ -9,7 +9,7 @@ source:
 
 # Multi-region SaaS resilience
 
-A B2B SaaS platform keeps records for regulated tenants in Europe and the United States. Each
+A B2B SaaS platform keeps records for regulated tenants in the European Union and the United Kingdom. Each
 tenant has defined recovery time and recovery point objectives, its data must stay in its home
 region, and auditors ask for evidence of isolation and recovery.
 

@@ -40,7 +40,7 @@ This reference architecture sets the building blocks that every regional deploym
 
 The platform serves regulated tenants across regions with defined RTO and RPO, tenant isolation and auditability requirements [@mrsaas-handbook-a2]. Three needs shape the design:
 
-- each tenant's data stays in its home region;
+- each tenant's data stays in its home region: EU tenants' in the EU and UK tenants' in the UK, each under its own data-protection law;
 - a failure in tenant management must not stop the tenants already running;
 - recovery objectives differ by capability, so one strategy for the whole platform either costs too much or recovers too slowly.
 
@@ -106,13 +106,13 @@ relations:
   - {from: onboarding, to: db, label: "Creates tenant", technology: "SQL"}
 ```
 
-@fig-level-2 opens the provider: the EU primary region holds the control plane and the EU application plane, the EU secondary region holds a warm standby, the US region serves US tenants, and an isolated account keeps the backups.
+@fig-level-2 opens the provider: the EU primary region holds the control plane and the EU application plane, the EU secondary region holds a warm standby, the UK region serves UK tenants, and an isolated account keeps the backups.
 
 ```diagram
 type: deployment
 id: fig-level-2
 title: "Regions and planes"
-alt: "Inside the cloud provider, the EU primary region holds the control plane and the EU application plane; the EU application plane replicates to a warm standby in the EU secondary region; the US region holds the US application plane; both application planes send daily backups to an isolated backup account. Global DNS routes EU tenants to the EU edge, US tenants to the US plane, and EU tenants to the standby after failover."
+alt: "Inside the cloud provider, the EU primary region holds the control plane and the EU application plane; the EU application plane replicates to a warm standby in the EU secondary region; the UK region holds the UK application plane; both application planes send daily backups to an isolated backup account. Global DNS routes EU tenants to the EU edge, UK tenants to the UK plane, and EU tenants to the standby after failover."
 orientation: landscape
 spacing: auto
 contrast: aa
@@ -150,7 +150,7 @@ view: {level: 3, include: [eu-primary]}
 # Key Decisions {#sec-key_decisions}
 
 - **EU records run active-passive with a warm standby.** Active-active would improve regional continuity but complicates writes, identity, replication and failover; active-passive keeps one writer at the cost of recovery delay [@mrsaas-handbook-a2]. The total cost of ownership compares the two.
-- **US records restore from backup.** With one US region, a regional loss is recovered from backups into a rebuilt region; the risk register tracks this as an open risk.
+- **UK records restore from backup.** With one UK region, a regional loss is recovered from backups into a rebuilt region; the risk register tracks this as an open risk.
 - **Backups live in a separate account.** Replication also replicates corruption and accidental deletion; only isolated backups protect against those [@mrsaas-handbook-12-4-2].
 
 # Quality Attributes {#sec-quality_attributes}
@@ -158,7 +158,7 @@ view: {level: 3, include: [eu-primary]}
 | Attribute | Target | Evidence |
 | :--- | :--- | :--- |
 | Recovery, EU records | RTO 1 h, RPO 5 min (illustrative) | Regional failover drill |
-| Recovery, US records | RTO 8 h, RPO 24 h (illustrative) | Restore drill into a rebuilt region |
+| Recovery, UK records | RTO 4 h, RPO 15 min (illustrative) | Point-in-time restore drill into a rebuilt region |
 | Tenant isolation | No request reads another tenant's records | Isolation tests on every release |
 | Control-plane independence | Tenants keep working with the control plane down | Test that stops the control plane under tenant traffic |
 | Overload | Imports and exports shed before interactive requests | Load-shedding test |
@@ -168,7 +168,7 @@ The recovery targets are illustrative; the BCDR plan holds the full set and the 
 # Variations and Options {#sec-variations_and_options}
 
 - **Active-active for EU records**, when the business tier needs near-zero RTO and RPO and accepts multi-region write conflicts [@mrsaas-handbook-12-4-2].
-- **A second US region**, when US tenants buy a higher recovery tier; it repeats the EU pattern.
+- **A second UK region**, when UK tenants buy a higher recovery tier; it repeats the EU pattern.
 - **A silo deployment** for a tenant whose contract requires dedicated resources; it uses the same building blocks in its own network.
 
 # Constraints {#sec-constraints}

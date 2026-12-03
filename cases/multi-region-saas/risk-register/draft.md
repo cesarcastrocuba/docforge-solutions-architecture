@@ -59,7 +59,7 @@ The risks follow the threats in the BCDR plan and the trade-off in the reference
 
 # Issues {#sec-issues}
 
-- **I-01** The last US restore drill took longer than the US records RTO. The treatment automates the remaining manual rebuild steps (T-01) and repeats the drill.
+- **I-01** The last UK restore drill took longer than the UK records RTO. The treatment automates the remaining manual rebuild steps (T-01) and repeats the drill.
 
 # Dependencies {#sec-dependencies}
 
@@ -67,14 +67,14 @@ The risks follow the threats in the BCDR plan and the trade-off in the reference
 
 # Technical Debt {#sec-technical_debt}
 
-- **T-01** Part of the US region rebuild is run by hand. It slows the restore and lets the region drift from its code, which is what the handbook's provisioning with infrastructure as code avoids [@mrsaas-handbook-a2].
+- **T-01** Part of the UK region rebuild is run by hand. It slows the restore and lets the region drift from its code, which is what the handbook's provisioning with infrastructure as code avoids [@mrsaas-handbook-a2].
 
 # Treatment Plan {#sec-treatment_plan}
 
 | Item | Treatment | Effectiveness measure |
 | :--- | :--- | :--- |
 | R-01 | Regional failover drill after every significant change | Measured RTO and RPO inside the EU objective |
-| R-02, I-01, T-01 | Automate the US rebuild; repeat the restore drill | Measured restore inside the US objective |
+| R-02, I-01, T-01 | Automate the UK rebuild; repeat the restore drill | Measured restore inside the UK objective |
 | R-03 | Immutable backups and a restore test of a single tenant | A tenant restored from backup to a chosen point |
 | R-04 | Test that stops the control plane under tenant traffic | No tenant request fails during the test |
 | R-05 | Separate backup account, credentials and keys | Production credentials cannot read or delete backups |

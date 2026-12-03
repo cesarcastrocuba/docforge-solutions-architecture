@@ -30,7 +30,7 @@ document_control:
 
 # Scope and Context {#sec-scope_and_context}
 
-This plan covers the tenant records platform described in its reference architecture: the control plane in the EU primary region, the EU and US application planes, the EU warm standby, global DNS routing and the isolated backup account. Tenants' own identity providers are dependencies outside the plan; the plan records them but does not recover them.
+This plan covers the tenant records platform described in its reference architecture: the control plane in the EU primary region, the EU and UK application planes, the EU warm standby, global DNS routing and the isolated backup account. Tenants' own identity providers are dependencies outside the plan; the plan records them but does not recover them.
 
 The platform serves regulated tenants with defined RTO and RPO, tenant isolation and auditability requirements, and its recovery objectives count only when measured rather than asserted [@mrsaas-handbook-a2]. Every objective, period and drill result in this plan is illustrative.
 
@@ -45,7 +45,7 @@ The analysis sets a recovery tier per capability rather than one tier for the pl
 | Threat | Capabilities | Likelihood | Impact | Main control |
 | :--- | :--- | :--- | :--- | :--- |
 | Loss of the EU primary region | EU records, tenant management | Low | High | Warm standby in the EU secondary region |
-| Loss of the US region | US records | Low | High | Restore from the isolated backups into a rebuilt region |
+| Loss of the UK region | UK records | Low | High | Restore from the isolated backups into a rebuilt region |
 | Corruption or deletion replicated to the standby | EU records | Medium | High | Immutable backups in a separate account |
 | Control plane outage | Tenant management | Medium | Medium | Application plane keeps serving without it |
 | Backup credentials compromised with production | All | Low | High | Separate account, credentials and keys |
@@ -57,7 +57,7 @@ The risk register carries these threats with their scores, owners and treatments
 The strategies follow the handbook's recovery spectrum: backup and restore recovers in hours with hours of data loss; a warm standby recovers in minutes with seconds to minutes of loss; active-active approaches zero for both at the highest cost and needs conflict handling for writes in several regions [@mrsaas-handbook-12-4-2].
 
 - **EU records service: warm standby.** A scaled-down API and an asynchronous replica run in the EU secondary region and are promoted on failover. Active-active was rejected for now; the total cost of ownership compares the two.
-- **US records service: backup and restore.** The US region has no standby. A regional loss is recovered from the isolated backups into a rebuilt US region, so US data never leaves the US.
+- **UK records service: backup and restore.** The UK region has no standby. A regional loss is recovered from the isolated backups into a rebuilt UK region; continuous log backups allow a point-in-time restore, which bounds data loss to minutes rather than a day. UK data never leaves the UK.
 - **Tenant management: backup and restore.** Its outage does not stop running tenants, since the application plane must keep serving existing tenants when the control plane is unavailable [@mrsaas-handbook-11-7-4]; only onboarding and changes wait.
 - **Imports and exports: backup and restore.** Jobs are resubmitted from the queue's source records after recovery.
 
@@ -131,7 +131,7 @@ messages:
     kind: reply
 ```
 
-**Restore from backup.** For the US region, tenant management and imports: rebuild the region from infrastructure code, restore identity configuration, keys and secrets first, then the databases from the latest immutable backup, then the services in dependency order. A restore order that leaves out identity, keys and secrets fails at the first login [@mrsaas-handbook-12-4-2].
+**Restore from backup.** For the UK region, tenant management and imports: rebuild the region from infrastructure code, restore identity configuration, keys and secrets first, then the databases from the latest immutable backup, then the services in dependency order. A restore order that leaves out identity, keys and secrets fails at the first login [@mrsaas-handbook-12-4-2].
 
 **Return to normal.** Fail back to the EU primary region in a planned window, after the replica there has caught up, using the same procedure in reverse.
 
@@ -152,7 +152,7 @@ Each capability has a drill that measures its recovery time and data loss; backu
 
 <!-- bcdr-tests -->
 
-The US restore drill failed: rebuilding the region and restoring the database took longer than the 8-hour objective (illustrative). The risk register tracks the treatment, and the drill is repeated after it.
+The UK restore drill failed: rebuilding the region and restoring the database took longer than the 4-hour objective (illustrative). The risk register tracks the treatment, and the drill is repeated after it.
 
 # Maintenance and Review {#sec-maintenance_and_review}
 

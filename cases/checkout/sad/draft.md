@@ -316,6 +316,7 @@ The quality goals of section 1, with how each is measured.
 | Durability | No acknowledged order lost | Relay crash tests before and after publish |
 | Correctness | No duplicate charge | Duplicate and reordered event tests, checked against the provider's records |
 | Performance | p99 acknowledgment within 2 seconds at 500 submissions per second [@checkout-handbook-a1] | Load test at peak rate |
+| Recovery | Orders and payments: RTO 15 min, RPO 1 min (illustrative) | Failover drill of the order database |
 
 ## Quality Scenarios {#sec-quality_scenarios}
 
