@@ -138,6 +138,37 @@ model: ../model/saas.yaml
 view: {level: 3, include: [eu-primary]}
 ```
 
+The handbook leaves cloud products open. @fig-aws places the EU primary region on AWS as one illustration [@mrsaas-assumptions]; another provider would keep the same building blocks.
+
+```diagram
+type: deployment
+id: fig-aws
+title: "EU primary region on AWS (illustration)"
+orientation: landscape
+alt: "Global DNS on Route 53 sends EU tenants to an Application Load Balancer with AWS WAF in the EU primary region; the records API and the workers run on Fargate, share an SQS work queue and an Aurora tenant database, and AWS Backup copies the database to a vault in a separate account."
+relation_labels: technology
+icon_theme: aws
+elements:
+  - {id: dns, kind: container, label: "Global DNS", technology: "Route 53", description: "Health-checked routing", icon: aws/route-53, at: [0, 0]}
+  - {id: edge, kind: container, label: "EU edge", technology: "Application Load Balancer with AWS WAF", description: "Terminates TLS", icon: aws/elastic-load-balancing, at: [0, 1]}
+  - {id: api, kind: container, label: "EU records API", technology: "Fargate", description: "Serves EU tenants", icon: aws/fargate, at: [0, 2]}
+  - {id: queue, kind: queue, label: "EU work queue", technology: "Amazon SQS", icon: aws/sqs, at: [1, 2]}
+  - {id: workers, kind: container, label: "EU workers", technology: "Fargate", description: "Imports and exports", icon: aws/fargate, at: [1, 3]}
+  - {id: db, kind: database, label: "EU tenant database", technology: "Aurora PostgreSQL", icon: aws/aurora, at: [0, 3]}
+  - {id: vault, kind: database, label: "Backup vault", technology: "AWS Backup", description: "Separate account and keys", icon: aws/backup, at: [0, 4]}
+nodes:
+  - {id: region, label: "EU primary region", technology: "AWS region", icon: aws/region, contains: [edge, api, queue, workers, db]}
+  - {id: backup-account, label: "Isolated backup account", technology: "AWS account", icon: aws/account, contains: [vault]}
+relations:
+  - {from: dns, to: edge, label: "EU tenants", technology: "HTTPS 443"}
+  - {from: edge, to: api, label: "Requests", technology: "HTTPS"}
+  - {from: api, to: db, label: "Reads and writes", technology: "PostgreSQL 5432"}
+  - {from: api, to: queue, label: "Long jobs", technology: "SQS API"}
+  - {from: workers, to: queue, label: "Takes jobs", technology: "SQS API"}
+  - {from: workers, to: db, label: "Writes results", technology: "PostgreSQL 5432"}
+  - {from: db, to: vault, label: "Daily backup", technology: "Snapshot copy"}
+```
+
 # Architecture Building Blocks {#sec-architecture_building_blocks}
 
 <!-- reference-abbs -->

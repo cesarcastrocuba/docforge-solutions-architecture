@@ -24,6 +24,8 @@ jobs:
           source=$(sed -n 's/^source = //p' docforge.lock)
           ref=$(sed -n 's/^ref = //p' docforge.lock)
           uv tool install "docforge @ ${source}@${ref}"
+      - name: Icon packs (vendor terms accepted by the repository owner)
+        run: for pack in azure aws gcp k8s; do docforge icons sync "$pack" --accept-terms; done
       - name: Every document type, diagram type, style and icon pack has an example
         run: docforge site coverage .
       - name: Build and validate every document

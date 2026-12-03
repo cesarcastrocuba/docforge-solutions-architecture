@@ -25,6 +25,8 @@ jobs:
           source=$(sed -n 's/^source = //p' docforge.lock)
           ref=$(sed -n 's/^ref = //p' docforge.lock)
           uv tool install "docforge @ ${source}@${ref}"
+      - name: Icon packs (vendor terms accepted by the repository owner)
+        run: for pack in azure aws gcp k8s; do docforge icons sync "$pack" --accept-terms; done
       - uses: quarto-dev/quarto-actions/setup@v2
       - name: Build documents, downloads and pages
         run: |

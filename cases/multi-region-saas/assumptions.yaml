@@ -47,3 +47,8 @@ assumptions:
     used_in: [reference-arch, bcdr, risk-register, tco]
     why: "The handbook gives no dates; the examples use 2026-12 dates."
     status: proposed
+  - id: aws-illustration
+    value: "the EU primary region drawn on AWS (Route 53, Application Load Balancer with WAF, Fargate, SQS, Aurora PostgreSQL, AWS Backup in a separate account) as one illustration"
+    used_in: [reference-arch]
+    why: "The handbook leaves cloud products open; one provider's products show how the building blocks map to real services."
+    status: approved

@@ -130,6 +130,10 @@ sources:
     facts:
       - "Article 28(8)"
       - "The evidence is an exercised export and a named alternative"
+  - id: mrsaas-assumptions
+    title: "Multi-region SaaS case: illustrative assumptions (cases/multi-region-saas/assumptions.yaml)"
+    publisher: "DocForge solutions architecture examples"
+    date: "2026-12-03"
   - id: cloudmig-assumptions
     title: "Cloud migration case: illustrative assumptions (cases/cloud-migration/assumptions.yaml)"
     publisher: "DocForge solutions architecture examples"

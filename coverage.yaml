@@ -1,5 +1,3 @@
 # Items a later batch of cases will cover. Remove an item when its case lands:
 # `docforge site coverage .` fails while a covered item stays listed.
-pending:
-  icon_packs:
-    - aws             # multi-region-saas or the cloud migration: waits for the AWS icon terms
+pending: {}
