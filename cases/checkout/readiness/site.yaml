@@ -1,0 +1,4 @@
+summary: "Whether the checkout is ready to launch, item by item."
+section: "A.1"
+shows:
+  - "A checklist generated from a CSV file, with a go-with-conditions verdict"

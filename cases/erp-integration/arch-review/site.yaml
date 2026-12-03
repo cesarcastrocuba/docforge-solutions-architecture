@@ -1,0 +1,5 @@
+summary: "What an ATAM review of the design found."
+section: "A.6"
+shows:
+  - "A focus view of the shared infrastructure model"
+  - "Findings generated from a CSV file"

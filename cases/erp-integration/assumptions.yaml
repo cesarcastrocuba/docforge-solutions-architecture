@@ -1,0 +1,44 @@
+# Figures the handbook does not give. Each one is illustrative and needs the
+# author's approval before a document uses it (status: proposed -> approved).
+case: erp-integration
+assumptions:
+  - id: wave-dates
+    value: "waves from January to June 2027"
+    used_in: [migration-plan, roadmap]
+    why: "The handbook gives no schedule; the plan needs one to show gates."
+    status: proposed
+  - id: erp-rate-limit
+    value: "20 orders per second into the vendor adapter"
+    used_in: [migration-plan, arch-review, arch-contract]
+    why: "The handbook says a rate limit is agreed with the ERP team, not its value."
+    status: proposed
+  - id: parallel-period
+    value: "four weeks of parallel reconciliation before cut-over"
+    used_in: [migration-plan, roadmap]
+    why: "The handbook requires a parallel period, not its length."
+    status: proposed
+  - id: outage-drill
+    value: "an ERP outage of six hours in the drain test"
+    used_in: [migration-plan, arch-review]
+    why: "The handbook says several hours."
+    status: proposed
+  - id: partner-protocols
+    value: "AS2 for partner A, HTTPS API for partner B, SFTP for the nightly export"
+    used_in: [migration-plan, roadmap]
+    why: "The handbook does not name protocols."
+    status: proposed
+  - id: today-process
+    value: "today's order process: orders keyed into the ERP by the order desk; shipment updates sent by e-mail"
+    used_in: [roadmap]
+    why: "The handbook does not describe how orders reach the ERP before the store; this baseline makes the change visible."
+    status: proposed
+  - id: review-findings
+    value: "severity, status, owner and due date of each review finding"
+    used_in: [arch-review]
+    why: "The findings follow the handbook's trade-offs; their ratings are a judgement for the example."
+    status: proposed
+  - id: document-dates
+    value: "dates and versions in document control"
+    used_in: [migration-plan, roadmap, arch-review, arch-contract]
+    why: "The handbook gives no dates; the examples use 2026-12 dates."
+    status: proposed

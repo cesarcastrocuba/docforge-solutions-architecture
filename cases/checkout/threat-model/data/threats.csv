@@ -1,0 +1,10 @@
+id,element,stride,title,likelihood,impact,mitigation,status,residual
+T-01,provider,S,A forged provider response marks an unpaid order as authorized,low,high,Mutual TLS on PAYMENT-AUTH-v1 and status checks against the provider before confirming,mitigated,low
+T-02,api,T,A tampered PlaceOrder changes the amount to pay,medium,high,Recompute prices and totals on the server; amounts are integers in minor units,mitigated,low
+T-03,orders,R,A customer denies placing an order,low,medium,Keep the client idempotency key and acknowledgment with the order record,accepted,low
+T-04,logs,I,Card data leaks into logs or traces,medium,high,Never log card data; correlation identifiers carry no sensitive data,mitigated,low
+T-05,api,D,An order flood at peak exhausts the outbox and backlog limits,medium,medium,Per-client rate limits and load shedding once storage or backlog limits are reached,mitigated,medium
+T-06,payments,E,A stolen client credential is used beyond authorization and status inquiry,low,high,Scoped service authorization and credential rotation without downtime,mitigated,low
+T-07,broker,T,A replayed or duplicated event triggers a second business effect,medium,high,Consumer inboxes recorded in the same transaction as the state change,mitigated,low
+T-08,payments,T,A repeated payment_attempt_id with a different payload,low,high,The provider rejects or escalates a conflicting payload for a known key,mitigated,low
+T-09,db,I,Order and customer data are read from a database backup,low,high,Encrypted backups with managed keys and restricted restore rights,open,medium

@@ -1,0 +1,7 @@
+summary: "The reference checkout described in the twelve arc42 sections."
+section: "A.1"
+shows:
+  - "The system context, containers and components as C4 diagrams"
+  - "Sequence diagrams for order and payment, and for a provider timeout"
+  - "A deployment view on Azure with icons"
+  - "An ADR index that lists the case's decisions"

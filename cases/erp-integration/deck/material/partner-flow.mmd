@@ -1,0 +1,7 @@
+%% Partner shipment flow, drawn in Mermaid and imported with `docforge diagram import`.
+flowchart LR
+  export[(Nightly export)] -->|Reference data| flows[Partner flows]
+  flows -->|Shipment updates| partner-a[Logistics partner A]
+  flows -->|Shipment updates| partner-b[Logistics partner B]
+  flows -->|Malformed document| dlq[(Dead-letter queue)]
+  flows -->|Reads credentials| secrets[(Credentials)]

@@ -1,0 +1,4 @@
+summary: "Why payment runs in an orchestrated workflow after the order is acknowledged."
+section: "A.1"
+shows:
+  - "A decision in MADR 4.0.0 with three considered options"

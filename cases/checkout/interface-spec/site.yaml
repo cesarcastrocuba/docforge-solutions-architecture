@@ -1,0 +1,4 @@
+summary: "The contract between the payments service and the payment provider."
+section: "A.4"
+shows:
+  - "An interface control document built from an OpenAPI contract"

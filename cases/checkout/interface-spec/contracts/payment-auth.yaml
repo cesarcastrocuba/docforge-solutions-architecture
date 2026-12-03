@@ -1,0 +1,81 @@
+openapi: 3.1.0
+info:
+  title: PAYMENT-AUTH-v1
+  version: 1.0.0
+  summary: Card payment authorization between the Payments service and the external provider
+  description: |
+    The authoritative schema of the interface. Amounts are integers in minor
+    units; currencies use ISO 4217 codes. payment_attempt_id is the provider's
+    idempotency key.
+servers:
+  - url: https://provider.example/payments/v1
+    description: Provider production endpoint (illustrative)
+paths:
+  /authorizations:
+    post:
+      operationId: authorizePayment
+      summary: Authorize one payment attempt
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: The payment_attempt_id of this attempt
+          schema:
+            type: string
+        - name: traceparent
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [payment_attempt_id, order_id, amount, currency, payment_token]
+              properties:
+                payment_attempt_id: {type: string}
+                order_id: {type: string}
+                amount: {type: integer, minimum: 1}
+                currency: {type: string, pattern: "^[A-Z]{3}$"}
+                payment_token: {type: string}
+      responses:
+        "201":
+          description: The attempt is AUTHORIZED or DECLINED
+        "409":
+          description: The key is known with a different payload
+        "422":
+          description: The request failed validation
+        "503":
+          description: The provider cannot answer now; the outcome is unknown
+  /authorizations/{payment_attempt_id}:
+    get:
+      operationId: getAuthorizationStatus
+      summary: Status inquiry for one payment attempt
+      parameters:
+        - name: payment_attempt_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: AUTHORIZED, DECLINED or NOT_FOUND for this attempt
+        "404":
+          description: The provider never received the attempt
+  /authorizations/{payment_attempt_id}/void:
+    post:
+      operationId: voidAuthorization
+      summary: Void an authorization as a new business action
+      parameters:
+        - name: payment_attempt_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "202":
+          description: The void was accepted
+        "409":
+          description: The funds were already captured; issue a refund instead

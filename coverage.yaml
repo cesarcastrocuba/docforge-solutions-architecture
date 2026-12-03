@@ -1,0 +1,29 @@
+# Items a later batch of cases will cover (platform O, phase 21b). Remove an item when
+# its case lands: `docforge site coverage .` fails while a covered item stays listed.
+pending:
+  document_types:
+    # multi-region-saas (A.2)
+    - reference-arch
+    - bcdr
+    - risk-register
+    - tco
+    # telemetry (A.3)
+    - data-architecture
+    - tech-eval
+    - lld
+    - postmortem
+    # multi-tenant-saas (A.7)
+    - arch-vision
+    - principles
+    - capability-map
+    - app-portfolio
+    - rfc
+  diagram_types:
+    - capability-map  # multi-tenant-saas
+    - units           # multi-tenant-saas
+  styles:
+    - cloud           # multi-region-saas, telemetry, multi-tenant-saas
+  icon_packs:
+    - aws             # multi-region-saas
+    - gcp             # telemetry
+    - k8s             # multi-tenant-saas

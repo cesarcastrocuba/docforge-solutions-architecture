@@ -1,0 +1,5 @@
+summary: "The threats to the checkout's data flows, rated and mitigated."
+section: "A.1"
+shows:
+  - "A data flow diagram with trust boundaries"
+  - "Threats generated from a CSV file"

@@ -1,0 +1,5 @@
+summary: "How the order process changes, from today to the target."
+section: "A.6"
+shows:
+  - "Swimlane diagrams of the order process today and in the target"
+  - "Work packages generated from a CSV file"

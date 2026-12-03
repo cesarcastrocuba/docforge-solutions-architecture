@@ -1,0 +1,8 @@
+id,title,severity,quality_attribute,status,owner,due,recommendation
+AR-01,A drain after an ERP outage can exceed the agreed rate limit,critical,Reliability,open,Order team,2027-03-31,Cap the adapter's drain rate in configuration and test a six-hour outage before cut-over
+AR-02,A redelivered order can be written to the ERP twice,critical,Reliability,mitigated,Order team,2027-03-31,Write idempotently using the order identifier and test duplicate delivery
+AR-03,Partner mappings are edited in the production tenant,high,Maintainability,open,Integration team,2027-02-28,Keep mappings in version control and promote them through environments
+AR-04,One shared credential serves both partner flows,high,Security,open,Platform team,2027-02-28,Give each partner flow its own identity in the managed secret store
+AR-05,Malformed partner documents have no owner,medium,Reliability,open,Integration team,2027-03-15,Route them to a dead-letter path with an alert and a named owner
+AR-06,Stock shown in the store is approximate while orders wait,medium,Functional suitability,accepted,Product owner,2027-05-31,Show availability bands and treat the ERP confirmation as final
+AR-07,The exit plan has not been exercised,low,Portability,open,Integration architecture,2027-06-25,Export all mappings and interface definitions once before go-live

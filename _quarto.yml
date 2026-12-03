@@ -1,0 +1,27 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - "site/**/*.qmd"
+  resources:
+    - "site/downloads/**"
+
+website:
+  title: "DocForge solutions architecture examples"
+  page-navigation: true
+  navbar:
+    left:
+      - href: site/index.qmd
+        text: Cases
+      - href: site/types.qmd
+        text: By document type
+  page-footer:
+    left: "Documents CC BY-SA 4.0 · build files MIT"
+
+format:
+  html:
+    theme:
+      light: cosmo
+      dark: darkly
+    toc: true
+    fig-cap-location: bottom

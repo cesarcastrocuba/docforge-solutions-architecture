@@ -1,0 +1,6 @@
+summary: "How the integration goes live in waves."
+section: "A.6"
+shows:
+  - "Today, transition and target deployment views drawn from one infrastructure model"
+  - "The outline diagram style"
+  - "A workload inventory generated from a CSV file"

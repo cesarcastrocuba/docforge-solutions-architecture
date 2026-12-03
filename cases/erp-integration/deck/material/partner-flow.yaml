@@ -1,0 +1,38 @@
+type: c4-container
+layout: auto
+direction: LR
+elements:
+  - id: export
+    kind: database
+    label: Nightly export
+  - id: flows
+    kind: container
+    label: Partner flows
+  - id: partner-a
+    kind: container
+    label: Logistics partner A
+  - id: partner-b
+    kind: container
+    label: Logistics partner B
+  - id: dlq
+    kind: database
+    label: Dead-letter queue
+  - id: secrets
+    kind: database
+    label: Credentials
+relations:
+  - from: export
+    to: flows
+    label: Reference data
+  - from: flows
+    to: partner-a
+    label: Shipment updates
+  - from: flows
+    to: partner-b
+    label: Shipment updates
+  - from: flows
+    to: dlq
+    label: Malformed document
+  - from: flows
+    to: secrets
+    label: Reads credentials

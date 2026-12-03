@@ -1,0 +1,16 @@
+id,pillar,question,status,risk,evidence,owner,due
+OE-01,operational-excellence,Do dashboards show queue age and stuck workflows?,met,medium,"Checkout board with queue age, stuck workflow and duplicate suppression panels",Platform team,
+OE-02,operational-excellence,Does reconciliation have a runbook and an on-call owner?,partial,high,"Runbook drafted; on-call rotation not yet staffed",Payments team,2026-12-16
+OE-03,operational-excellence,Is a poison message routed to the dead-letter path with an alert?,met,medium,"Fault-injection run with a malformed event",Checkout team,
+SE-01,security,Has the threat model been reviewed for this release?,met,high,"Threat model 1.0.0 reviewed by security engineering",Security engineering,
+SE-02,security,Does provider key rotation work without downtime?,partial,high,"Rotation tested in staging, not yet in production",Payments team,2026-12-16
+SE-03,security,Is card data absent from logs and traces?,met,high,"Log scan over the load test found no card data",Security engineering,
+SE-04,security,Are database backups encrypted with managed keys?,not-met,medium,"Backup encryption open (threat T-09)",Platform team,2027-01-15
+RE-01,reliability,Is no committed event lost across relay crash points?,met,high,"Relay killed before and after publish; every order reached its consumers",Checkout team,
+RE-02,reliability,Are business outcomes stable under duplicate and reordered delivery?,met,high,"Events delivered twice and in reverse order; no second effect",Checkout team,
+RE-03,reliability,Does a provider timeout after a successful charge end without a duplicate charge?,met,high,"Order stayed PAYMENT_PENDING; reconciliation found the charge; checked against the provider's records",Payments team,
+RE-04,reliability,Do delayed provider callbacks and inventory failure end in a defined state?,met,medium,"Inventory failure rejected the order with no payment attempt",Checkout team,
+RE-05,reliability,Has regional failover been exercised?,not-met,high,"Failover drill scheduled",Platform team,2026-12-20
+PE-01,performance-efficiency,Is p99 acknowledgment within its objective at peak rate?,partial,high,"Load test at peak rate passed in staging; production-sized test pending",Checkout team,2026-12-14
+CO-01,cost-optimization,Is the outbox polling cost tracked against ADR-021's review trigger?,met,low,"Outbox age and relay cost panels",Checkout team,
+SU-01,sustainability,Are outbox and inbox rows purged after their retention?,partial,low,"Purge job written, retention not yet agreed",Checkout team,2027-01-15

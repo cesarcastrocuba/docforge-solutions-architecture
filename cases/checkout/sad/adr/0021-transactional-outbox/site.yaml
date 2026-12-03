@@ -1,0 +1,4 @@
+summary: "Why committed orders leave through a transactional outbox."
+section: "A.5"
+shows:
+  - "A decision in MADR 4.0.0 with three considered options"

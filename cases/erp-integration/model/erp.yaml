@@ -1,0 +1,36 @@
+# The distributor's estate, described once. Every deployment view of the case
+# (today, transition, target) is drawn from this model.
+type: infra-model
+id: erp
+title: Distributor order integration
+zones:
+  - {id: dc, label: Distributor data centre, kind: site, contains: [erp-net]}
+  - {id: erp-net, label: ERP network, kind: network, contains: [erp, export, vendor-adapter]}
+  - {id: cloud, label: Integration cloud, kind: cloud, contains: [ipaas-tenant, app-net]}
+  - {id: ipaas-tenant, label: iPaaS tenant, kind: network, technology: Licensed iPaaS, description: "Licensed, no partner flows yet", contains: [ipaas, secrets]}
+  - {id: app-net, label: Order network, kind: network, state: new, contains: [orders, order-db, adapter, recon]}
+elements:
+  - {id: erp, kind: store, label: ERP, technology: On-premises ERP, description: System of record}
+  - {id: export, kind: store, label: Nightly export, technology: Flat file, description: Reference data}
+  - {id: vendor-adapter, kind: gateway, label: Vendor adapter, technology: Vendor messages, description: Real-time entry to the ERP}
+  - {id: ipaas, kind: workload, label: Partner flows, technology: iPaaS mappings, description: Mapping and connectivity, state: new}
+  - {id: store, kind: system, label: Online store, description: New web shop, state: new}
+  - {id: orders, kind: workload, label: Order service, technology: Container, description: Owns the order lifecycle, state: new}
+  - {id: order-db, kind: store, label: Order store, technology: Relational, description: Orders and outbox, state: new}
+  - {id: adapter, kind: workload, label: ERP adapter, technology: Anti-corruption, description: Only caller of the ERP, state: new}
+  - {id: recon, kind: workload, label: Reconciliation, technology: Nightly job, description: Compares totals, state: new}
+  - {id: secrets, kind: store, label: Credentials, technology: Managed secret store, description: One identity per flow, state: new}
+  - {id: partner-a, kind: system, label: Logistics partner A, description: Ships orders}
+  - {id: partner-b, kind: system, label: Logistics partner B, description: Ships orders}
+relations:
+  - {from: export, to: ipaas, label: Reference data, technology: SFTP nightly}
+  - {from: ipaas, to: partner-a, label: Shipment updates, technology: AS2}
+  - {from: ipaas, to: partner-b, label: Shipment updates, technology: HTTPS API}
+  - {from: store, to: orders, label: Submits orders, technology: HTTPS 443}
+  - {from: orders, to: order-db, label: Order and outbox, technology: SQL}
+  - {from: adapter, to: order-db, label: Reads outbox, technology: SQL}
+  - {from: adapter, to: vendor-adapter, label: Submits orders, technology: Vendor messages}
+  - {from: vendor-adapter, to: erp, label: Writes orders, technology: Vendor API}
+  - {from: recon, to: erp, label: Compares totals, technology: Read-only SQL}
+  - {from: recon, to: order-db, label: Compares totals, technology: SQL}
+  - {from: ipaas, to: secrets, label: Reads credentials, technology: HTTPS}
