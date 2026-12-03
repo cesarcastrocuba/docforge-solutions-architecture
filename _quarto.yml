@@ -21,7 +21,7 @@ website:
 format:
   html:
     theme:
-      light: cosmo
-      dark: darkly
+      light: [cosmo, site/_theme/light.scss]
+      dark: [darkly, site/_theme/dark.scss]
     toc: true
     fig-cap-location: bottom
