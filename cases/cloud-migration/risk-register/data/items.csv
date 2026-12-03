@@ -1,0 +1,11 @@
+id,kind,title,description,likelihood,impact,treatment,owner,due,status,related
+R-01,risk,Document copy overruns the window,"The 4 TB of documents cannot be copied inside a four-hour window, so wave 2 cannot cut over or loses documents.",3,4,reduce,Data team lead,2027-03-15,open,
+R-02,risk,Both estates run longer than six months,"A wave slips and AWS keeps running, at EUR 38,000 a month on top of Azure.",3,4,reduce,Programme manager,2027-06-25,open,
+R-03,risk,Undocumented dependency on the reporting server,"Another system reads the reporting server, and breaks when it is switched off in wave 3.",3,3,reduce,Claims reporting lead,2027-05-14,open,
+R-04,risk,Claims lost at cut-over,"Writes made just before the window are missing in Azure after the switch.",2,5,reduce,Data team lead,2027-03-15,open,
+R-05,risk,API split from its database,"The API runs in one cloud and the database in the other, and claim handling slows past what handlers accept.",2,4,avoid,Claims platform team lead,2027-03-15,closed,
+R-06,risk,Exit from Azure untested,"The service depends on one provider for a critical function, and the exit DORA asks for has never been exercised.",3,4,reduce,Head of claims IT,2027-12-31,open,
+A-01,assumption,The landing zone is ready,"The group's Azure landing zone, identity and network serve the claims service from wave 1 without changes.",,,,Group cloud platform lead,2027-01-04,open,D-01
+A-02,assumption,Egress pricing holds,Data egress from AWS costs about EUR 400 for 4.6 TB at today's prices.,,,,Finance business partner,2027-03-15,open,
+D-01,dependency,Private link between the clouds,"Wave 1 runs the batch in Azure against the database in AWS, over a private link the group cloud platform team provides.",,,,Group cloud platform lead,2027-01-04,open,A-01
+T-01,debt,Front end rehosted unchanged,"The front end moves as it is, on virtual machines, so its patching and scaling stay manual.",4,2,retain,Claims platform team lead,2027-12-31,open,

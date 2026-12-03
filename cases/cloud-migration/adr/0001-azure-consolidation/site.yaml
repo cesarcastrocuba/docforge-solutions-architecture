@@ -1,0 +1,5 @@
+summary: "Why the claims service consolidates on Azure, workload by workload."
+section: "18.1.1, 18.2.4"
+shows:
+  - "A MADR 4.0.0 record with three considered options and a chosen one"
+  - "The modernization options of the handbook applied per workload"

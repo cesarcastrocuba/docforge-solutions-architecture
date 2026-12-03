@@ -1,0 +1,5 @@
+summary: "What staying on AWS costs against consolidating on Azure, over five years."
+section: "18.2.3"
+shows:
+  - "Two scenarios compared over five years from a cost CSV, with the period of running both estates"
+  - "A business case whose answer is not the cheaper option, with the reason stated"

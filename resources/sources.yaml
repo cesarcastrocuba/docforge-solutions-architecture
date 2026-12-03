@@ -100,3 +100,37 @@ sources:
     facts:
       - "The application plane must continue serving existing tenants when the control plane is unavailable"
       - "every custom branch multiplies the test matrix"
+  - id: cloudmig-handbook-18-1-1
+    title: "Solutions Architecture Handbook, Section 18.1.1: Modernization options"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-03"
+    url: "https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.0.3/manuscript/chapters/ch18-architecture-evolution-and-economics.qmd"
+    facts:
+      - "a widely used seven-option version that originated in cloud migration guidance"
+  - id: cloudmig-handbook-18-1-4
+    title: "Solutions Architecture Handbook, Section 18.1.4: Cloud migration assessment"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-03"
+    url: "https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.0.3/manuscript/chapters/ch18-architecture-evolution-and-economics.qmd"
+    facts:
+      - "Sequence the work in waves, beginning with a low-risk workload that exercises the whole path"
+      - "including the period of running both estates"
+  - id: cloudmig-handbook-18-2-3
+    title: "Solutions Architecture Handbook, Section 18.2.3: Build, buy and managed services"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-03"
+    url: "https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.0.3/manuscript/chapters/ch18-architecture-evolution-and-economics.qmd"
+    facts:
+      - "commonly over three to five years"
+  - id: cloudmig-handbook-18-2-4
+    title: "Solutions Architecture Handbook, Section 18.2.4: Portability and vendor lock-in"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-03"
+    url: "https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.0.3/manuscript/chapters/ch18-architecture-evolution-and-economics.qmd"
+    facts:
+      - "Article 28(8)"
+      - "The evidence is an exercised export and a named alternative"
+  - id: cloudmig-assumptions
+    title: "Cloud migration case: illustrative assumptions (cases/cloud-migration/assumptions.yaml)"
+    publisher: "DocForge solutions architecture examples"
+    date: "2026-12-03"

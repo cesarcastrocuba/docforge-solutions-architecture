@@ -1,0 +1,14 @@
+scenario,category,item,year,amount,kind
+Stay on AWS,Infrastructure,AWS run cost,1,456000.00,opex
+Stay on AWS,Infrastructure,AWS run cost,2,456000.00,opex
+Stay on AWS,Infrastructure,AWS run cost,3,456000.00,opex
+Stay on AWS,Infrastructure,AWS run cost,4,456000.00,opex
+Stay on AWS,Infrastructure,AWS run cost,5,456000.00,opex
+Consolidate on Azure,Migration,Migration effort (about 2000 hours),1,240000.00,capex
+Consolidate on Azure,Migration,Data egress from AWS (4.6 TB),1,400.00,opex
+Consolidate on Azure,Infrastructure,AWS run cost while both estates run (six months),1,228000.00,opex
+Consolidate on Azure,Infrastructure,Azure run cost,1,372000.00,opex
+Consolidate on Azure,Infrastructure,Azure run cost,2,372000.00,opex
+Consolidate on Azure,Infrastructure,Azure run cost,3,372000.00,opex
+Consolidate on Azure,Infrastructure,Azure run cost,4,372000.00,opex
+Consolidate on Azure,Infrastructure,Azure run cost,5,372000.00,opex

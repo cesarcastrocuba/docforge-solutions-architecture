@@ -1,0 +1,6 @@
+summary: "Which option each workload takes, and how three waves move it."
+section: "18.1.4"
+shows:
+  - "Today, transition and target deployment views drawn from one infrastructure model, across two clouds"
+  - "An option per workload, from the seven Rs, generated from a CSV file"
+  - "Waves that begin with a low-risk pilot, each with a rollback point"

@@ -1,0 +1,5 @@
+summary: "What could stop the migration, scored and treated."
+section: "18.1.4"
+shows:
+  - "Risks, assumptions, a dependency and technical debt from one CSV file"
+  - "A closed risk, avoided by how the waves group the workloads"

@@ -1,0 +1,7 @@
+id,name,strategy,wave,depends_on,complexity,owner,target
+WL-01,Nightly batch,replatform,1,,low,Claims platform team,Scheduled container jobs on Azure
+WL-02,Claims API,replatform,2,WL-03;WL-04,high,Claims platform team,Managed containers on Azure
+WL-03,Claims database (PostgreSQL 600 GB),replatform,2,,high,Data team,Managed PostgreSQL with continuous replication then a final sync
+WL-04,Document store (4 TB),replatform,2,,medium,Data team,Blob storage copied in bulk then kept in sync
+WL-05,Web front end,rehost,3,WL-02,low,Claims platform team,The same virtual machines on Azure
+WL-06,Legacy reporting server,retire,3,WL-03,low,Claims reporting lead,Switched off; reports move to the group's reporting service

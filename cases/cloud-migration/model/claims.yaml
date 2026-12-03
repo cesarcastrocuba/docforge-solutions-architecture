@@ -1,0 +1,30 @@
+# The claims service's estate, described once. The today, transition and target
+# views of the migration plan, and the deck's target view, are drawn from it.
+type: infra-model
+id: claims
+title: Claims service
+zones:
+  - {id: aws, label: "AWS eu-west-1 (Ireland)", kind: cloud, state: retired, contains: [aws-net]}
+  - {id: aws-net, label: Claims VPC, kind: network, state: retired, contains: [aws-web, aws-api, aws-db, aws-docs, aws-batch, aws-report]}
+  - {id: azure, label: "Azure West Europe", kind: cloud, state: new, contains: [az-net]}
+  - {id: az-net, label: Claims VNet, kind: network, state: new, contains: [az-web, az-api, az-db, az-docs, az-batch]}
+elements:
+  - {id: handler, kind: person, label: Claims handler, description: Registers and settles claims}
+  - {id: aws-web, kind: workload, label: Web front end, technology: Virtual machines, description: Claim forms, state: retired, moves_to: az-web}
+  - {id: aws-api, kind: workload, label: Claims API, technology: Virtual machines, description: Claim rules, state: retired, moves_to: az-api}
+  - {id: aws-db, kind: store, label: Claims database, technology: "PostgreSQL, 600 GB", description: Claims, state: retired, moves_to: az-db}
+  - {id: aws-docs, kind: store, label: Document store, technology: "Object storage, 4 TB", description: Claim files, state: retired, moves_to: az-docs}
+  - {id: aws-batch, kind: workload, label: Nightly batch, technology: VM cron jobs, description: Reserve updates, state: retired, moves_to: az-batch}
+  - {id: aws-report, kind: workload, label: Reporting server, technology: Legacy VM, description: Not moved, state: retired}
+  - {id: az-web, kind: workload, label: Web front end, technology: Virtual machines, description: Claim forms, state: new}
+  - {id: az-api, kind: workload, label: Claims API, technology: Managed containers, description: Claim rules, state: new}
+  - {id: az-db, kind: store, label: Claims database, technology: Managed PostgreSQL, description: Claims, state: new}
+  - {id: az-docs, kind: store, label: Document store, technology: Blob storage, description: Claim files, state: new}
+  - {id: az-batch, kind: workload, label: Nightly batch, technology: Container jobs, description: Reserve updates, state: new}
+relations:
+  - {from: handler, to: aws-web, label: Handles claims, technology: HTTPS}
+  - {from: aws-web, to: aws-api, label: Sends claim requests, technology: HTTPS}
+  - {from: aws-api, to: aws-db, label: Reads and writes, technology: SQL}
+  - {from: aws-api, to: aws-docs, label: Stores documents, technology: HTTPS}
+  - {from: aws-batch, to: aws-db, label: Nightly updates, technology: SQL}
+  - {from: aws-report, to: aws-db, label: Reads for reports, technology: SQL}

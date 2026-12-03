@@ -1,0 +1,49 @@
+# Figures and facts the handbook does not give. Each one is illustrative and needs
+# the author's approval before a document uses it (status: proposed -> approved).
+case: cloud-migration
+assumptions:
+  - id: scenario
+    value: "a European insurer runs its claims service on AWS eu-west-1 (Ireland); after a merger the group consolidates on Azure West Europe, where its other systems run"
+    used_in: [migration-plan, adr, tco, risk-register, deck]
+    why: "The handbook describes migration assessment and exit planning without a scenario; DORA's exit-strategy rule makes an insurer a fitting example."
+    status: approved
+  - id: workloads
+    value: "six workloads: web front end, claims API, claims database (PostgreSQL, 600 GB), document store (4 TB), nightly batch, legacy reporting server"
+    used_in: [migration-plan, adr, tco, deck]
+    why: "A typical mid-size line-of-business service; sizes set the data-transfer time and cost."
+    status: approved
+  - id: options
+    value: "replatform the API, database, documents and batch to managed Azure services; rehost the front end; retire the reporting server"
+    used_in: [migration-plan, adr]
+    why: "The handbook's options per workload; the choice per workload is a judgement for the example."
+    status: approved
+  - id: waves
+    value: "three waves over six months: pilot (nightly batch), core (API, database, documents), front end; four-week parallel run per wave"
+    used_in: [migration-plan, deck]
+    why: "The handbook asks to begin with a low-risk wave that exercises the whole path; durations are typical."
+    status: approved
+  - id: run-costs
+    value: "AWS today EUR 38,000 a month; Azure target EUR 31,000 a month; both estates for six months"
+    used_in: [tco, adr, deck]
+    why: "Costs in a typical range for this size; the saving comes from consolidated contracts and fewer licences."
+    status: approved
+  - id: one-off-costs
+    value: "migration effort EUR 240,000; data egress from AWS about EUR 400 (4.6 TB)"
+    used_in: [tco]
+    why: "About 2,000 engineering hours at EUR 120; egress at about EUR 0.09 per GB."
+    status: approved
+  - id: cutover-objectives
+    value: "cut-over window 4 hours per wave; data loss at cut-over 0 (continuous replication, then a final sync)"
+    used_in: [migration-plan, risk-register]
+    why: "Typical for a business service with a weekend window."
+    status: approved
+  - id: risk-scores
+    value: "likelihood and impact scores in the risk register"
+    used_in: [risk-register]
+    why: "A judgement for the example."
+    status: approved
+  - id: document-dates
+    value: "dates and versions in document control; waves from January to June 2027"
+    used_in: [migration-plan, adr, tco, risk-register, deck]
+    why: "The handbook gives no dates."
+    status: approved

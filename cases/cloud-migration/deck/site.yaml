@@ -1,0 +1,6 @@
+summary: "The case in a short stakeholder deck, full and condensed."
+section: "18.1.4"
+shows:
+  - "A unit chart of workloads per cloud at each wave"
+  - "The target deployment view from the shared infrastructure model"
+  - "A condensed one-sheet-per-part variant"
