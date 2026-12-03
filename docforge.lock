@@ -1,4 +1,6 @@
-# The DocForge the examples are built with. Upgrading it is a reviewed pull request.
+# The DocForge this repository builds with. Upgrading it is a reviewed pull request:
+# docforge lock pin --tag vX.Y.Z
+# DocForge tag v0.1.0 at a4dd9bb43698954b4906278ea77980398a91f6ee.
 version = 0.1.0
 source = git+https://github.com/cesarcastrocuba/docforge
-ref = main
+ref = a4dd9bb43698954b4906278ea77980398a91f6ee
