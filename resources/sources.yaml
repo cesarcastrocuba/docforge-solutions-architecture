@@ -43,3 +43,28 @@ sources:
     title: "ERP integration case: illustrative assumptions (cases/erp-integration/assumptions.yaml)"
     publisher: "DocForge solutions architecture examples"
     date: "2026-12-02"
+  - id: mrsaas-handbook-a2
+    title: "Solutions Architecture Handbook, Appendix A.2: Multi-region SaaS resilience"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-03"
+    url: "https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.0.3/manuscript/appendices/appendix-a-worked-architecture-cases.qmd"
+    facts:
+      - "active-passive or active-active per capability"
+      - "RTO and RPO measured rather than asserted"
+  - id: mrsaas-handbook-11-7-4
+    title: "Solutions Architecture Handbook, Section 11.7.4: Control plane and tenant lifecycle"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-03"
+    url: "https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.0.3/manuscript/chapters/ch11-application-architecture.qmd"
+    facts:
+      - "the application plane must continue serving existing tenants when the control plane is unavailable"
+  - id: mrsaas-handbook-12-4-2
+    title: "Solutions Architecture Handbook, Section 12.4.2: Disaster recovery and data protection"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-03"
+    url: "https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.0.3/manuscript/chapters/ch12-infrastructure-and-cloud-architecture.qmd"
+    facts:
+      - "Warm standby: minutes RTO, seconds to minutes RPO"
+      - "Backup and restore: hours RTO, hours RPO"
+      - "Active-active: near zero RTO and RPO"
+      - "Backups that have never been restored are unverified recovery plans"

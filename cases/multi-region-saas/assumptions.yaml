@@ -1,0 +1,49 @@
+# Figures the handbook does not give. Each one is illustrative and needs the
+# author's approval before a document uses it (status: proposed -> approved).
+case: multi-region-saas
+assumptions:
+  - id: regions
+    value: "an EU primary region, an EU secondary region and one US region, on one cloud provider"
+    used_in: [reference-arch, bcdr, tco, deck]
+    why: "The handbook asks for tenant-specific data placement, not for a region list."
+    status: proposed
+  - id: tenant-counts
+    value: "120 EU tenants and 30 US tenants"
+    used_in: [reference-arch, tco]
+    why: "Sizes the pooled application plane and the cost model."
+    status: proposed
+  - id: recovery-objectives
+    value: "EU records: RTO 1 h, RPO 5 min; global DNS routing: RTO 15 min, RPO 0; US records: RTO 8 h, RPO 24 h; tenant management: RTO 8 h, RPO 1 h; imports and exports: RTO 24 h, RPO 24 h"
+    used_in: [bcdr, reference-arch, risk-register, deck]
+    why: "The handbook says each tenant has defined RTO and RPO but gives none; the values sit inside the ranges of its Table 12.8 for the chosen strategies."
+    status: proposed
+  - id: mtpd
+    value: "maximum tolerable period of disruption per capability (4 h to 72 h)"
+    used_in: [bcdr]
+    why: "Needed by the business impact analysis; the handbook gives none."
+    status: proposed
+  - id: drill-results
+    value: "dates and results of the last failover and restore drills"
+    used_in: [bcdr, risk-register]
+    why: "The handbook asks for measured drills, not their results; the results show how the plan reads."
+    status: proposed
+  - id: backup-retention
+    value: "daily immutable backups kept 35 days in an isolated account"
+    used_in: [reference-arch, bcdr]
+    why: "The handbook asks for isolated, ideally immutable backups, not a retention period."
+    status: proposed
+  - id: risk-scores
+    value: "likelihood and impact of each risk on a 1-5 scale, owners and due dates"
+    used_in: [risk-register]
+    why: "Scores are a judgement for the example, not measurements."
+    status: proposed
+  - id: tco-figures
+    value: "every cost and benefit in the TCO model (EUR, five years, 8% discount rate)"
+    used_in: [tco, deck]
+    why: "The handbook compares strategies by relative cost only (Table 12.8)."
+    status: proposed
+  - id: document-dates
+    value: "dates and versions in document control"
+    used_in: [reference-arch, bcdr, risk-register, tco]
+    why: "The handbook gives no dates; the examples use 2026-12 dates."
+    status: proposed

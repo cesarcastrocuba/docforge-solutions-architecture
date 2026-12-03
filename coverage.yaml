@@ -2,11 +2,6 @@
 # its case lands: `docforge site coverage .` fails while a covered item stays listed.
 pending:
   document_types:
-    # multi-region-saas (A.2)
-    - reference-arch
-    - bcdr
-    - risk-register
-    - tco
     # telemetry (A.3)
     - data-architecture
     - tech-eval
@@ -21,9 +16,7 @@ pending:
   diagram_types:
     - capability-map  # multi-tenant-saas
     - units           # multi-tenant-saas
-  styles:
-    - cloud           # multi-region-saas, telemetry, multi-tenant-saas
   icon_packs:
-    - aws             # multi-region-saas
+    - aws             # multi-region-saas: waits for the AWS icon terms
     - gcp             # telemetry
     - k8s             # multi-tenant-saas

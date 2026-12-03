@@ -1,0 +1,34 @@
+scenario,category,item,year,amount,kind
+Warm standby,Infrastructure,EU secondary region: standby API and replica,1,96000.00,opex
+Warm standby,Infrastructure,EU secondary region: standby API and replica,2,96000.00,opex
+Warm standby,Infrastructure,EU secondary region: standby API and replica,3,96000.00,opex
+Warm standby,Infrastructure,EU secondary region: standby API and replica,4,96000.00,opex
+Warm standby,Infrastructure,EU secondary region: standby API and replica,5,96000.00,opex
+Warm standby,Infrastructure,Cross-region replication traffic,1,18000.00,opex
+Warm standby,Infrastructure,Cross-region replication traffic,2,18000.00,opex
+Warm standby,Infrastructure,Cross-region replication traffic,3,18000.00,opex
+Warm standby,Infrastructure,Cross-region replication traffic,4,18000.00,opex
+Warm standby,Infrastructure,Cross-region replication traffic,5,18000.00,opex
+Warm standby,Engineering,Failover automation,1,60000.00,capex
+Warm standby,Operations,Failover drills,1,24000.00,opex
+Warm standby,Operations,Failover drills,2,24000.00,opex
+Warm standby,Operations,Failover drills,3,24000.00,opex
+Warm standby,Operations,Failover drills,4,24000.00,opex
+Warm standby,Operations,Failover drills,5,24000.00,opex
+Active-active,Infrastructure,EU secondary region at full capacity,1,210000.00,opex
+Active-active,Infrastructure,EU secondary region at full capacity,2,210000.00,opex
+Active-active,Infrastructure,EU secondary region at full capacity,3,210000.00,opex
+Active-active,Infrastructure,EU secondary region at full capacity,4,210000.00,opex
+Active-active,Infrastructure,EU secondary region at full capacity,5,210000.00,opex
+Active-active,Infrastructure,Cross-region replication traffic,1,30000.00,opex
+Active-active,Infrastructure,Cross-region replication traffic,2,30000.00,opex
+Active-active,Infrastructure,Cross-region replication traffic,3,30000.00,opex
+Active-active,Infrastructure,Cross-region replication traffic,4,30000.00,opex
+Active-active,Infrastructure,Cross-region replication traffic,5,30000.00,opex
+Active-active,Engineering,Multi-region writes and conflict handling,1,280000.00,capex
+Active-active,Engineering,Multi-region writes and conflict handling,2,40000.00,capex
+Active-active,Operations,Failover drills and conflict reviews,1,36000.00,opex
+Active-active,Operations,Failover drills and conflict reviews,2,36000.00,opex
+Active-active,Operations,Failover drills and conflict reviews,3,36000.00,opex
+Active-active,Operations,Failover drills and conflict reviews,4,36000.00,opex
+Active-active,Operations,Failover drills and conflict reviews,5,36000.00,opex

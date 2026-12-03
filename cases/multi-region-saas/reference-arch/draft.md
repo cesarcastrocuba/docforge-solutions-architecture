@@ -1,0 +1,186 @@
+---
+title: "Reference Architecture: Multi-Region Tenant Records Platform"
+doc_type: reference-arch
+subtitle: "Control plane, regional application planes and recovery tiers"
+name: "Multi-region tenant records platform"
+domain:
+  - application
+  - data
+  - technology
+version: "1.0.0"
+status: approved
+owner: "Principal architect"
+review_date: "2026-12-03"
+language: en
+date: "2026-12-03"
+diagram_style: cloud
+data:
+  building_blocks: "data/building_blocks.csv"
+document_control:
+  version: "1.0.0"
+  status: "Approved"
+  owner: "Principal architect"
+  reviewers:
+    - "Architecture review board"
+    - "Reliability engineering"
+  approvers:
+    - "Chief technology officer"
+  history:
+    - version: "1.0.0"
+      date: "2026-12-03"
+      author: "Principal architect"
+      changes: "First approved version"
+---
+
+# Purpose and Scope {#sec-purpose_and_scope}
+
+This reference architecture sets the building blocks that every regional deployment of the tenant records platform uses: the control plane, the regional application planes, the tenant data stores, recovery and backup. It covers the platform's own services in its three regions. The tenants' identity providers and the business processes that use the records are out of scope.
+
+# Problem and Context {#sec-problem_and_context}
+
+The platform serves regulated tenants across regions with defined RTO and RPO, tenant isolation and auditability requirements [@mrsaas-handbook-a2]. Three needs shape the design:
+
+- each tenant's data stays in its home region;
+- a failure in tenant management must not stop the tenants already running;
+- recovery objectives differ by capability, so one strategy for the whole platform either costs too much or recovers too slowly.
+
+Use this reference architecture for a pooled multi-tenant service whose tenants have residency and recovery commitments. Do not use it for a single-tenant deployment, where one region and one recovery tier are simpler.
+
+@fig-level-1 shows the platform at its widest: tenant users reach it through a global DNS that sends each tenant to its home region, and sign in with their own identity provider.
+
+```diagram
+type: deployment
+id: fig-level-1
+title: "Platform context"
+alt: "Tenant users sign in with their own identity provider and reach the cloud provider through a global DNS that routes each tenant to its home region."
+orientation: landscape
+spacing: auto
+contrast: aa
+model: ../model/saas.yaml
+view: {level: 1}
+```
+
+# Principles Applied {#sec-principles_applied}
+
+- **Control plane apart from the application plane.** Tenant management is a separate set of services; the application plane must continue serving existing tenants when the control plane is unavailable [@mrsaas-handbook-11-7-4].
+- **Strategy per capability.** Active-passive or active-active is chosen per capability according to write-consistency needs and cost [@mrsaas-handbook-a2].
+- **Residency by placement.** A tenant's records live in one region's database; no service writes them elsewhere.
+- **Everything as code.** Regions, tenants and recovery procedures are provisioned and run from code, so a region can be rebuilt the way it was built.
+- **Recovery is measured.** A recovery objective counts only once a drill has measured it.
+
+# Architecture Overview {#sec-architecture_overview}
+
+@fig-containers shows the building blocks as containers, independent of region: every regional application plane runs the same records API, workers, queue and tenant database, and reads tenant settings from the one control plane.
+
+```diagram
+type: c4-container
+id: fig-containers
+title: "Tenant records platform"
+alt: "Tenant users sign in with their identity provider and call the records API, which reads and writes the tenant database, reads tenant settings and queues long jobs for the workers; tenant management versions settings and starts the onboarding workflow, which creates tenants in the database."
+legend: auto
+orientation: landscape
+spacing: wide
+contrast: aa
+boundaries:
+  - {id: platform, label: "Tenant records platform", contains: [api, workers, queue, db, mgmt, onboarding, config]}
+elements:
+  - {id: users, kind: person, label: "Tenant users", description: "Staff of regulated tenants", at: [1, 0]}
+  - {id: idp, kind: system, external: true, label: "Tenant identity provider", description: "Federated sign-in per tenant", at: [2, 0]}
+  - {id: api, kind: container, label: "Records API", technology: "Containers", description: "Serves the region's tenants", at: [1, 1]}
+  - {id: workers, kind: container, label: "Workers", technology: "Containers", description: "Imports and exports", at: [2, 2]}
+  - {id: queue, kind: queue, label: "Work queue", technology: "Managed queue", description: "Sheds load under pressure", at: [2, 1]}
+  - {id: db, kind: database, label: "Tenant database", technology: "Managed relational", description: "One per region", at: [1, 2]}
+  - {id: mgmt, kind: container, label: "Tenant management", technology: "Control plane service", description: "Onboarding, tiers and offboarding", at: [0, 2]}
+  - {id: onboarding, kind: container, label: "Onboarding workflow", technology: "Idempotent workflow", description: "Resumes after a partial failure", at: [0, 3]}
+  - {id: config, kind: database, label: "Tenant configuration", technology: "Versioned store", description: "Declared options only", at: [0, 1]}
+relations:
+  - {from: users, to: idp, label: "Authenticate", technology: "SAML or OIDC"}
+  - {from: users, to: api, label: "Use records", technology: "HTTPS"}
+  - {from: api, to: db, label: "Reads and writes", technology: "SQL"}
+  - {from: api, to: queue, label: "Long jobs", technology: "Queue API"}
+  - {from: workers, to: queue, label: "Takes jobs", technology: "Queue API"}
+  - {from: workers, to: db, label: "Writes results", technology: "SQL"}
+  - {from: api, to: config, label: "Reads settings", technology: "HTTPS"}
+  - {from: mgmt, to: config, label: "Versions settings", technology: "HTTPS"}
+  - {from: mgmt, to: onboarding, label: "Starts runs", technology: "HTTPS"}
+  - {from: onboarding, to: db, label: "Creates tenant", technology: "SQL"}
+```
+
+@fig-level-2 opens the provider: the EU primary region holds the control plane and the EU application plane, the EU secondary region holds a warm standby, the US region serves US tenants, and an isolated account keeps the backups.
+
+```diagram
+type: deployment
+id: fig-level-2
+title: "Regions and planes"
+alt: "Inside the cloud provider, the EU primary region holds the control plane and the EU application plane; the EU application plane replicates to a warm standby in the EU secondary region; the US region holds the US application plane; both application planes send daily backups to an isolated backup account. Global DNS routes EU tenants to the EU edge, US tenants to the US plane, and EU tenants to the standby after failover."
+orientation: landscape
+spacing: auto
+contrast: aa
+bundles: auto
+model: ../model/saas.yaml
+view: {level: 2}
+```
+
+@fig-level-3 shows the EU primary region in full. The records API takes requests from the edge, writes to the EU tenant database and hands long imports and exports to workers through a queue that can shed load. The onboarding workflow creates tenants in the database; the API only reads tenant settings.
+
+```diagram
+type: deployment
+id: fig-level-3
+title: "EU primary region"
+alt: "In the EU primary region, the EU edge passes requests to the EU records API, which reads and writes the EU tenant database, reads tenant settings from the control plane and sends long jobs to the EU work queue; EU workers take jobs and write results to the database; tenant management versions settings in the tenant configuration and starts onboarding runs, which create tenants in the database."
+orientation: landscape
+spacing: auto
+contrast: aa
+model: ../model/saas.yaml
+view: {level: 3, include: [eu-primary]}
+```
+
+# Architecture Building Blocks {#sec-architecture_building_blocks}
+
+<!-- reference-abbs -->
+
+# Solution Building Blocks {#sec-solution_building_blocks}
+
+<!-- reference-sbbs -->
+
+## ABB Coverage {#sec-abb_coverage}
+
+<!-- reference-coverage -->
+
+# Key Decisions {#sec-key_decisions}
+
+- **EU records run active-passive with a warm standby.** Active-active would improve regional continuity but complicates writes, identity, replication and failover; active-passive keeps one writer at the cost of recovery delay [@mrsaas-handbook-a2]. The total cost of ownership compares the two.
+- **US records restore from backup.** With one US region, a regional loss is recovered from backups into a rebuilt region; the risk register tracks this as an open risk.
+- **Backups live in a separate account.** Replication also replicates corruption and accidental deletion; only isolated backups protect against those [@mrsaas-handbook-12-4-2].
+
+# Quality Attributes {#sec-quality_attributes}
+
+| Attribute | Target | Evidence |
+| :--- | :--- | :--- |
+| Recovery, EU records | RTO 1 h, RPO 5 min (illustrative) | Regional failover drill |
+| Recovery, US records | RTO 8 h, RPO 24 h (illustrative) | Restore drill into a rebuilt region |
+| Tenant isolation | No request reads another tenant's records | Isolation tests on every release |
+| Control-plane independence | Tenants keep working with the control plane down | Test that stops the control plane under tenant traffic |
+| Overload | Imports and exports shed before interactive requests | Load-shedding test |
+
+The recovery targets are illustrative; the BCDR plan holds the full set and the drill results.
+
+# Variations and Options {#sec-variations_and_options}
+
+- **Active-active for EU records**, when the business tier needs near-zero RTO and RPO and accepts multi-region write conflicts [@mrsaas-handbook-12-4-2].
+- **A second US region**, when US tenants buy a higher recovery tier; it repeats the EU pattern.
+- **A silo deployment** for a tenant whose contract requires dedicated resources; it uses the same building blocks in its own network.
+
+# Constraints {#sec-constraints}
+
+- One cloud provider; the regions and their names are illustrative.
+- Tenant records never leave their home region, including in replicas and backups.
+- Tenant-specific behaviour is limited to declared configuration options.
+
+# Conformance {#sec-conformance}
+
+A regional deployment conforms when it realises every ABB with the listed SBBs, passes the isolation tests, and has a recorded drill for its recovery tier since its last significant change. A deployment that differs needs a dispensation from the architecture review board.
+
+# Governance {#sec-governance}
+
+The architecture review board reviews this reference architecture at each planned review and whenever a drill misses its objective. Changes to recovery tiers go through the BCDR plan first.

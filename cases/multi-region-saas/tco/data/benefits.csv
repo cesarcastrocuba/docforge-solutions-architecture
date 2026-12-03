@@ -1,0 +1,11 @@
+scenario,item,year,amount
+Warm standby,Avoided outage cost,1,150000.00
+Active-active,Avoided outage cost,1,185000.00
+Warm standby,Avoided outage cost,2,150000.00
+Active-active,Avoided outage cost,2,185000.00
+Warm standby,Avoided outage cost,3,150000.00
+Active-active,Avoided outage cost,3,185000.00
+Warm standby,Avoided outage cost,4,150000.00
+Active-active,Avoided outage cost,4,185000.00
+Warm standby,Avoided outage cost,5,150000.00
+Active-active,Avoided outage cost,5,185000.00

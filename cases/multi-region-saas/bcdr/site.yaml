@@ -1,0 +1,6 @@
+summary: "What each capability may lose, how it recovers, and what the drills measured."
+section: "A.2"
+shows:
+  - "A focus view on the tenant database, from the shared model"
+  - "A failover sequence imported from Mermaid"
+  - "Impact analysis and drill results generated from a CSV file"

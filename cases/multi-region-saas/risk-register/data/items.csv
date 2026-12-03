@@ -1,0 +1,12 @@
+id,kind,title,description,likelihood,impact,treatment,owner,due,status,related
+R-01,risk,Loss of the EU primary region,The region that holds the EU application plane and the control plane becomes unavailable for longer than the EU records RTO.,2,5,reduce,Head of reliability engineering,2027-03-31,in-progress,A-01
+R-02,risk,Loss of the US region,The only US region becomes unavailable; US tenants wait for a rebuild and a restore from backup.,2,5,reduce,Head of reliability engineering,2027-02-28,open,I-01
+R-03,risk,Corruption replicated to the standby,"A bad migration or an accidental deletion reaches the EU replica before anyone notices, so failover does not help.",3,5,reduce,Data team lead,2027-01-31,in-progress,R-05
+R-04,risk,Control plane outage stops tenants,A dependency from the application plane on the control plane makes a tenant-management outage stop running tenants.,3,4,reduce,Platform team lead,2027-01-15,in-progress,
+R-05,risk,Backup credentials compromised with production,An attacker who holds production credentials also deletes or encrypts the backups.,2,5,avoid,Security engineering lead,2026-12-31,closed,R-03
+R-06,risk,Multi-region writes if active-active is chosen,"Active-active for EU records would bring write conflicts and harder identity, replication and failover.",3,3,retain,Principal architect,2027-06-30,open,A-02
+A-01,assumption,Provider regions fail independently,The EU primary and EU secondary regions do not share a failure that takes both down.,,,,Principal architect,2027-06-30,open,R-01
+A-02,assumption,Tenants accept the published RPO,Regulated tenants accept that up to five minutes of EU records may be re-entered after failover.,,,,Tenant success lead,2027-03-31,open,R-06
+I-01,issue,US restore drill exceeded its RTO,Rebuilding the US region and restoring its database took longer than the 8-hour objective in the last drill.,,,reduce,Head of reliability engineering,2027-02-28,in-progress,T-01
+D-01,dependency,Tenant identity providers,"Tenants sign in through their own identity providers, which this plan cannot recover.",,,,Tenant success lead,2027-03-31,open,
+T-01,debt,Manual steps in the US rebuild,"Part of the US region rebuild is still run by hand, which slows the restore and makes it differ from the code.",4,3,reduce,Platform team lead,2027-02-28,open,I-01

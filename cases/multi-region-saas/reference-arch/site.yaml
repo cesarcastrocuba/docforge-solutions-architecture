@@ -1,0 +1,5 @@
+summary: "The building blocks every regional deployment uses, at three levels of detail."
+section: "A.2"
+shows:
+  - "Three views of one infrastructure model at levels 1, 2 and 3"
+  - "Building blocks generated from a CSV file"

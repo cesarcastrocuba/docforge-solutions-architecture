@@ -1,0 +1,13 @@
+id,name,kind,domain,realises,description,standard,lifecycle,owner
+ABB-01,Tenant control plane,abb,application,,"Onboards, configures, migrates and offboards tenants as managed objects",,current,Platform team
+ABB-02,Regional application plane,abb,application,,Serves the tenants whose home is the region and keeps working without the control plane,,current,Records team
+ABB-03,Tenant data store,abb,data,,Holds each tenant's records in its home region,,current,Data team
+ABB-04,Regional recovery,abb,technology,,Restores a capability in another region within its recovery tier,,current,Reliability team
+ABB-05,Isolated backup,abb,technology,,Keeps backups outside the reach of production credentials,,current,Reliability team
+ABB-06,Tenant routing,abb,technology,,Sends each tenant to its home region and moves it on failover,,current,Platform team
+SBB-01,Tenant management service and onboarding workflow,sbb,application,ABB-01,Idempotent onboarding that resumes after a partial failure,Infrastructure as code,current,Platform team
+SBB-02,Records API and workers on containers,sbb,application,ABB-02,Pooled deployment per region with a work queue that sheds load,Containers,current,Records team
+SBB-03,Managed relational database per region,sbb,data,ABB-03,One primary per region; tenants never cross regions,Managed relational,current,Data team
+SBB-04,Warm standby in the EU secondary region,sbb,technology,ABB-04,Scaled-down API and asynchronous replica promoted on failover,,current,Reliability team
+SBB-05,Backup vault in a separate account,sbb,technology,ABB-05,"Immutable daily backups with separate credentials and keys",,current,Reliability team
+SBB-06,Health-checked global DNS,sbb,technology,ABB-06,Routes by tenant home region; failover changes the EU target,DNS,current,Platform team
