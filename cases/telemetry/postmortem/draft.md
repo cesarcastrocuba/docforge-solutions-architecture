@@ -38,6 +38,8 @@ After a gateway firmware update, a few gateways resent their buffered measuremen
 
 <!-- postmortem-metrics -->
 
+<!-- standards -->
+
 # Impact {#sec-impact}
 
 Operators received late alerts for the devices on one partition, all at one customer site, for about an hour and a half. Alerts for every other partition stayed inside the end-to-end lag objective. No measurement was lost and no alert was missed: the backlog waited in the stream and was processed in order once the partition caught up.

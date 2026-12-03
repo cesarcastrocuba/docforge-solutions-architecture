@@ -34,6 +34,8 @@ This plan covers the tenant records platform described in its reference architec
 
 The platform serves regulated tenants with defined RTO and RPO, tenant isolation and auditability requirements, and its recovery objectives count only when measured rather than asserted [@mrsaas-handbook-a2]. Every objective, period and drill result in this plan is illustrative.
 
+<!-- standards -->
+
 # Business Impact Analysis {#sec-business_impact_analysis}
 
 The analysis sets a recovery tier per capability rather than one tier for the platform, because the capabilities differ in write-consistency needs and cost [@mrsaas-handbook-a2].

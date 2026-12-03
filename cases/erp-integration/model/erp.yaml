@@ -29,7 +29,7 @@ relations:
   - {from: store, to: orders, label: Submits orders, technology: HTTPS 443}
   - {from: orders, to: order-db, label: Order and outbox, technology: SQL}
   - {from: adapter, to: order-db, label: Reads outbox, technology: SQL}
-  - {from: adapter, to: vendor-adapter, label: Submits orders, technology: Vendor messages}
+  - {from: adapter, to: vendor-adapter, label: Submits orders, technology: Vendor API}
   - {from: vendor-adapter, to: erp, label: Writes orders, technology: Vendor API}
   - {from: recon, to: erp, label: Compares totals, technology: Read-only SQL}
   - {from: recon, to: order-db, label: Compares totals, technology: SQL}

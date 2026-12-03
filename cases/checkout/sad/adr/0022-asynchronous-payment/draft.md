@@ -22,6 +22,8 @@ language: "en"
 
 Checkout must acknowledge an order within its latency budget while payment depends on an external provider whose latency and availability the platform does not control [@checkout-handbook-a1]. Where does payment authorization run: inside the checkout request, or after the order is acknowledged?
 
+<!-- standards -->
+
 # Decision Drivers {#sec-decision_drivers}
 
 - p99 order acknowledgment within 2 seconds [@checkout-handbook-a1].

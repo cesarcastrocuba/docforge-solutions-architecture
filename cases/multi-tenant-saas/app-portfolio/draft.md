@@ -31,6 +31,8 @@ document_control:
 
 This assessment covers the thirteen applications that run the case-management product and manage its tenants: the product itself, the control plane, the operations tooling and the metering. It decides which to invest in, migrate, tolerate or eliminate as the tenancy and control plane programme proceeds. Office and HR tools are out of scope. The applications, scores and costs are illustrative.
 
+<!-- standards -->
+
 # Method {#sec-method}
 
 The method follows the Gartner TIME model. Every application is scored from 1 to 5 on business value and on technical fit with the target architecture, and the decision follows from a threshold of 3:

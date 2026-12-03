@@ -29,6 +29,8 @@ document_control:
 
 The checkout platform accepts an order, reserves inventory, authorizes payment with an external provider and notifies the customer [@checkout-handbook-a1]. It is a greenfield design: no system is replaced, and cloud products are an illustration rather than a decision.
 
+<!-- standards -->
+
 ## Requirements Overview {#sec-requirements_overview}
 
 - A customer submits an order and receives an acknowledgment with an order identifier.
@@ -342,3 +344,26 @@ The quality goals of section 1, with how each is measured.
 | Inbox | A record of processed message identifiers that suppresses duplicates |
 | PAYMENT_PENDING | The order state while the payment outcome is not yet known |
 | Saga | A sequence of local transactions coordinated by a workflow, with compensations instead of rollback |
+
+# Annexes {#sec-annexes}
+
+Supplementary architecture material.
+
+# Viewpoints and Correspondences (ISO/IEC/IEEE 42010) {#ann-viewpoints}
+
+Each view in this document follows a viewpoint that states which concerns from @sec-stakeholders it answers:
+
+| Viewpoint | Concerns framed | Stakeholders | Model kinds | View |
+| :--- | :--- | :--- | :--- | :--- |
+| Context | Who places orders, which external provider is called, what is in scope | Customer, payments team | C4 system context | @sec-context_and_scope |
+| Building blocks | Who owns each step of an order and each provider call | Payments team, operations | C4 containers and components | @sec-building_block_view |
+| Runtime | Acknowledgment, payment outcome, timeout and reconciliation | Customer, payments team, operations | Sequence diagrams | @sec-runtime_view |
+| Deployment | Where the services run, how they reach the provider, what operations can see | Operations, security engineering | Deployment diagram | @sec-deployment_view |
+
+Correspondence rules between the views:
+
+- Every communication partner in the business context appears as an interface in level 1 of the building block view.
+- Every container in the building block view runs on a node in the deployment view.
+- The runtime scenarios only use building blocks from the building block view.
+- Every stakeholder concern is answered by at least one view.
+- Every ADR cited exists; DocForge checks this on validation.

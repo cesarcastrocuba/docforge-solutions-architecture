@@ -36,6 +36,8 @@ document_control:
 
 This reference architecture sets the building blocks that every regional deployment of the tenant records platform uses: the control plane, the regional application planes, the tenant data stores, recovery and backup. It covers the platform's own services in its three regions. The tenants' identity providers and the business processes that use the records are out of scope.
 
+<!-- standards -->
+
 # Problem and Context {#sec-problem_and_context}
 
 The platform serves regulated tenants across regions with defined RTO and RPO, tenant isolation and auditability requirements [@mrsaas-handbook-a2]. Three needs shape the design:
@@ -79,7 +81,7 @@ title: "Tenant records platform"
 alt: "Tenant users sign in with their identity provider and call the records API, which reads and writes the tenant database, reads tenant settings and queues long jobs for the workers; tenant management versions settings and starts the onboarding workflow, which creates tenants in the database."
 legend: auto
 orientation: landscape
-spacing: wide
+spacing: normal
 contrast: aa
 boundaries:
   - {id: platform, label: "Tenant records platform", contains: [api, workers, queue, db, mgmt, onboarding, config]}
@@ -117,6 +119,7 @@ orientation: landscape
 spacing: auto
 contrast: aa
 bundles: auto
+merge_reverse: true
 model: ../model/saas.yaml
 view: {level: 2}
 ```

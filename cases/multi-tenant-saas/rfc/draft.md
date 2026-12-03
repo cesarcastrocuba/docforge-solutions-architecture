@@ -17,6 +17,8 @@ language: en
 
 This RFC sets which resources each tier shares and which it has to itself, layer by layer, and the quotas each tier gets. It replaces the single shared deployment with pooled stamps for Standard and Business tenants and dedicated-data stamps for Regulated tenants (illustrative tiers).
 
+<!-- standards -->
+
 # Motivation {#sec-motivation}
 
 The tenancy model is the largest single determinant of isolation strength, unit cost, operational effort and onboarding speed, and it is expensive to change after tenant data exists [@mtsaas-handbook-11-7]. About twenty regulated customers have contractual data-location and isolation terms [@mtsaas-handbook-a7], which one shared database cannot meet, while a stack per tenant would not pay for the other 780.

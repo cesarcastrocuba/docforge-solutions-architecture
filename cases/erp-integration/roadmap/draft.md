@@ -36,6 +36,8 @@ The distributor's ERP stays the system of record for inventory and invoices for 
 
 The baseline process and the schedule are illustrative [@erp-assumptions].
 
+<!-- standards -->
+
 # Baseline Architecture {#sec-baseline_architecture}
 
 Today the order desk keys orders into the ERP, and shipment updates reach the partners by e-mail. @fig-today-process shows the process: every order waits for a person, and the customer learns nothing until the desk replies.

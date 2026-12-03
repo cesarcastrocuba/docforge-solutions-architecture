@@ -28,6 +28,8 @@ document_control:
 
 The map lists what the business must be able to do to serve about 800 tenants with self-service onboarding, a measurable margin per tier and single-tenant recovery [@mtsaas-handbook-a7]. It covers the product's case work and the capabilities that manage tenants. Maturity runs from 1 (initial) to 5 (optimised); the scores and owners are illustrative.
 
+<!-- standards -->
+
 # Capability Map {#sec-capability_map}
 
 @fig-capability-map shows the four level 1 capabilities with their children, coloured by maturity.

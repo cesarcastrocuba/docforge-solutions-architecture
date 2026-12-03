@@ -32,6 +32,8 @@ document_control:
 
 The register covers the recovery and tenancy design of the tenant records platform: the regional application planes, the control plane, the EU warm standby, global DNS routing and the isolated backups. It records what could stop the platform from meeting the recovery objectives in its BCDR plan, which serves regulated tenants with defined RTO and RPO [@mrsaas-handbook-a2]. Commercial and product risks are out of scope.
 
+<!-- standards -->
+
 # Risk Criteria {#sec-risk_criteria}
 
 Risks and technical debt are scored on two dimensions from 1 to 5. **Likelihood** runs from 1, remote, to 5, expected unless something changes. **Impact** runs from 1, absorbed without tenants noticing, to 5, a missed recovery objective for a regulated tenant. The score is their product; DocForge's bands are high from 15, medium from 6 to 14 and low up to 5. Assumptions, issues and dependencies are not scored; they carry an owner, a due date and a status.

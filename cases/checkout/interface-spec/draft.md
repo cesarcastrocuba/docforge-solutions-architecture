@@ -40,6 +40,8 @@ PAYMENT-AUTH-v1 is the interface between the Payments service of the checkout pl
 - **Contract:** the OpenAPI specification at `contracts/payment-auth.yaml` is the authoritative schema.
 - **Version:** 1.0.0, following Semantic Versioning 2.0.0.
 
+<!-- standards -->
+
 # Interaction Diagram {#sec-interaction}
 
 @fig-auth shows an authorization whose answer is lost, followed by the status inquiry that resolves it. A network timeout does not imply decline.

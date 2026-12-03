@@ -30,6 +30,8 @@ The product serves about 800 tenants, most of them small, and about twenty regul
 
 Each statement is a rule a design review can test; the rationale names the risk it removes, and the implications say what compliance costs.
 
+<!-- standards -->
+
 # Principles {#sec-principles}
 
 The principles condense the handbook's guidance on multi-tenant architecture [@mtsaas-handbook-11-7] into rules for this product. The table is generated from the data file, so every document quotes the same wording.

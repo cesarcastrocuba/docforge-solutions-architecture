@@ -31,6 +31,8 @@ document_control:
 
 A B2B case-management product serves about 800 tenants. Most are small; about twenty are regulated customers with contractual data-location and isolation terms [@mtsaas-handbook-a7]. Today every tenant shares one deployment, onboarding is a list of manual steps, and a tenant's data can only be restored by rewinding everyone's. The company needs self-service onboarding, a margin it can measure per tier and single-tenant recovery [@mtsaas-handbook-a7].
 
+<!-- standards -->
+
 # Business Goals and Drivers {#sec-business_goals_and_drivers}
 
 - **Grow without a person per tenant:** onboarding becomes a self-service workflow.

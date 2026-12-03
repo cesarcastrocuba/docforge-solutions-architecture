@@ -32,6 +32,8 @@ document_control:
 
 Millions of devices emit measurements; consumers need near-real-time alerting and historical replay [@telemetry-handbook-a3]. Traffic arrives in bursts, for example when a region's devices reconnect after a network outage. The question is how measurements enter the platform: the choice decides how bursts are absorbed, whether a device's measurements stay in order, and whether history can be replayed.
 
+<!-- standards -->
+
 # Evaluated Options {#sec-options}
 
 - **Synchronous ingestion.** Devices call an API that writes each measurement straight into the stores. It is simpler at low volume but absorbs bursts poorly [@telemetry-handbook-a3].

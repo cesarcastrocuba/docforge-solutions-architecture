@@ -23,6 +23,8 @@ language: "en"
 
 Order state is stored in a relational database; downstream processing uses an asynchronous broker. A direct dual write can leave the two inconsistent [@checkout-handbook-a5]. If the database commits and the broker publish fails, a committed order is never processed; if the publish succeeds and the commit fails, consumers act on an order that does not exist.
 
+<!-- standards -->
+
 # Decision Drivers {#sec-decision_drivers}
 
 - A broker outage loses no committed order event [@checkout-handbook-a1].

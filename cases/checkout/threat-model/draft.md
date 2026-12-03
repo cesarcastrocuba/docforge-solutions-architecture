@@ -37,6 +37,8 @@ The assets in scope are:
 - **Logs and traces**: the operational record, which must never hold card data.
 - **Provider credentials**: the client certificate and scopes for PAYMENT-AUTH-v1.
 
+<!-- standards -->
+
 # Data-Flow Diagram {#sec-data_flow_diagram}
 
 @fig-dfd shows the processes, stores and external parties. The dashed frame is the checkout platform's trust boundary: the customer and the payment provider are outside it.

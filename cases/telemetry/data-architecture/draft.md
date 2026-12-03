@@ -27,6 +27,8 @@ document_control:
 
 This document covers the data of the device telemetry platform: the devices and their registry, the measurements they emit, the alert rules and alerts derived from them, and the history kept for analysis and replay. Millions of devices emit measurements, and consumers need near-real-time alerting and historical replay [@telemetry-handbook-a3]. For sizing, the example assumes 2 million devices sending one measurement every 10 seconds, about 200,000 measurements per second (illustrative). Billing and customer contracts are out of scope, except for the link between a device and its customer.
 
+<!-- standards -->
+
 # Data Domains and Ownership {#sec-data_domains_and_ownership}
 
 Three domains own the data: **Fleet** owns devices and their customer link, **Telemetry** owns measurements and their schemas, and **Alerting** owns rules and alerts. Owners decide what the data means; stewards run it day to day. The owners, stewards and classifications are illustrative.

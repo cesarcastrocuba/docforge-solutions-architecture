@@ -31,6 +31,8 @@ document_control:
 
 The alerting processor turns the measurement stream into device state and alerts. This document records how it is built and how it behaves under replay, poison messages and hot partitions.
 
+<!-- standards -->
+
 ## Purpose {#sec-purpose}
 
 This document designs the alerting processor: the consumer that reads device measurements from the measurement stream, keeps each device's state and raises alerts in near real time. It is written for the engineers who build and run it.

@@ -35,6 +35,8 @@ document_control:
 
 The panel recommends **go with conditions**. The invariants the design exists for hold: no committed event was lost across relay crash points, duplicates and reordering left business outcomes stable, and a provider timeout after a successful charge ended without a second charge. The conditions are the reconciliation on-call rotation, production key rotation, the production-sized load test and the regional failover drill. The statuses in this review are illustrative [@checkout-assumptions].
 
+<!-- standards -->
+
 # Scope and Service Description {#sec-scope_and_service}
 
 The review covers the checkout API, the Order service with its outbox and workflow, the Inventory, Payments and Notification services, the order database and the event broker, as the case's architecture document describes them. The external payment provider is out of scope; its contract is PAYMENT-AUTH-v1.

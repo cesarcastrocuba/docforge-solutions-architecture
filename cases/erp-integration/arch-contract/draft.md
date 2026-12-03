@@ -48,6 +48,8 @@ This contract is agreed between three parties of the distributor:
 
 The dates in this draft are illustrative [@erp-assumptions].
 
+<!-- standards -->
+
 # Scope {#sec-scope}
 
 The contract covers the order integration described in Appendix A.6 of the handbook [@erp-handbook-a6]:

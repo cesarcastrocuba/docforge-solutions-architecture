@@ -36,6 +36,8 @@ The distributor's ERP stays the system of record for inventory and invoices for 
 
 In scope: order submission, partner shipment exchange, partner credentials and reconciliation. Out of scope: replacing the ERP, and the ERP's own reports.
 
+<!-- standards -->
+
 # Baseline {#sec-baseline}
 
 @fig-today shows the estate today: the ERP, its nightly export and the vendor message adapter, with no real-time path from outside.

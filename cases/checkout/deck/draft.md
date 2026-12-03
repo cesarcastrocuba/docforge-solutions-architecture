@@ -64,7 +64,7 @@ Kicker: 2 · Design
 ```diagram
 type: c4-container
 id: deck-containers
-min_text: 9
+min_text: 8
 title: "Checkout platform"
 alt: "The checkout API sends orders to the Order service, which stores them with an outbox; a relay publishes to the broker, which feeds Inventory, Payments and Notification; Payments calls the external provider."
 relation_labels: technology

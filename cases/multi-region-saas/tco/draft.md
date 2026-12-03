@@ -35,6 +35,8 @@ The EU records service needs a regional recovery strategy. Two are compared over
 
 Every amount in this document is illustrative. The handbook compares recovery strategies by relative cost only: backup and restore is the cheapest, warm standby medium, active-active the highest [@mrsaas-handbook-12-4-2].
 
+<!-- standards -->
+
 # Scope and Assumptions {#sec-scope_and_assumptions}
 
 - **In scope:** the costs that differ between the two strategies for the EU records service: capacity in the EU secondary region, replication traffic, the engineering to build the strategy, and the drills that prove it.
