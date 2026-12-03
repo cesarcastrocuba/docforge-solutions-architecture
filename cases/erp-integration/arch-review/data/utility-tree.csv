@@ -1,0 +1,7 @@
+id,attribute,refinement,scenario,importance,difficulty
+UT-01,Reliability,Outage drain,After an ERP outage the backlog drains within the agreed rate limit,H,M
+UT-02,Reliability,Exactly-once effect,A redelivered order is written to the ERP once,H,H
+UT-03,Reliability,Poison documents,A malformed partner document never blocks other documents,M,L
+UT-04,Security,Partner isolation,A leaked credential reaches one partner flow only,H,M
+UT-05,Maintainability,Mapping change,A mapping change reaches production through test environments,H,M
+UT-06,Portability,Exit,Mappings and interface definitions can be exported and rebuilt elsewhere,L,H

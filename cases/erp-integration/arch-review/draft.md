@@ -15,6 +15,7 @@ date: "2026-12-02"
 diagram_style: "outline"
 data:
   findings: "data/findings.csv"
+  utility_tree: "data/utility-tree.csv"
 document_control:
   version: "1.0.0"
   status: "Reviewed"
@@ -34,6 +35,8 @@ document_control:
 # Executive Summary {#sec-executive_summary}
 
 The design keeps the ERP's limits away from the customer: orders are accepted into the order service's store and published through an outbox, and a single ERP adapter is the only component allowed to call the ERP [@erp-handbook-a6]. The review found two critical issues, both in the adapter: a drain after an ERP outage can exceed the agreed rate limit, and a redelivered order could be written twice. Neither changes the architecture, but both must close before cut-over. Severities, owners and due dates are a judgement for this example [@erp-assumptions].
+
+<!-- standards -->
 
 # Scope and Method {#sec-scope_and_method}
 
@@ -60,27 +63,29 @@ view: {level: 3, focus: adapter}
 - **Partner reach**: two logistics partners exchange shipment updates without manual work.
 - **Exit**: the company can leave the iPaaS without rebuilding the order path.
 
+# Architectural Approaches {#sec-architectural_approaches}
+
+- **Transactional outbox**: the store records an order and its message together, which serves availability when the ERP is down.
+- **Single ERP adapter**: one component calls the ERP, which serves reliability because the rate limit has one place to be enforced.
+- **Idempotent writes**: the adapter writes by order identifier, which serves reliability under redelivery.
+- **Dead-letter path**: a document that cannot be processed leaves the main flow, which serves reliability.
+- **iPaaS for partner connectivity**: managed connectors and mappings, which serve time to deliver partner flows.
+- **Canonical order contract outside the iPaaS**: the contract the store and the adapter share, which serves portability.
+
 # Quality Attribute Utility Tree {#sec-quality_attribute_utility_tree}
 
-- **Reliability**
-  - *Outage drain*: after an ERP outage the backlog drains within the agreed rate limit. Priority: high.
-  - *Exactly-once effect*: a redelivered order is written to the ERP once. Priority: high.
-  - *Poison documents*: a malformed partner document never blocks other documents. Priority: medium.
-- **Security**
-  - *Partner isolation*: a leaked credential reaches one partner flow only. Priority: high.
-- **Maintainability**
-  - *Mapping change*: a mapping change reaches production through test environments. Priority: high.
-- **Portability**
-  - *Exit*: mappings and interface definitions can be exported and rebuilt elsewhere. Priority: low.
+Each scenario is ranked by its importance to the business and by how hard it is to achieve: high (H), medium (M) or low (L). The review analysed the high-importance scenarios first.
+
+<!-- utility-tree -->
 
 # Scenarios Analysed {#sec-scenarios_analysed}
 
 | Scenario | Attribute | Stimulus | Response | Measure |
 | :--- | :--- | :--- | :--- | :--- |
-| S-01 | Reliability | The ERP is down for several hours | Orders wait in the outbox, then drain | Drain within the agreed rate limit |
-| S-02 | Reliability | The adapter receives an order twice | The ERP holds one order | One ERP order per order identifier |
-| S-03 | Maintainability | A partner changes its document format | The mapping changes in test first | No direct edit in production |
-| S-04 | Reliability | A partner sends a malformed document | It goes to the dead-letter path | An owner is alerted |
+| UT-01 | Reliability | The ERP is down for several hours | Orders wait in the outbox, then drain | Drain within the agreed rate limit |
+| UT-02 | Reliability | The adapter receives an order twice | The ERP holds one order | One ERP order per order identifier |
+| UT-05 | Maintainability | A partner changes its document format | The mapping changes in test first | No direct edit in production |
+| UT-03 | Reliability | A partner sends a malformed document | It goes to the dead-letter path | An owner is alerted |
 
 : Scenarios used in the review {#tbl-scenarios}
 
@@ -106,6 +111,12 @@ The summary counts findings by severity and status.
 - The outbox decouples order acceptance from the ERP, so an ERP outage does not stop the store.
 - Only the adapter calls the ERP, so the rate limit has one place to be enforced.
 - The canonical order contract stays outside the iPaaS.
+
+# Risk Themes {#sec-risk_themes}
+
+- **Load that reaches the ERP** threatens *One system of record*: the drain rate after an outage and a redelivered order both land on the ERP.
+- **Platform-specific mappings** threaten *Exit*: every partner added deepens the lock-in, and the exit plan has not been exercised.
+- **Shared partner access** threatens *Partner reach*: one credential serves both partner flows.
 
 # Sensitivity Points and Trade-offs {#sec-sensitivity_points_and_trade_offs}
 

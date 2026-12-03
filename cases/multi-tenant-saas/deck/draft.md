@@ -77,18 +77,28 @@ Kicker: 2 · Capability maturity
 type: capability-map
 id: fig-deck-capabilities
 title: "Tenant capabilities by maturity (illustrative)"
-alt: "Three columns of capabilities coloured by maturity: tenant isolation sits in the middle, service operations and tenant lifecycle lower, with offboarding and single-tenant restore at level 1."
+alt: "Four columns of capabilities coloured by maturity: case work is the most mature; tenant isolation sits in the middle; service operations and tenant lifecycle are lower, with tier change, offboarding, crypto-shredding and single-tenant restore at level 1."
 heat_scale: maturity
 legend: auto
+min_text: 9
 capabilities:
-  - {id: lifecycle, name: Tenant lifecycle, level: 1, heat: 2}
-  - {id: onboarding, name: Onboarding, level: 2, parent: lifecycle, heat: 2}
-  - {id: offboarding, name: Offboarding, level: 2, parent: lifecycle, heat: 1}
-  - {id: isolation, name: Tenant isolation, level: 1, heat: 3}
-  - {id: capacity, name: Fair capacity, level: 2, parent: isolation, heat: 2}
-  - {id: operations, name: Service operations, level: 1, heat: 2}
-  - {id: rings, name: Ring rollout, level: 2, parent: operations, heat: 3}
-  - {id: restore, name: Single-tenant restore, level: 2, parent: operations, heat: 1}
+  - {id: case-work, name: Case work, level: 1, heat: 4}
+  - {id: case-intake, name: Case intake, level: 2, parent: case-work, heat: 4}
+  - {id: case-search, name: Case search, level: 2, parent: case-work, heat: 3}
+  - {id: reporting, name: Reporting and export, level: 2, parent: case-work, heat: 2}
+  - {id: tenant-lifecycle, name: Tenant lifecycle, level: 1, heat: 2}
+  - {id: onboarding, name: Onboarding, level: 2, parent: tenant-lifecycle, heat: 2}
+  - {id: tier-change, name: Tier change, level: 2, parent: tenant-lifecycle, heat: 1}
+  - {id: offboarding, name: Offboarding, level: 2, parent: tenant-lifecycle, heat: 1}
+  - {id: crypto-shred, name: Crypto-shredding, level: 3, parent: offboarding, heat: 1}
+  - {id: tenant-isolation, name: Tenant isolation, level: 1, heat: 3}
+  - {id: context, name: Tenant context, level: 2, parent: tenant-isolation, heat: 3}
+  - {id: fair-capacity, name: Fair capacity, level: 2, parent: tenant-isolation, heat: 2}
+  - {id: residency, name: Data residency, level: 2, parent: tenant-isolation, heat: 3}
+  - {id: service-ops, name: Service operations, level: 1, heat: 2}
+  - {id: ring-rollout, name: Ring rollout, level: 2, parent: service-ops, heat: 3}
+  - {id: tenant-restore, name: Single-tenant restore, level: 2, parent: service-ops, heat: 1}
+  - {id: metering, name: Usage metering, level: 2, parent: service-ops, heat: 2}
 ```
 
 ---
