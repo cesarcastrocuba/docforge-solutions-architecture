@@ -1,0 +1,5 @@
+summary: "Why the product changes its tenancy, and what the target looks like."
+section: "A.7"
+shows:
+  - "A stakeholder map generated from a data file"
+  - "A container diagram in the cloud style with Kubernetes icons"

@@ -1,16 +1,5 @@
-# Items a later batch of cases will cover (platform O, phase 21b). Remove an item when
-# its case lands: `docforge site coverage .` fails while a covered item stays listed.
+# Items a later batch of cases will cover. Remove an item when its case lands:
+# `docforge site coverage .` fails while a covered item stays listed.
 pending:
-  document_types:
-    # multi-tenant-saas (A.7)
-    - arch-vision
-    - principles
-    - capability-map
-    - app-portfolio
-    - rfc
-  diagram_types:
-    - capability-map  # multi-tenant-saas
-    - units           # multi-tenant-saas
   icon_packs:
-    - aws             # multi-region-saas: waits for the AWS icon terms
-    - k8s             # multi-tenant-saas
+    - aws             # multi-region-saas or the cloud migration: waits for the AWS icon terms

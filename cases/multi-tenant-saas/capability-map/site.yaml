@@ -1,0 +1,4 @@
+summary: "What the business must be able to do, and how mature each capability is."
+section: "A.7"
+shows:
+  - "A capability heat map and definitions generated from a CSV file"

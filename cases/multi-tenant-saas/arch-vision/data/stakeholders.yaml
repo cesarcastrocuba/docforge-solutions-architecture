@@ -1,0 +1,29 @@
+- name: "Chief executive and board"
+  power: "high"
+  interest: "low"
+  concerns: "Margin per tier, growth without hiring for every new tenant."
+
+- name: "Regulated customers"
+  power: "high"
+  interest: "high"
+  concerns: "Data location, isolation they can audit, recovery of their own data."
+
+- name: "Security engineering"
+  power: "high"
+  interest: "high"
+  concerns: "Cross-tenant exposure on every path, keys per tenant, deletion evidence."
+
+- name: "Standard and Business tenants"
+  power: "low"
+  interest: "high"
+  concerns: "Steady performance when another tenant is busy, fast self-service onboarding."
+
+- name: "Operations team"
+  power: "low"
+  interest: "high"
+  concerns: "Fewer manual onboarding steps, safe rollouts, a tested restore."
+
+- name: "Finance"
+  power: "low"
+  interest: "high"
+  concerns: "Cost per tenant and per tier compared with revenue."

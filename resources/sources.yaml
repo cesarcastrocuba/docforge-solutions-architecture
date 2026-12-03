@@ -84,3 +84,19 @@ sources:
     facts:
       - "order within a partition, not across the whole stream"
       - "a replay test that rebuilds a projection to the same state"
+  - id: mtsaas-handbook-a7
+    title: "Solutions Architecture Handbook, Appendix A.7: Multi-tenant SaaS, end-to-end design"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-03"
+    url: "https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.0.3/manuscript/appendices/appendix-a-worked-architecture-cases.qmd"
+    facts:
+      - "about twenty are regulated customers with contractual data-location and isolation terms"
+      - "Each stamp is sized to a tested maximum and acts as a fault-isolation cell"
+  - id: mtsaas-handbook-11-7
+    title: "Solutions Architecture Handbook, Section 11.7: Multi-tenant architecture"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-03"
+    url: "https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.0.3/manuscript/chapters/ch11-application-architecture.qmd"
+    facts:
+      - "The application plane must continue serving existing tenants when the control plane is unavailable"
+      - "every custom branch multiplies the test matrix"

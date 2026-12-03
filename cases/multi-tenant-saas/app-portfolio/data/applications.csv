@@ -1,0 +1,14 @@
+id,name,owner,capability,business_value,technical_fit,annual_cost,users,time,lifecycle
+case-manager,Case Manager,Product engineering,case-intake,5,4,310000.00,24000,,active
+search-service,Search Service,Product engineering,case-search,4,3,85000.00,24000,,active
+report-builder,Report Builder,Product engineering,reporting,4,2,120000.00,9000,,active
+export-workers,Export Workers,Platform team,reporting,3,4,40000.00,0,,active
+identity-gateway,Identity Gateway,Platform team,context,5,4,70000.00,24000,,active
+tenant-registry,Tenant Registry,Platform team,residency,5,3,30000.00,40,,active
+onboarding-workflow,Onboarding Workflow,Platform team,onboarding,4,2,25000.00,40,,active
+onboarding-scripts,Onboarding Scripts,Operations team,onboarding,2,1,60000.00,12,,retiring
+key-service,Key Service,Security engineering,crypto-shred,4,4,45000.00,0,,active
+stamp-deployer,Stamp Deployer,Operations team,ring-rollout,4,3,35000.00,12,,active
+restore-tool,Restore Tool,Operations team,tenant-restore,4,1,15000.00,12,,active
+usage-meter,Usage Meter,Finance systems,metering,3,2,20000.00,15,,active
+billing-export,Billing Spreadsheet Export,Finance systems,metering,2,3,18000.00,6,,active

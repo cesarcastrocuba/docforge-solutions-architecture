@@ -1,0 +1,54 @@
+# Figures the handbook does not give. Each one is illustrative and needs the
+# author's approval before a document uses it (status: proposed -> approved).
+case: multi-tenant-saas
+assumptions:
+  - id: tiers
+    value: "three tiers: Standard (pooled database), Business (pooled database, higher quotas), Regulated (dedicated database and keys on a regulated stamp)"
+    used_in: [arch-vision, principles, rfc, deck]
+    why: "The handbook separates standard and regulated tenants; the middle tier shows quotas differing within the pool."
+    status: proposed
+  - id: regions
+    value: "pooled stamps in Azure West Europe; regulated stamps in the region the contract names, such as North Europe"
+    used_in: [arch-vision]
+    why: "The handbook says regulated data stays in the required region without naming one."
+    status: proposed
+  - id: tenant-mix
+    value: "about 800 tenants: about 640 Standard, 140 Business, 20 Regulated"
+    used_in: [arch-vision, deck]
+    why: "The handbook gives about 800 tenants and about twenty regulated; the split of the rest is assumed."
+    status: proposed
+  - id: stamp-size
+    value: "a pooled stamp is load-tested to 250 tenants and filled to 200; regulated stamps hold up to 10 tenants"
+    used_in: [arch-vision, rfc, deck]
+    why: "The handbook sizes stamps to a tested maximum without a number; 80% fill leaves headroom for growth."
+    status: proposed
+  - id: quotas
+    value: "API: 50 requests/s per Standard tenant, 200 per Business, 500 per Regulated; one concurrent report per Standard tenant, three per Business and Regulated"
+    used_in: [rfc]
+    why: "Typical per-tenant B2B API limits; the handbook asks for quotas per tier, not their values."
+    status: proposed
+  - id: single-tenant-restore
+    value: "single-tenant restore: RTO 4 h, RPO 15 min for pooled tenants (point-in-time extraction); RTO 1 h, RPO 5 min for regulated tenants"
+    used_in: [arch-vision, rfc]
+    why: "Common targets for tier-1 and tier-0 business data; the handbook asks for measured times, not targets."
+    status: proposed
+  - id: rings
+    value: "four release rings: the internal stamp, one pooled stamp, the other pooled stamps, the regulated stamps; four pooled and two regulated stamps"
+    used_in: [principles, deck]
+    why: "The handbook orders rings from internal to regulated; the stamp counts follow from the tenant mix and the stamp size."
+    status: proposed
+  - id: capability-heat
+    value: "capability maturity scores (1-5) and owners"
+    used_in: [capability-map, deck]
+    why: "A judgement for the example."
+    status: proposed
+  - id: portfolio
+    value: "applications, owners, value and fit scores, annual costs in EUR and TIME decisions"
+    used_in: [app-portfolio]
+    why: "The handbook gives no estate; costs are in a typical range for a company of this size."
+    status: proposed
+  - id: document-dates
+    value: "dates and versions in document control"
+    used_in: [arch-vision, principles, capability-map, app-portfolio, rfc, deck]
+    why: "The handbook gives no dates; the examples use 2026-12 dates."
+    status: proposed
