@@ -1,11 +1,88 @@
 # DocForge solutions architecture examples
 
-Worked architecture cases from the Solutions Architecture Handbook, each with the documents an architect writes for it, built with DocForge.
+Six worked architecture cases from the *Solutions Architecture Handbook*, each
+with the documents an architect writes for it, built with
+[DocForge](https://github.com/cesarcastrocuba/docforge) and its Architecture
+package.
 
-Each folder under `cases/` is one scenario with the documents an architect writes for it.
-Every document is a DocForge draft; its outputs (DOCX, PDF, Markdown, Quarto, HTML and, for
-decks, PPTX) and every diagram (SVG, PNG, PDF, Mermaid and the DocForge YAML) can be
-downloaded from the site and from each release.
+DocForge's own site shows one invented sample per document type. This
+repository goes further: each case is a whole scenario, from the problem and
+its forces to the decisions, the views, the stack of the design and the
+documents that record them. The repository is listed in the
+[DocForge Hub](https://github.com/cesarcastrocuba/docforge-hub) under
+Architecture.
+
+## Cases
+
+| Case | The problem | Documents |
+| --- | --- | --- |
+| [Resilient checkout](cases/checkout/case.md) | Take payment from an external provider without losing an acknowledged order or charging twice | SAD with two ADRs, threat model, interface specification, readiness review, deck |
+| [Cloud-to-cloud migration](cases/cloud-migration/case.md) | Move a claims service from AWS to Azure workload by workload, with the exit plan DORA requires | Migration plan, ADR, TCO, risk register, deck |
+| [Legacy ERP integration](cases/erp-integration/case.md) | Connect an online store and two partners to an ERP that cannot take their load directly | Migration plan, roadmap, architecture review, architecture contract, deck |
+| [Multi-region SaaS resilience](cases/multi-region-saas/case.md) | Meet recovery objectives per capability while every tenant's data stays in its home region | Reference architecture, BCDR plan, risk register, TCO, deck |
+| [Multi-tenant SaaS](cases/multi-tenant-saas/case.md) | Serve about 800 tenants at a measurable margin while about twenty regulated ones keep their own data | Architecture vision, principles, capability map, application portfolio, RFC, deck |
+| [Streaming telemetry](cases/telemetry/case.md) | Alert in near real time and keep a replayable history for millions of devices | Technology evaluation, data architecture, low-level design, postmortem, deck |
+
+Each `case.md` tells its case in the same order: the problem, what the design
+must meet, the solution step by step, the trade-offs accepted, the views (which
+C4 levels and other diagrams, and where they are), the tech stack of the
+design, and the documents.
+
+## Standards
+
+Every document follows the standard its DocForge profile names, so a type
+reads the same way in every case.
+
+| Document type | Standard |
+| --- | --- |
+| Software architecture document (`sad`) | arc42 9.1, C4 model, ISO/IEC/IEEE 42010:2022 viewpoints annex |
+| Architecture decision record (`adr`) | MADR 4.0.0 |
+| Request for comments (`rfc`) | IETF RFC structure, PEP 1 lifecycle, RFC 2119 and RFC 8174 |
+| Technology evaluation (`tech-eval`) | Multi-criteria decision analysis, ISO/IEC 25010:2023 |
+| Total cost of ownership (`tco`) | FinOps Framework cost categories |
+| Architecture review (`arch-review`) | SEI ATAM, ISO/IEC/IEEE 42010:2022, ISO/IEC 25010:2023 |
+| Architecture vision, principles, contract and roadmap | TOGAF Standard, 10th Edition |
+| Reference architecture (`reference-arch`) | TOGAF building blocks, C4 model |
+| Capability map (`capability-map`) | BIZBOK Guide, TOGAF |
+| Application portfolio (`app-portfolio`) | Gartner TIME model, TOGAF Application Portfolio Catalog |
+| Migration plan (`migration-plan`) | AWS 7 Rs migration strategies, TOGAF ADM phase F |
+| Data architecture (`data-architecture`) | DAMA-DMBOK, 2nd edition (revised 2024) |
+| Low-level design (`lld`) | IEEE Std 1016-2009 |
+| Interface specification (`interface-spec`) | ISO/IEC/IEEE 29148, OpenAPI 3.1, AsyncAPI 3.0, RFC 9457 |
+| Threat model (`threat-model`) | STRIDE per element, OWASP Threat Modeling Process |
+| Risk register (`risk-register`) | ISO 31000:2018 |
+| BCDR plan (`bcdr`) | ISO 22301:2019, ISO/TS 22317:2021 |
+| Readiness review (`readiness`) | AWS Well-Architected Framework, Google SRE production readiness review |
+| Postmortem (`postmortem`) | Google SRE book chapter 15 and appendix D, The Site Reliability Workbook chapter 10 |
+
+## Sources and figures
+
+The cases are derived from Appendix A and chapter 18 of the *Solutions
+Architecture Handbook* by Franz César Castro Cuba, release v6.0.3, under
+CC BY-SA 4.0. Each `case.md` names the sections it comes from, and every
+document cites them.
+
+The handbook gives the method, not every number. A figure it does not give is
+listed in the case's `assumptions.yaml`, with why it was chosen and where it is
+used, and is marked illustrative in the documents. The handbook also leaves
+cloud products open, so each case names one cloud as an illustration: Azure for
+checkout and multi-tenant, AWS for multi-region, Google Cloud for telemetry,
+and AWS to Azure for the migration.
+
+## Repository layout
+
+```text
+cases/<case>/
+  case.md            the case narrative and its source
+  assumptions.yaml   every figure the handbook does not give
+  <document>/
+    draft.md         the DocForge draft
+    site.yaml        title, type and summary shown on the site
+    data/            CSV or YAML files that generated tables read
+resources/
+  sources.yaml       the bibliography the documents cite
+docforge.lock        the DocForge version that builds the repository
+```
 
 ## Build
 
@@ -16,7 +93,12 @@ make check    # validate every document
 make site     # the site pages and downloads under site/ (Quarto renders them)
 ```
 
+Every document is built as DOCX, PDF, Markdown, Quarto and HTML, and decks
+also as PPTX. Every diagram is exported as SVG, PNG, PDF, Mermaid and the
+DocForge YAML. All of them can be downloaded from the site and from each
+release.
+
 ## Licence
 
-The documents and diagrams are under CC BY-SA 4.0 (`LICENSE`); the build files are under MIT
-(`LICENSE-CODE`). See `NOTICE.md` for attribution and provenance.
+The documents and diagrams are under CC BY-SA 4.0 (`LICENSE`); the build files
+are under MIT (`LICENSE-CODE`). See `NOTICE.md` for attribution and provenance.
