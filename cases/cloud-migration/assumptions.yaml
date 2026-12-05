@@ -78,3 +78,13 @@ assumptions:
     used_in: [case, migration-plan]
     why: "Claims handling peaks at month-end."
     status: proposed
+  - id: risk-appetite
+    value: "no residual risk stays high once a wave starts; any residual risk with impact 5 is accepted in writing by the head of claims operations"
+    used_in: [risk-register]
+    why: "Makes the register's acceptance rule explicit; the handbook gives no appetite."
+    status: proposed
+  - id: risk-actions
+    value: "dates of risk actions, residual scores, the 90-day retention of AWS snapshots after acceptance, and the feature freeze during waves 2 and 3"
+    used_in: [risk-register]
+    why: "Treatment details for the example."
+    status: proposed

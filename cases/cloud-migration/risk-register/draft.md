@@ -3,17 +3,17 @@ title: "Risk Register: Claims Service Migration"
 doc_type: risk-register
 subtitle: "Risks, assumptions, dependencies and technical debt of the move from AWS to Azure"
 initiative: "Claims platform consolidation"
-version: "1.0.0"
+version: "1.1.0"
 status: active
 owner: "Claims platform architecture"
-review_date: "2026-12-03"
+review_date: "2026-12-05"
 scale: 5
 language: en
 date: "2026-12-03"
 data:
   items: "data/items.csv"
 document_control:
-  version: "1.0.0"
+  version: "1.1.0"
   status: "Review"
   owner: "Claims platform architecture"
   reviewers:
@@ -26,19 +26,27 @@ document_control:
       date: "2026-12-03"
       author: "Claims platform architecture"
       changes: "Register for the three waves, ready for review"
+    - version: "1.1.0"
+      date: "2026-12-05"
+      author: "Claims platform architecture"
+      changes: "Thirteen risks written as cause, event and consequence; triggers, dated actions and residual scores; categories; new assumptions, an issue and a dependency"
 ---
 
 # Context and Scope {#sec-context_and_scope}
 
 The register covers the migration of the claims service from AWS to Azure in three waves, from January to June 2027, as the migration plan describes [@cloudmig-assumptions]. It records what could stop a wave, lose data, or keep both estates running longer than planned, and the exit strategy the service needs once it runs on one provider [@cloudmig-handbook-18-2-4]. The group's landing zone and the claims process are out of scope.
 
+It is written for the steering committee and the chief risk officer, who decide which risks the programme accepts, and for the owners named against each entry, who carry out the treatments. Each risk is written as cause, event and consequence, so the treatment can aim at the cause and the trigger can watch for the event.
+
 <!-- standards -->
 
 # Risk Criteria {#sec-risk_criteria}
 
-Risks and technical debt are scored from 1 to 5 on two dimensions. **Likelihood** runs from 1, remote, to 5, expected unless something changes. **Impact** runs from 1, absorbed without handlers noticing, to 5, claims lost or a regulatory breach. The score is their product; DocForge's bands are high from 15, medium from 6 to 14 and low up to 5. Assumptions and dependencies are not scored; they carry an owner, a due date and a status.
+Risks and technical debt are scored from 1 to 5 on two dimensions. **Likelihood** runs from 1, remote, to 5, expected unless something changes. **Impact** runs from 1, absorbed without handlers noticing, to 5, claims lost or a regulatory breach. The score is their product; DocForge's bands are high from 15, medium from 6 to 14 and low up to 5. Assumptions, issues and dependencies are not scored; they carry an owner, a due date and a status.
 
 Every score is a judgement for this example, not a measurement [@cloudmig-assumptions].
+
+The programme's appetite, agreed with the chief risk officer: no residual risk may stay high once a wave starts, and any residual risk with impact 5 needs the head of claims operations to accept it in writing [@cloudmig-assumptions].
 
 # Register Summary {#sec-register_summary}
 
@@ -54,18 +62,32 @@ Every score is a judgement for this example, not a measurement [@cloudmig-assump
 
 The handbook's pitfall is to treat the plan as a schedule: teams skip the parallel run to protect a date and find the gap in production [@cloudmig-handbook-18-1-4]. R-01, R-02 and R-04 are the risks that pitfall would turn into incidents.
 
+## Categories {#sec-categories}
+
+| Category | Risks |
+| :--- | :--- |
+| Data integrity | R-01, R-04 |
+| Schedule and cost | R-02, R-12, R-13 |
+| Technical | R-05, R-07, R-08 |
+| Dependencies | R-03 |
+| Operational | R-09, R-10 |
+| Security and compliance | R-06, R-11 |
+
 # Assumptions {#sec-assumptions}
 
 - **A-01** The group's landing zone serves the claims service from wave 1. If it does not, wave 1 waits, and R-02 grows.
 - **A-02** Egress from AWS costs about EUR 400. It is small against the run cost, so a change does not alter the TCO's answer.
+- **A-03** Managed PostgreSQL supports the claims schema's extensions and version. The schema is checked against the target in the wave 2 rehearsal; if it fails, R-07 becomes an issue.
+- **A-04** The group's reporting service produces every report the legacy server does. The claims reporting lead compares the two report lists before wave 3.
 
 # Issues {#sec-issues}
 
-None yet: the programme starts in January 2027.
+- **I-01** There is no complete dependency map for the reporting server. Connection logs are being collected for a month (R-03).
 
 # Dependencies {#sec-dependencies}
 
 - **D-01** The private link between the two clouds, provided by the group cloud platform team, carries the pilot batch's queries in wave 1 and the replication in wave 2.
+- **D-02** The claims service's alerts and dashboards move to the group's monitoring toolset before wave 2, so the parallel run is watched from one place.
 
 # Technical Debt {#sec-technical_debt}
 
@@ -73,17 +95,26 @@ None yet: the programme starts in January 2027.
 
 # Treatment Plan {#sec-treatment_plan}
 
-| Item | Treatment | Effectiveness measure |
-| :--- | :--- | :--- |
-| R-01 | Bulk copy weeks before wave 2; only changes are copied in the window | The rehearsal copies the last changes inside one hour |
-| R-02 | A fixed rollback point and a decision date for each wave | No wave passes its decision date undecided |
-| R-03 | Read the reporting server's connection logs for a month before wave 3 | Every reader has a named replacement |
-| R-04 | Continuous replication, a final sync and checksums in the window | Row counts and checksums match before the switch |
-| R-05 | Avoided: the API, the database and the documents move together in wave 2 | Closed when the wave 2 plan was agreed |
-| R-06 | Quarterly export in open formats; one restore a year outside Azure | A restore outside Azure, with its duration recorded |
+Each treatment names its actions with dates, the trigger that says the risk is materialising, and the residual score expected once the actions are done (likelihood × impact).
+
+| Item | Actions and dates | Trigger | Residual |
+| :--- | :--- | :--- | :--- |
+| R-01 | Start the bulk copy by 2027-02-08; copy only changes in the window; rehearse the delta copy by 2027-03-05 | The rehearsal's delta copy takes more than one hour | 1 × 4 = 4 |
+| R-02 | Fix a rollback point and a decision date for each wave; report slippage weekly to the steering committee | A wave's decision date passes undecided | 2 × 3 = 6 |
+| R-03 | Read the reporting server's connection logs for a month from 2027-03-01; name a replacement for each reader by 2027-05-14 | A reader without a replacement two weeks before wave 3 | 1 × 3 = 3 |
+| R-04 | Continuous replication, a final sync and checksums in the window; daily claims totals compared during the parallel run | Row counts or checksums differ before the switch | 1 × 5 = 5 |
+| R-05 | Avoided: the API, the database and the documents move together in wave 2 | — | Closed |
+| R-06 | Quarterly export in open formats; one restore a year outside Azure, first by 2027-12-31 | A quarterly export missed, or a restore not completed | 2 × 3 = 6 |
+| R-07 | Check every extension and the version against the target by 2027-02-12; replace any unsupported one before the rehearsal | An unsupported extension found after 2027-02-12 | 1 × 4 = 4 |
+| R-08 | Load test the API on Azure against today's p95 by 2027-03-05; size the database from the test, not from AWS | p95 on Azure above today's in the load test | 1 × 3 = 3 |
+| R-09 | Retained: keep AWS snapshots for 90 days after acceptance; fix forward with the parallel-run test suite | A defect traced to the move after acceptance | 2 × 3 = 6 |
+| R-10 | Freeze non-urgent claims features during waves 2 and 3, agreed by the product owner by 2027-01-15 | Feature requests accepted into a wave month | 2 × 2 = 4 |
+| R-11 | Run the group baseline checks on the target before each wave; security lead signs the gate | A failed baseline check at a wave gate | 1 × 4 = 4 |
+| R-12 | Ask AWS for the renewal-period price by 2027-01-31; recompute the TCO's both-estates cost | A quote above today's rate | 1 × 3 = 3 |
+| R-13 | Schedule every cut-over on a weekend outside month-end [@cloudmig-assumptions] | A cut-over date within the last five working days of a month | 1 × 3 = 3 |
 
 R-06 follows the handbook: the evidence of portability is an exercised export and a named alternative, not a design principle [@cloudmig-handbook-18-2-4].
 
 # Monitoring and Review {#sec-monitoring_and_review}
 
-The programme manager reviews the register at every wave gate and every week during a parallel run, and reports high risks to the programme board. An item closes only with the evidence named in its effectiveness measure.
+The programme manager reviews the register at every wave gate and every week during a parallel run, and reports high risks to the programme board. An item closes only with the evidence named in its trigger or action. A risk whose trigger fires becomes an issue the same day, with the same owner, and the steering committee hears of it at its next meeting or sooner if its impact is 5.
