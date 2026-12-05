@@ -68,3 +68,13 @@ assumptions:
     used_in: [case, arch-vision]
     why: "Measurable objectives for the brief."
     status: proposed
+  - id: vision-investment
+    value: "three phases in 2027 (Q1-Q2, Q2-Q3, Q3-Q4); about 9,000 engineering hours, about EUR 1.0 million; lost regulated deals worth about EUR 1.2 million ARR together"
+    used_in: [arch-vision, deck]
+    why: "The investment and value the board weighs."
+    status: proposed
+  - id: governance-details
+    value: "waivers W-01 (pinned release, until 2027-03-31) and W-02 (templates from the control plane, until 2027-02-28); capability targets; portfolio savings about EUR 60,000 and 18,000 a year; portfolio re-scored every six months"
+    used_in: [principles, capability-map, app-portfolio]
+    why: "Governance examples for the case."
+    status: proposed

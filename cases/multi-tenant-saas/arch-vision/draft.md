@@ -4,7 +4,7 @@ subtitle: "Pooled where it pays, separate where the contract says, managed as a 
 doc_type: arch-vision
 initiative: "Tenancy and control plane programme"
 sponsor: "Chief technology officer"
-version: "1.0.0"
+version: "1.1.0"
 status: "Approved"
 language: en
 date: "2026-12-03"
@@ -12,7 +12,7 @@ diagram_style: cloud
 data:
   stakeholders: "data/stakeholders.yaml"
 document_control:
-  version: "1.0.0"
+  version: "1.1.0"
   status: "Approved"
   owner: "Principal architect"
   reviewers:
@@ -25,11 +25,17 @@ document_control:
       date: "2026-12-03"
       author: "Principal architect"
       changes: "First approved version"
+    - version: "1.1.0"
+      date: "2026-12-05"
+      author: "Principal architect"
+      changes: "Why now; more risks; transition in three phases with exit measures; investment against value; decision requested"
 ---
 
 # Problem and Opportunity {#sec-problem_and_opportunity}
 
 A B2B case-management product serves about 800 tenants. Most are small; about twenty are regulated customers with contractual data-location and isolation terms [@mtsaas-handbook-a7]. Today every tenant shares one deployment, onboarding is a list of manual steps, and a tenant's data can only be restored by rewinding everyone's. The company needs self-service onboarding, a margin it can measure per tier and single-tenant recovery [@mtsaas-handbook-a7].
+
+Why now: onboarding takes an operator about two days per tenant and signed tenants are waiting; three regulated deals were lost last year for want of a dedicated database in the customer's region; and one tenant's year-end export slowed every tenant for an afternoon [@mtsaas-assumptions]. Each month on the current model adds tenants to a database that will have to be split later, and the tenancy model is expensive to change once tenant data exists [@mtsaas-handbook-11-7].
 
 <!-- standards -->
 
@@ -113,9 +119,28 @@ The verification column follows the handbook's list [@mtsaas-handbook-a7].
 | A pooled query or job runs without tenant scope | Row-level policies that fail closed; cross-tenant tests through the API, event consumers, the search index and exports |
 | Regulated stamps add fleet operations | Same release and automation as pooled stamps; the Regulated tier's price covers the extra stamps |
 | Control-plane outage blocks tenants | Application plane caches tenant context; outage test under traffic |
+| Row-level policies slow the pooled database | Load test of a pooled stamp before the policies enforce; index on the tenant column of every table |
+| Moving a regulated tenant loses or exposes data | Each move is a planned, tested migration; the source is kept until the tenant's data is verified |
+| Product teams bypass the principles under delivery pressure | Design reviews test the principles; waivers expire |
+
+# Transition and Investment {#sec-transition}
+
+The change runs in three phases, each one leaving the product in a state it can stay in [@mtsaas-assumptions]:
+
+| Phase | When | What it delivers | Exit measure |
+| :--- | :--- | :--- | :--- |
+| 1 Foundations | 2027 Q1–Q2 | Identity gateway with tenant context and quotas; row-level policies enforcing; onboarding as a resumable workflow | A Standard tenant onboarded with no operator; noisy-tenant load test passed |
+| 2 Regulated stamps | 2027 Q2–Q3 | The first regulated stamp in North Europe; regulated tenants moved one by one; per-tenant keys | Every regulated tenant on a regulated stamp; first regulated restore drill passed |
+| 3 Recovery and margin | 2027 Q3–Q4 | Single-tenant restore by extraction; metering of requests, storage and job minutes; offboarding with crypto-shredding | Quarterly pooled restore within objective; cost per tier reported |
+
+The investment is about 9,000 engineering hours over the year, about EUR 1.0 million, mostly from the platform team and two product teams [@mtsaas-assumptions]. Against it, the regulated deals lost last year were worth about EUR 1.2 million of annual recurring revenue together, and every Standard tenant onboarded without an operator saves about two days of work [@mtsaas-assumptions].
+
+# Decision Requested {#sec-decision_requested}
+
+The CEO and the board are asked to approve this vision and phase 1, with phases 2 and 3 approved at the exit of the phase before, on its measure. The architecture review board decides the RFC for the tenancy model; the CTO approves the principles.
 
 # Next Steps {#sec-next_steps}
 
-1. Record the tenancy model per layer and the quotas in an RFC.
+1. Record the tenancy model per layer and the quotas in an RFC; decide it by 17 December 2026.
 2. Assess the current estate and decide what to retire.
 3. Build the control plane's onboarding workflow and the first regulated stamp.
