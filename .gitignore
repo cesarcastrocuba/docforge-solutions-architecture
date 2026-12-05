@@ -2,6 +2,8 @@
 site/
 _site/
 .quarto/
+robots.txt
+llms.txt
 cases/**/*.docx
 cases/**/*.pdf
 cases/**/*.pptx
