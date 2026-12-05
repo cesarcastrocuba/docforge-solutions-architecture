@@ -5,11 +5,11 @@ with the documents an architect writes for it, built with
 [DocForge](https://github.com/cesarcastrocuba/docforge) and its Architecture
 package.
 
-DocForge's own site shows one invented sample per document type. This
+[DocForge's own site](https://cesarcastrocuba.github.io/docforge/) shows one invented sample per document type. This
 repository goes further: each case is a whole scenario, from the problem and
 its forces to the decisions, the views, the stack of the design and the
 documents that record them. The repository is listed in the
-[DocForge Hub](https://github.com/cesarcastrocuba/docforge-hub) under
+[DocForge Hub](https://cesarcastrocuba.github.io/docforge-hub/) under
 Architecture.
 
 ## Cases
