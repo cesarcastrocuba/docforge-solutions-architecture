@@ -89,7 +89,7 @@ second cloud provider; regions outside the EU and the UK.
 | --- | --- | --- |
 | CEO (sponsor) | Recovery the company can promise and afford | Approves the recovery budget (A) |
 | CTO | A design the teams can run | Approves the reference architecture (A) |
-| Head of platform | Failover from code, drills the team can run | Owns the BCDR plan (R) |
+| Head of reliability engineering | Failover from code, drills the team can run | Owns the BCDR plan (R) |
 | Chief information security officer | Isolation, backups out of an attacker's reach | Approves the backup design (A) |
 | Data protection officer | Residency for every copy of the data | Consulted on every replica and backup (C) |
 | Head of customer success | Contract terms tenants accept | Consulted on recovery objectives (C) |
@@ -143,14 +143,14 @@ Open questions:
 
 1. Will any tenant pay for a shorter recovery point than five minutes?
 2. If the provider opens a second UK region, does UK move to warm standby?
-3. Who signs a drill report for tenants' auditors: the head of platform or the CTO?
+3. Who signs a drill report for tenants' auditors: the head of reliability engineering or the CTO?
 
 ## 11. What is asked of the architect
 
 | Deliverable | Audience | Decision it supports |
 | --- | --- | --- |
 | Reference architecture | CTO, product and platform teams | Which building blocks every regional deployment uses |
-| BCDR plan | Head of platform, CISO, tenants' auditors | What each capability may lose, how it recovers, what the drills showed |
+| BCDR plan | Head of reliability engineering, CISO, tenants' auditors | What each capability may lose, how it recovers, what the drills showed |
 | Risk register | CTO, CISO | What could defeat the recovery design, and who treats it |
 | Total cost of ownership | CEO, CFO | Warm standby or active-active for EU records |
 | Stakeholder deck | Board | Approve the recovery design and its budget |

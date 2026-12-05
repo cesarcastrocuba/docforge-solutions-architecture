@@ -73,3 +73,13 @@ assumptions:
     used_in: [case, bcdr]
     why: "Makes 'prove it with drills' measurable."
     status: proposed
+  - id: drill-measurements
+    value: "EU failover 41 min with 38 s of writes lost; DNS failover 6 min; UK restore 5 h 20 min (keys and secrets 1 h 40 min by hand) with 9 min lost; tenant management 3 h 10 min with 22 min lost; imports 4 h; next UK drill 2027-02-17"
+    used_in: [bcdr, risk-register, deck]
+    why: "Measured results the plan reports; the approved last-test dates and results are unchanged."
+    status: proposed
+  - id: declaration-timeline
+    value: "declare at 15 minutes unless the provider names a recovery time inside the objective; communication within 15 minutes, 24 hours and 5 working days"
+    used_in: [bcdr]
+    why: "Makes the declaration operable."
+    status: proposed
