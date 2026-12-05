@@ -3,17 +3,17 @@ title: "Risk Register: Multi-Region Tenant Records Platform"
 doc_type: risk-register
 subtitle: "Risks, assumptions, issues, dependencies and technical debt of the recovery design"
 initiative: "Multi-region tenant records platform"
-version: "1.0.0"
+version: "1.1.0"
 status: active
 owner: "Principal architect"
-review_date: "2026-12-03"
+review_date: "2026-12-05"
 scale: 5
 language: en
 date: "2026-12-03"
 data:
   items: "data/items.csv"
 document_control:
-  version: "1.0.0"
+  version: "1.1.0"
   status: "Approved"
   owner: "Principal architect"
   reviewers:
@@ -26,6 +26,10 @@ document_control:
       date: "2026-12-03"
       author: "Principal architect"
       changes: "First approved version"
+    - version: "1.1.0"
+      date: "2026-12-05"
+      author: "Principal architect"
+      changes: "Six new risks (isolation, residency, failover drift, keys, provider control plane, team capacity); appetite; categories; triggers and residual scores; new assumptions and a dependency"
 ---
 
 # Context and Scope {#sec-context_and_scope}
@@ -40,6 +44,8 @@ Risks and technical debt are scored on two dimensions from 1 to 5. **Likelihood*
 
 A high risk is accepted only with a named owner and a treatment. Every score is a judgement for this example, not a measurement.
 
+Appetite, agreed with the CTO: the platform accepts no risk to isolation or residency above low once treated, because a single breach ends a regulated tenant's contract; recovery risks may stay medium while a drill shows the objective is met [@mrsaas-assumptions].
+
 # Register Summary {#sec-register_summary}
 
 <!-- risk-summary -->
@@ -52,12 +58,25 @@ A high risk is accepted only with a named owner and a treatment. Every score is 
 
 <!-- risk-register -->
 
+Each risk is written as cause, event and consequence, so the treatment aims at the cause and the trigger watches for the event.
+
+| Category | Risks |
+| :--- | :--- |
+| Regional loss | R-01, R-02, R-10, R-11 |
+| Data integrity | R-03, R-05 |
+| Tenancy and residency | R-07, R-08 |
+| Control plane | R-04 |
+| Operability | R-09, R-12 |
+| Design choice | R-06 |
+
 The risks follow the threats in the BCDR plan and the trade-off in the reference architecture: active-active improves regional continuity but complicates writes, identity, replication and failover [@mrsaas-handbook-a2].
 
 # Assumptions {#sec-assumptions}
 
 - **A-01** The two EU regions fail independently. If they do not, the warm standby protects nothing and EU records fall back to backup and restore.
 - **A-02** Regulated tenants accept the published RPO for EU records. If not, the EU records tier moves towards active-active, at the cost the TCO shows.
+- **A-03** The backup account's credentials, keys and roles cannot be reached from production. A yearly access review and an attempted deletion from production in a test check it.
+- **A-04** The provider has capacity for a full UK rebuild during a regional incident. If it does not, the UK restore cannot meet any RTO, and capacity reservation becomes a treatment.
 
 # Issues {#sec-issues}
 
@@ -66,6 +85,7 @@ The risks follow the threats in the BCDR plan and the trade-off in the reference
 # Dependencies {#sec-dependencies}
 
 - **D-01** Tenants sign in through their own identity providers. The platform cannot recover them, so the BCDR plan lists them and tenant contracts state the shared responsibility.
+- **D-02** DNS failover relies on health checks from outside the cloud provider, so a provider-wide fault cannot hide a regional loss.
 
 # Technical Debt {#sec-technical_debt}
 
@@ -81,6 +101,25 @@ The risks follow the threats in the BCDR plan and the trade-off in the reference
 | R-04 | Test that stops the control plane under tenant traffic | No tenant request fails during the test |
 | R-05 | Separate backup account, credentials and keys | Production credentials cannot read or delete backups |
 | R-06 | Retained; reviewed if tenants ask for a shorter RPO | Decision recorded with the TCO |
+| R-07 | Tenant filter enforced in the data access layer; a cross-tenant test in every build | Zero cross-tenant reads in the build test and in a yearly penetration test |
+| R-08 | Inventory every place data is copied (logs, traces, exports); route each to the home region | Inventory signed by the data protection officer; no UK record found in EU services |
+| R-09 | Run the failover in the staging estate after every significant change; full drill twice a year | Staging failover passes after each change |
+| R-10 | Replicate encryption keys to the EU secondary region and to the backup account | A restore reads data with no access to the primary region |
+| R-11 | Retained; the provider's regional independence is assumed (A-01) | Reviewed after any provider-wide incident |
+| R-12 | Drill calendar agreed with the CTO; drills are planned work, not spare time | No drill slips more than one month |
+
+Triggers and residual scores, once the treatments are done:
+
+| Item | Trigger | Residual |
+| :--- | :--- | :--- |
+| R-01 | A failover drill outside the EU objective | 1 × 5 = 5 |
+| R-02 | The repeated UK drill outside 4 hours | 1 × 5 = 5 |
+| R-03 | A restore of a single tenant fails or takes more than a day | 2 × 4 = 8 |
+| R-07 | A cross-tenant test fails | 1 × 5 = 5 |
+| R-08 | A UK record found in an EU service | 1 × 4 = 4 |
+| R-09 | A staging failover fails | 2 × 3 = 6 |
+| R-10 | A restore cannot decrypt without the primary region | 1 × 5 = 5 |
+| R-12 | A drill slips more than one month | 2 × 2 = 4 |
 
 The measures follow the handbook's evidence: a restore exercise with measured duration and data loss, and an isolated backup copy with an immutability or retention control [@mrsaas-handbook-12-4-2].
 

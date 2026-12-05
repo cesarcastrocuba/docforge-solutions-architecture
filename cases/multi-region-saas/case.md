@@ -8,39 +8,154 @@ source:
 ---
 # Multi-region SaaS resilience
 
-A B2B SaaS platform keeps records for regulated tenants in the European Union and
-the United Kingdom. Each tenant has recovery time and recovery point objectives,
-its data must stay in its home region, and auditors ask for evidence of isolation
-and recovery, not promises.
+This is the brief the client hands to the solutions architect. Requirements marked
+*(handbook A.2)* come from the source case; figures marked *(assumed)* are
+illustrative and listed in `assumptions.yaml`.
 
-## The problem
+## 1. Client and background
+
+Lumenvault sells a records platform to regulated organisations: pension funds,
+insurers, clinical research organisations and public bodies that must keep
+records for years, prove who changed them, and produce them on demand for an
+auditor *(assumed)*. It serves 150 tenants, 120 in the European Union and 30 in
+the United Kingdom *(assumed)*, from one cloud provider.
+
+The company has 140 employees, of whom 45 are in engineering, organised in five
+product teams and one platform team of eight that also runs operations
+*(assumed)*. Revenue is subscription-based, about EUR 22 million a year, and the
+ten largest tenants pay about 40% of it *(assumed)*.
+
+## 2. Business context and drivers
+
+- **Tenant contracts are getting stricter.** Since DORA applies to its financial
+  tenants' ICT providers, those tenants ask for recovery objectives in contract
+  and for evidence that they are met *(assumed)*. Two renewals this year asked for
+  a recovery drill report.
+- **An outage taught a lesson.** Last spring a regional outage of the cloud
+  provider left the EU platform unavailable for five hours; the company had no
+  tested failover and waited for the provider *(assumed)*.
+- **Residency is a sales condition.** UK public bodies and several EU tenants will
+  sign only if their records never leave their home jurisdiction *(handbook A.2)*.
+- **Auditors want evidence, not promises** *(handbook A.2)*: isolation between
+  tenants and recovery that has been shown to work.
+
+## 3. Current state
+
+| Area | Today |
+| --- | --- |
+| Regions | One EU region serving every EU tenant; one UK region serving UK tenants |
+| Recovery | Daily database snapshots in the same account as production; never restored in full |
+| Control plane | Tenant management runs in the EU region; when it is down, UK onboarding stops |
+| Tenant routing | One DNS name per region, changed by hand |
+| Drills | None recorded |
+| Recovery objectives | Not defined per capability; contracts promise "best effort" |
+
+## 4. The problem
 
 One recovery strategy for the whole platform fails either way: active-active
 everywhere costs too much and makes every write harder, and backup and restore
-everywhere misses the objectives of the busiest capability. Residency forbids the
-easy fix of replicating everything to wherever capacity is. A failure in tenant
-management must not stop the tenants already running. And a recovery plan that
-has never been rehearsed is not evidence: backups that have never been restored
-are unverified recovery plans.
+everywhere misses the objectives of the busiest capability *(handbook A.2)*.
+Residency forbids the easy fix of replicating everything to wherever capacity is.
+A failure in tenant management must not stop tenants already running. And a
+recovery plan that has never been rehearsed is not evidence: backups that have
+never been restored are unverified recovery plans.
 
-## What the design must meet
+The CEO's question: *what recovery can we promise each tenant in contract, at what
+cost, and how do we prove it to their auditors?*
 
-Recovery objectives per capability, from the BCDR plan. The figures are
-illustrative.
+## 5. Objectives and success measures
 
-| Capability | Tier | RTO | RPO | Strategy |
-| --- | --- | --- | --- | --- |
-| EU records service | 1 | 1 h | 5 min | Warm standby in a second EU region |
-| Global DNS routing | 1 | 15 min | 0 | Multi-site |
-| UK records service | 2 | 4 h | 15 min | Restore from backup into a rebuilt region |
-| Tenant management | 2 | 8 h | 1 h | Restore from backup |
-| Imports and exports | 3 | 24 h | 24 h | Restore from backup |
+| Objective | Measure | Target |
+| --- | --- | --- |
+| Contractual recovery | RTO and RPO per capability, as in the BCDR plan | Met in drills, every capability |
+| Evidence | Drills with measured results | One drill per capability per year; tier 1 twice a year *(assumed)* |
+| Residency | Records, replicas or backups outside the tenant's home jurisdiction | None |
+| Isolation | Requests that read another tenant's records | None, shown by tests |
+| Control-plane independence | Tenant traffic lost when tenant management is down | None |
+| Cost | Five-year cost of the recovery design | Within the budget the board sets after the TCO |
 
-Beyond recovery: no request reads another tenant's records, tenants keep working
-with the control plane down, and imports and exports shed load before
-interactive requests do.
+## 6. Scope
 
-## The solution, step by step
+**In scope:** the regional application planes, the control plane, tenant routing,
+the data stores and their backups, recovery strategies per capability, drills, the
+recovery cost, and the risks to the recovery design.
+
+**Out of scope:** the product's features; tenants' own identity providers; a
+second cloud provider; regions outside the EU and the UK.
+
+## 7. Stakeholders
+
+| Role | Interest | Decision rights |
+| --- | --- | --- |
+| CEO (sponsor) | Recovery the company can promise and afford | Approves the recovery budget (A) |
+| CTO | A design the teams can run | Approves the reference architecture (A) |
+| Head of reliability engineering | Failover from code, drills the team can run | Owns the BCDR plan (R) |
+| Chief information security officer | Isolation, backups out of an attacker's reach | Approves the backup design (A) |
+| Data protection officer | Residency for every copy of the data | Consulted on every replica and backup (C) |
+| Head of customer success | Contract terms tenants accept | Consulted on recovery objectives (C) |
+| CFO | Five-year cost | Consulted on the TCO (C) |
+| Tenants and their auditors | Evidence of recovery and isolation | Informed by drill reports (I) |
+
+## 8. Requirements
+
+**Recovery objectives per capability** *(assumed, from the BCDR plan)*:
+
+| Capability | Tier | RTO | RPO |
+| --- | --- | --- | --- |
+| EU records service | 1 | 1 h | 5 min |
+| Global DNS routing | 1 | 15 min | 0 |
+| UK records service | 2 | 4 h | 15 min |
+| Tenant management | 2 | 8 h | 1 h |
+| Imports and exports | 3 | 24 h | 24 h |
+
+**Quality requirements, ranked**
+
+| Rank | Quality | Requirement |
+| --- | --- | --- |
+| 1 | Recoverability | Each capability meets its RTO and RPO, shown by a drill |
+| 2 | Isolation | No request reads another tenant's records *(handbook A.2)* |
+| 3 | Residency | A tenant's records stay in its home region, in every copy *(handbook A.2)* |
+| 4 | Availability | Tenants keep working with the control plane down *(handbook A.2)* |
+| 5 | Graceful degradation | Imports and exports shed load before interactive requests do *(handbook A.2)* |
+
+## 9. Constraints
+
+- **Technical:** one cloud provider; two EU regions and one UK region available to
+  the company *(assumed)*.
+- **Regulatory:** residency by jurisdiction; DORA obligations of financial
+  tenants passed through in contract.
+- **Organisational:** one platform team of eight runs operations and drills.
+- **Commercial:** the recovery design must fit a budget the board sets after
+  comparing warm standby with active-active.
+
+## 10. Assumptions and open questions
+
+Every assumption is listed in `assumptions.yaml`. Three shape the design most:
+
+- Regulated tenants accept losing up to five minutes of EU data on a regional
+  failover.
+- A second UK region is not available, so UK recovery restores into a rebuilt
+  region.
+- Backups in a separate account with their own keys are out of reach of a stolen
+  production credential.
+
+Open questions:
+
+1. Will any tenant pay for a shorter recovery point than five minutes?
+2. If the provider opens a second UK region, does UK move to warm standby?
+3. Who signs a drill report for tenants' auditors: the head of reliability engineering or the CTO?
+
+## 11. What is asked of the architect
+
+| Deliverable | Audience | Decision it supports |
+| --- | --- | --- |
+| Reference architecture | CTO, product and platform teams | Which building blocks every regional deployment uses |
+| BCDR plan | Head of reliability engineering, CISO, tenants' auditors | What each capability may lose, how it recovers, what the drills showed |
+| Risk register | CTO, CISO | What could defeat the recovery design, and who treats it |
+| Total cost of ownership | CEO, CFO | Warm standby or active-active for EU records |
+| Stakeholder deck | Board | Approve the recovery design and its budget |
+
+## How the documents answer the brief
 
 1. **Separate the control plane from the application plane.** Tenant management
    onboards and configures tenants; each regional application plane serves its
@@ -101,18 +216,10 @@ cloud open, and one view draws the EU primary region on AWS as an illustration.
 | Isolated backup | Immutable daily backups in a separate account | AWS Backup in a separate account |
 | Tenant control plane | Tenant management service with idempotent onboarding, from infrastructure as code | — |
 
-## Documents
 
-| Document | What it answers |
-| --- | --- |
-| Reference architecture | Which building blocks every regional deployment uses, at three levels of detail |
-| BCDR plan | What each capability may lose, how it recovers, and what the drills measured |
-| Risk register | What could defeat the recovery design, and who treats it |
-| Total cost of ownership | What warm standby costs against active-active for the EU records service |
-| Stakeholder deck | The case in ten slides, full and condensed |
+## Provenance
 
-## Source
-
-Derived from Appendix A.2 of the *Solutions Architecture Handbook* by Franz César Castro Cuba,
-release v6.0.3, with sections 11.7.4 and 12.4.2 that it cites, under CC BY-SA 4.0. Every figure
-that the handbook does not give is listed in `assumptions.yaml` and marked illustrative.
+Derived from Appendix A.2 of the *Solutions Architecture Handbook* by Franz César
+Castro Cuba, release v6.0.3, with sections 11.7.4 and 12.4.2 that it cites, under
+CC BY-SA 4.0. Lumenvault, its people and every figure marked *(assumed)* are
+fictitious and listed in `assumptions.yaml`.
