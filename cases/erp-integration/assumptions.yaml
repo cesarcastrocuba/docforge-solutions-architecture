@@ -1,5 +1,5 @@
 # Figures the handbook does not give. Each one is illustrative and needs the
-# author's approval before a document uses it (status: proposed -> approved).
+# author's approval before a document uses it (status: approved -> approved).
 case: erp-integration
 assumptions:
   - id: wave-dates
@@ -41,4 +41,40 @@ assumptions:
     value: "dates and versions in document control"
     used_in: [migration-plan, roadmap, arch-review, arch-contract]
     why: "The handbook gives no dates; the examples use 2026-12 dates."
+    status: approved
+  # Case brief (2026-12-05): the fictitious client and its context. Approved by the owner on 2026-12-05.
+  - id: client-profile
+    value: "Kestrel Industrial Supply: B2B distributor, about 9,000 business customers, two warehouses, about EUR 180 million revenue, about 1,100 order lines a day, an order desk of fourteen, IT of twelve (ERP four, integration three)"
+    used_in: [case]
+    why: "The handbook gives the scenario, not the company."
+    status: approved
+  - id: business-drivers
+    value: "two competitors launched B2B shops last year; order volume grew about 15% a year for three years; orders after 14:00 often ship a day late; delivery errors found when customers call"
+    used_in: [case, deck]
+    why: "The drivers behind the programme."
+    status: approved
+  - id: erp-availability
+    value: "the ERP is down one Sunday morning a month for maintenance and a few times a year unplanned; the longest outage last year lasted six hours"
+    used_in: [case, migration-plan]
+    why: "Explains the approved six-hour drain test."
+    status: approved
+  - id: reconciliation-target
+    value: "every reconciliation difference owned and closed within one working day"
+    used_in: [case, arch-contract, roadmap]
+    why: "Makes 'every difference gets an owner' measurable."
+    status: approved
+  - id: review-process
+    value: "ATAM sessions from 2026-11-24 to 2026-12-02; follow-up review on 2027-04-16; findings AR-08 to AR-11 and scenarios UT-07 to UT-09"
+    used_in: [arch-review, arch-contract]
+    why: "Review details for the example."
+    status: approved
+  - id: wave-gates
+    value: "decision dates 2027-02-26, 2027-04-09 and 2027-06-25; go/no-go for online orders on 2027-04-16; P3 ends 2027-05-28; two weeks of partner flows without e-mail; ERP confirmation within one hour in working hours; mailboxes read-only for one year; order desk to exceptions in week 2"
+    used_in: [migration-plan, arch-contract]
+    why: "Makes the approved January-to-June waves operable."
+    status: approved
+  - id: contract-thresholds
+    value: "outbox age alert at 15 minutes, incident at one hour; dead-letter documents escalated after one working day; dispensation DSP-01 for the payroll mappings until 2027-02-28"
+    used_in: [arch-contract, arch-review]
+    why: "Thresholds for the contract's measures."
     status: approved

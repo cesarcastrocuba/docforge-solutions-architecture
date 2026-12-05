@@ -5,7 +5,7 @@ author: "Integration architecture"
 doc_type: "presentation"
 language: "en"
 template: "modern"
-date: "2026-12-02"
+date: "2026-12-05"
 topic: "Legacy ERP integration through an integration platform"
 variants: [full, condensed]
 diagram_style: "outline"
@@ -161,6 +161,58 @@ Source: [@erp-handbook-a6]
 
 Note:
 The canonical order contract and the ERP adapter stay outside the iPaaS, so leaving it does not touch the order path.
+
+---
+
+<!-- layout: section -->
+# What the review asks, and what we ask
+Four conditions before go-live, three approvals today
+
+---
+
+<!-- layout: cards -->
+Kicker: 5 · Review
+# The review approved the design on four conditions
+
+## ERP protected
+- Cap the drain rate
+- Test a six-hour outage
+
+## No double orders
+- Idempotent writes by order identifier
+- Duplicate delivery tested
+
+## Owned operations
+- An owner for every difference
+- Alerts on outbox age and rate
+
+Source: [@erp-assumptions]
+
+Note:
+Eleven findings in all; these four gate online orders. The architecture contract makes them binding, and the board checks the evidence at the go-live gate. If a condition is open, the go-live date moves, not the condition.
+
+---
+
+<!-- layout: cards -->
+Kicker: 5 · Decision
+# We ask the board for three approvals today
+
+## The plan
+- Four plateaus, January to June 2027 [@erp-assumptions]
+- A gate before online orders
+
+## The contract
+- Four parties, signed before the first wave
+- Conditions binding before go-live
+
+## The exit
+- Adapter and order contract outside the iPaaS
+- Export exercised before go-live
+
+Source: [@erp-assumptions]
+
+Note:
+Approving the plan starts the foundations wave: the rate limit with the ERP team and the mapping pipeline. Nothing reaches customers until the online orders gate.
 
 ---
 

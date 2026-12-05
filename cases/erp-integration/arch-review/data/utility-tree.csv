@@ -5,3 +5,6 @@ UT-03,Reliability,Poison documents,A malformed partner document never blocks oth
 UT-04,Security,Partner isolation,A leaked credential reaches one partner flow only,H,M
 UT-05,Maintainability,Mapping change,A mapping change reaches production through test environments,H,M
 UT-06,Portability,Exit,Mappings and interface definitions can be exported and rebuilt elsewhere,L,H
+UT-07,Performance efficiency,Acknowledgment,At three times today's peak the store acknowledges an order within two seconds without the ERP,H,L
+UT-08,Reliability,Observability,An outbox older than 15 minutes alerts the on-call engineer within 5 minutes,H,L
+UT-09,Functional suitability,Reconciliation,Every nightly difference between the order store and the ERP has an owner the next morning,H,M
