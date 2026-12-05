@@ -83,3 +83,8 @@ assumptions:
     used_in: [bcdr]
     why: "Makes the declaration operable."
     status: proposed
+  - id: risk-appetite
+    value: "no risk to isolation or residency above low once treated; recovery risks may stay medium while a drill shows the objective is met; new risks R-07 to R-12 with their scores, triggers and residual scores"
+    used_in: [risk-register]
+    why: "Makes acceptance explicit and extends the approved scores."
+    status: proposed
