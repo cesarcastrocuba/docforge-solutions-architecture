@@ -132,6 +132,35 @@ Each stamp is sized to a tested maximum and acts as a fault-isolation cell, so a
 
 ---
 
+<!-- layout: section -->
+# What we ask the board
+Three phases next year, approved one at a time
+
+---
+
+<!-- layout: cards -->
+Kicker: 4 · Phases
+# Each phase leaves the product in a state it can stay in
+
+## 1 Foundations
+- Tenant context and quotas at the gateway
+- Onboarding without an operator
+
+## 2 Regulated stamps
+- Dedicated data and keys in the contract's region
+- Regulated tenants moved one by one
+
+## 3 Recovery and margin
+- One tenant restored without the others
+- Cost to serve per tier
+
+Source: [@mtsaas-assumptions]
+
+Note:
+The investment is about EUR 1.0 million over 2027; the regulated deals lost last year were worth about EUR 1.2 million of annual recurring revenue together [@mtsaas-assumptions]. Each later phase is approved at the exit of the phase before, on its measure.
+
+---
+
 <!-- layout: closing -->
 # Decide per layer, enforce below the code, prove it every quarter
 Next: the control plane's onboarding workflow and the first regulated stamp

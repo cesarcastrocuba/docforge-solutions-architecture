@@ -1,54 +1,80 @@
 # Figures the handbook does not give. Each one is illustrative and needs the
-# author's approval before a document uses it (status: proposed -> approved).
+# author's approval before a document uses it (status: approved -> approved).
 case: multi-tenant-saas
 assumptions:
   - id: tiers
     value: "three tiers: Standard (pooled database), Business (pooled database, higher quotas), Regulated (dedicated database and keys on a regulated stamp)"
     used_in: [arch-vision, principles, rfc, deck]
     why: "The handbook separates standard and regulated tenants; the middle tier shows quotas differing within the pool."
-    status: proposed
+    status: approved
   - id: regions
     value: "pooled stamps in Azure West Europe; regulated stamps in the region the contract names, such as North Europe"
     used_in: [arch-vision]
     why: "The handbook says regulated data stays in the required region without naming one."
-    status: proposed
+    status: approved
   - id: tenant-mix
     value: "about 800 tenants: about 640 Standard, 140 Business, 20 Regulated"
     used_in: [arch-vision, deck]
     why: "The handbook gives about 800 tenants and about twenty regulated; the split of the rest is assumed."
-    status: proposed
+    status: approved
   - id: stamp-size
     value: "a pooled stamp is load-tested to 250 tenants and filled to 200; regulated stamps hold up to 10 tenants"
     used_in: [arch-vision, rfc, deck]
     why: "The handbook sizes stamps to a tested maximum without a number; 80% fill leaves headroom for growth."
-    status: proposed
+    status: approved
   - id: quotas
     value: "API: 50 requests/s per Standard tenant, 200 per Business, 500 per Regulated; one concurrent report per Standard tenant, three per Business and Regulated"
     used_in: [rfc]
     why: "Typical per-tenant B2B API limits; the handbook asks for quotas per tier, not their values."
-    status: proposed
+    status: approved
   - id: single-tenant-restore
     value: "single-tenant restore: RTO 4 h, RPO 15 min for pooled tenants (point-in-time extraction); RTO 1 h, RPO 5 min for regulated tenants"
     used_in: [arch-vision, rfc]
     why: "Common targets for tier-1 and tier-0 business data; the handbook asks for measured times, not targets."
-    status: proposed
+    status: approved
   - id: rings
     value: "four release rings: the internal stamp, one pooled stamp, the other pooled stamps, the regulated stamps; four pooled and two regulated stamps"
     used_in: [principles, deck]
     why: "The handbook orders rings from internal to regulated; the stamp counts follow from the tenant mix and the stamp size."
-    status: proposed
+    status: approved
   - id: capability-heat
     value: "capability maturity scores (1-5) and owners"
     used_in: [capability-map, deck]
     why: "A judgement for the example."
-    status: proposed
+    status: approved
   - id: portfolio
     value: "applications, owners, value and fit scores, annual costs in EUR and TIME decisions"
     used_in: [app-portfolio]
     why: "The handbook gives no estate; costs are in a typical range for a company of this size."
-    status: proposed
+    status: approved
   - id: document-dates
     value: "dates and versions in document control"
     used_in: [arch-vision, principles, capability-map, app-portfolio, rfc, deck]
     why: "The handbook gives no dates; the examples use 2026-12 dates."
-    status: proposed
+    status: approved
+  # Case brief (2026-12-05): the fictitious client and its context. Approved by the owner on 2026-12-05.
+  - id: client-profile
+    value: "Caseloom: case-management product; 210 employees, 70 engineers in eight product teams, platform team of nine, SRE team of five; about EUR 31 million ARR, a third from the Regulated tier"
+    used_in: [case]
+    why: "The handbook gives the scenario, not the company."
+    status: approved
+  - id: business-drivers
+    value: "onboarding takes an operator about two days; three regulated deals lost last year; no cost allocation by tenant; a year-end export slowed every tenant for an afternoon"
+    used_in: [case, arch-vision, deck]
+    why: "The drivers behind the programme."
+    status: approved
+  - id: brief-targets
+    value: "cost to serve per tier reported monthly; regulated stamps before the regulated tenants' next renewal round"
+    used_in: [case, arch-vision]
+    why: "Measurable objectives for the brief."
+    status: approved
+  - id: vision-investment
+    value: "three phases in 2027 (Q1-Q2, Q2-Q3, Q3-Q4); about 9,000 engineering hours, about EUR 1.0 million; lost regulated deals worth about EUR 1.2 million ARR together"
+    used_in: [arch-vision, deck]
+    why: "The investment and value the board weighs."
+    status: approved
+  - id: governance-details
+    value: "waivers W-01 (pinned release, until 2027-03-31) and W-02 (templates from the control plane, until 2027-02-28); capability targets; portfolio savings about EUR 60,000 and 18,000 a year; portfolio re-scored every six months"
+    used_in: [principles, capability-map, app-portfolio]
+    why: "Governance examples for the case."
+    status: approved
