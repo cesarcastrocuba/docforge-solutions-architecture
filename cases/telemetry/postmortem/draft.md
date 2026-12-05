@@ -20,7 +20,7 @@ data:
   timeline: "data/timeline.csv"
   actions: "data/actions.csv"
 document_control:
-  version: "1.0.0"
+  version: "1.1.0"
   status: "Final"
   owner: "Alerting team lead"
   reviewers:
@@ -30,6 +30,10 @@ document_control:
       date: "2026-12-03"
       author: "Alerting team lead"
       changes: "Final version after the review meeting"
+    - version: "1.1.0"
+      date: "2026-12-05"
+      author: "Alerting team lead"
+      changes: "Quantified impact; contributing factors by asking why; detection delay; what the team chose not to do; follow-up review and closing evidence"
 ---
 
 # Summary {#sec-summary}
@@ -43,6 +47,30 @@ After a gateway firmware update, a few gateways resent their buffered measuremen
 # Impact {#sec-impact}
 
 Operators received late alerts for the devices on one partition, all at one customer site, for about an hour and a half. Alerts for every other partition stayed inside the end-to-end lag objective. No measurement was lost and no alert was missed: the backlog waited in the stream and was processed in order once the partition caught up.
+
+| Measure | Value |
+| :--- | :--- |
+| Partitions affected | 1 of 256 |
+| Devices whose alerts were late | About 7,800, all on the partition |
+| Customers affected | 1, a retail distribution centre with cold stores |
+| Alerts raised late | 41, of which 3 were cold-store temperature alerts |
+| Worst alert lag | 27 minutes, against an objective of 30 seconds |
+| Measurements lost | None |
+| Customer harm reported | None: the three cold-store alerts were for doors left open, closed by staff on their rounds |
+
+The figures are illustrative [@telemetry-assumptions]. The customer's operations manager was called on the day and received this report.
+
+# Contributing Factors {#sec-contributing_factors}
+
+Asking why at each step leads from the late alerts to the design:
+
+1. Alerts were late because one partition's consumer fell behind.
+2. It fell behind because that partition received many times its share of traffic.
+3. It received that traffic because a few gateways sent for thousands of sensors under one key each.
+4. The key matched the traffic of a device, not of a gateway, because the partition key was chosen before gateways were common in the fleet.
+5. Nobody noticed the mismatch earlier because no test or alert looked at one partition rather than the average.
+
+The fifth answer is why the action items include both a test and an alert, not only a new key.
 
 # Root Causes {#sec-root_causes}
 
@@ -80,6 +108,7 @@ The review was blameless: the gaps were in the design and the checks, not in any
 - The lag alert could not see a single hot partition.
 - The partition key assumed one device per identifier, which gateways break.
 - The firmware rollout went to the whole fleet without a lag check between stages.
+- Operators learned of the problem before the platform did: 27 minutes passed between the partition falling behind and the on-call engineer finding the cause.
 
 ## Where we got lucky {#sec-got_lucky}
 
@@ -93,3 +122,7 @@ The review was blameless: the gaps were in the design and the checks, not in any
 # Supporting Information {#sec-supporting_information}
 
 The handbook's verification for this platform lists load tests of hot partitions, backpressure and end-to-end lag SLOs [@telemetry-handbook-a3]; action AI-04 adds the hot-partition test that would have found this before release. The technology evaluation recorded this skew as its first risk.
+
+What the team chose not to do: raising the partition count would spread devices thinner but would not stop one gateway key from landing on one partition, so it is not an action. Re-keying (AI-03) changes which measurements stay in order, so the low-level design is updated first: ordering is kept per sensor, which is what the alert rules compare.
+
+The review of this postmortem's actions is set for 2027-02-15, after AI-03, AI-04 and AI-05 are due. An action closes with evidence: the per-partition lag alert firing in a test, the rate limit visible in the ingestion configuration, the hot-partition test in the release checks.

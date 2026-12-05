@@ -131,6 +131,35 @@ Nothing was lost: the stream held the backlog and a replay confirmed the alert s
 
 ---
 
+<!-- layout: section -->
+# What we ask the board
+The platform, its staffing, and the fixes from the incident
+
+---
+
+<!-- layout: cards -->
+Kicker: 4 · Decision
+# We ask the board for three approvals today
+
+## The platform
+- A partitioned event stream for ingestion
+- Replaces synchronous ingestion
+
+## The staffing
+- One more platform engineer
+- For the first year of operation
+
+## The incident fixes
+- Re-key gateway measurements
+- Hot-partition test before every release
+
+Source: [@telemetry-assumptions]
+
+Note:
+The proof of concept drained a reconnect burst of 600,000 measurements in three minutes and rebuilt a day of alert state in 25 minutes [@telemetry-assumptions]. The stream is the hardest option to run, which is why the staffing is part of the decision.
+
+---
+
 <!-- layout: closing -->
 # Partition for order, watch every partition, replay to prove it
 Next: the hot-partition load test joins the release checks

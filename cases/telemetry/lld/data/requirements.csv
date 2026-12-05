@@ -5,3 +5,4 @@ R-03,"A stale or duplicated measurement does not change device state.","Sequence
 R-04,"A measurement that cannot be processed does not stop its partition.","Poison handler; dead-letter stream","IT-POISON-01: malformed measurement goes to dead letter, partition keeps moving"
 R-05,"End-to-end alert lag stays within its service level objective under hot partitions.","Partition consumer; lag monitor","LT-HOT-01: a few devices far above their normal rate, lag measured per partition"
 R-06,"A schema change that is not backward compatible is refused before it reaches the processor.","Schema check","CT-SCHEMA-01: incompatible schema registration rejected"
+R-07,"A replay sends no notification.","Notification switch; replay mode","IT-REPLAY-02: replay a day with raised alerts, count notifications sent: zero"

@@ -4,7 +4,7 @@ subtitle: "Detailed design of the alerting consumer of the streaming telemetry p
 doc_type: lld
 system: "Device telemetry platform"
 component: "Alerting processor"
-version: "1.0.0"
+version: "1.1.0"
 status: "review"
 owner: "Alerting team"
 requirements: "data/requirements.csv"
@@ -12,7 +12,7 @@ language: en
 date: "2026-12-03"
 diagram_style: cloud
 document_control:
-  version: "1.0.0"
+  version: "1.1.0"
   status: "In review"
   owner: "Alerting team"
   reviewers:
@@ -25,6 +25,10 @@ document_control:
       date: "2026-12-03"
       author: "Alerting team"
       changes: "First version for review"
+    - version: "1.1.0"
+      date: "2026-12-05"
+      author: "Alerting team"
+      changes: "Processing pseudocode; replay into a new projection (a plain replay would be dropped by the sequence check); sizing; postmortem changes; more failure modes; configuration"
 ---
 
 # Introduction {#sec-introduction}
@@ -110,7 +114,7 @@ The device state holds the last sequence number applied, the values the rules ne
 
 # Interaction {#sec-interaction}
 
-@fig-lld-interaction shows a replay. The operator resets the consumer group's offsets for a partition to a point in time; the processor reads the measurements again, the sequence check lets through only those newer than the stored state, and the rule evaluator rebuilds state and alerts. Replay rebuilds projections only if handlers are deterministic and side effects are protected [@telemetry-handbook-10-1-6], so notifications are not sent again during a replay.
+@fig-lld-interaction shows a replay. The operator starts a replay consumer group at a point in time, writing to a new projection version; the processor reads the measurements again, the sequence check lets through only those newer than the state rebuilt so far, and the rule evaluator rebuilds state and alerts (see the replay procedure under Algorithms). Replay rebuilds projections only if handlers are deterministic and side effects are protected [@telemetry-handbook-10-1-6], so notifications are not sent again during a replay.
 
 ```diagram
 type: sequence
@@ -140,6 +144,34 @@ A device's alert moves from **clear** to **raised** when a rule fires, to **ackn
 # Algorithms {#sec-algorithms}
 
 For each measurement: if its sequence number is not greater than the stored one, drop it; otherwise apply each rule to the new values and the stored state, write the new state and any alert changes in one write, then commit the offset. Because the write and the offset commit are separate, a crash between them replays the measurement, and the sequence check makes that harmless.
+
+```text
+on batch(measurements from one partition):
+  for m in measurements, in offset order:
+    state = hot_store.read(projection, m.device_id)
+    if state exists and m.sequence <= state.last_sequence:
+      continue                                  # duplicate or stale
+    if not schema_registry.accepts(m.schema_version):
+      dead_letter(m, "unknown schema"); continue
+    new_state, alert_changes = rules.evaluate(m, state)   # pure function
+    hot_store.write(projection, m.device_id, new_state, alert_changes)
+    if mode == live:
+      notify(alert_changes where raised)
+  commit(last offset of batch)
+```
+
+Writes for one device are a single-row write in the hot store, so a device's state and its open alerts change together. The batch commits its offset only after every write succeeded.
+
+## Replay procedure {#sec-replay_procedure}
+
+The sequence check that makes redelivery harmless would also make a plain replay do nothing, because every replayed measurement is older than the stored state. A rebuild therefore writes to a new projection:
+
+1. Create an empty projection version in the hot store, for example `state_v42`.
+2. Start a replay consumer group in replay mode, notifications off, reading the partitions from the chosen time into `state_v42`.
+3. When the replay group reaches the live group's offsets, compare the two projections for a sample of devices; differences are the defect's effect, and are reviewed.
+4. Switch the live group to `state_v42` and delete the old version after a week.
+
+A replay of one day of one partition took about 25 minutes in the proof of concept [@telemetry-assumptions]; a full rebuild from the stream's 7 days runs all partitions in parallel.
 
 # Resources {#sec-resources}
 
@@ -184,11 +216,29 @@ relations:
 
 The partition count sets the parallelism ceiling [@telemetry-handbook-10-1-6]: with 256 partitions (illustrative), at most 256 instances read at once, and adding instances beyond that adds nothing. At about 200,000 measurements per second (illustrative), each partition carries under 1,000 per second when keys spread evenly.
 
+| Resource | Sizing | Basis |
+| :--- | :--- | :--- |
+| Instances | 32 in normal running, each reading 8 partitions; up to 256 to drain a backlog | One instance handles about 8,000 measurements a second in the load test |
+| Hot store | Sized for about 200,000 single-row writes a second, with headroom for a drain at three times that | One write per measurement |
+| Memory per instance | Rule set and a small cache of recent device state | State is read from the hot store, not held between batches |
+
+The sizing figures are illustrative [@telemetry-assumptions]. Keys do not always spread evenly: the hot-partition incident showed a gateway key carrying thousands of sensors. Two changes follow from its postmortem: ingestion limits each identifier's rate, and gateway measurements will be keyed by gateway and sensor, so one gateway spreads across partitions while each sensor stays in order.
+
 # Error Handling {#sec-error_handling}
 
 - **Poison message:** a measurement that fails to parse or to evaluate goes to the dead-letter stream with its partition, offset and reason, and the partition moves on. Poison messages are part of the verification [@telemetry-handbook-a3].
 - **Hot store unavailable:** the consumer stops committing offsets and retries with backoff; the backlog waits in the stream, within retention.
 - **Lag over the objective:** an alert fires on consumer lag per partition, so a hot partition shows up before operators notice late alerts.
+- **Rule set fails to load:** the processor keeps the last good rule set and alerts the alerting team; a rule set is never half-applied.
+- **Instance crash or rebalance:** its partitions move to other instances, which resume from the last committed offset; the sequence check absorbs the measurements read twice.
+- **Notification service down:** raised alerts are written to the hot store and queued for notification; the customer applications show them even before the notification is sent.
+
+| Failure | Detected by | Effect on alerts | Recovery |
+| :--- | :--- | :--- | :--- |
+| Poison message | Dead-letter rate | None for other devices | Fix schema or producer; replay dead letters if needed |
+| Hot store down | Write errors | Delayed, not lost | Automatic once the store returns |
+| Hot partition | Per-partition lag | Late for one partition | Rate limit per identifier; re-keying |
+| Instance crash | Rebalance event | Seconds of delay on its partitions | Automatic |
 
 # Configuration {#sec-configuration}
 
@@ -198,6 +248,10 @@ The partition count sets the parallelism ceiling [@telemetry-handbook-10-1-6]: w
 | Partitions read | 256 (illustrative) | Fixed by the stream; the ceiling on instances |
 | Lag alert | Above 30 s end to end, the objective for 99% of measurements (illustrative) | Per partition |
 | Notifications during replay | Off | Side effects protected |
+| Batch size | Up to 500 measurements or 100 ms | Bounds the work repeated after a crash |
+| Hot store retry | Exponential backoff from 100 ms to 30 s | Offsets are not committed while retrying |
+| Instances | 32 normal, up to 256 | Scaled on per-partition lag |
+| Projection version | Named in configuration | Switched after a verified rebuild |
 
 # Test Approach {#sec-test_approach}
 
