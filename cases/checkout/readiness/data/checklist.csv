@@ -1,16 +1,29 @@
 id,pillar,question,status,risk,evidence,owner,due
-OE-01,operational-excellence,Do dashboards show queue age and stuck workflows?,met,medium,"Checkout board with queue age, stuck workflow and duplicate suppression panels",Platform team,
-OE-02,operational-excellence,Does reconciliation have a runbook and an on-call owner?,partial,high,"Runbook drafted; on-call rotation not yet staffed",Payments team,2026-12-16
-OE-03,operational-excellence,Is a poison message routed to the dead-letter path with an alert?,met,medium,"Fault-injection run with a malformed event",Checkout team,
-SE-01,security,Has the threat model been reviewed for this release?,met,high,"Threat model 1.0.0 reviewed by security engineering",Security engineering,
+OE-01,operational-excellence,Do dashboards show queue age and stuck workflows?,met,medium,"Checkout board with p99 acknowledgment, outbox age, queue age, stuck workflow, duplicate suppression and reconciliation backlog panels",Platform team,
+OE-02,operational-excellence,Does reconciliation have a runbook and an on-call owner?,partial,high,Runbook drafted; on-call rotation not yet staffed,Payments team,2026-12-16
+OE-03,operational-excellence,Is a poison message routed to the dead-letter path with an alert?,met,medium,Fault-injection run with a malformed event,Checkout team,
+OE-04,operational-excellence,Can the release be rolled back without losing orders?,met,high,Feature flag routes traffic back to the suite; rollback rehearsed in staging with orders in flight; in-flight workflows finish on the new platform,Checkout team,
+OE-05,operational-excellence,Are alerts routed to an owning on-call team with a runbook each?,partial,medium,"Alerts defined for every signal in the SAD; two runbooks (stuck workflow, outbox age) still in review",Platform team,2026-12-16
+OE-06,operational-excellence,Does customer service have the wording and the tool to explain PAYMENT_PENDING?,met,medium,Agreed wording; order status page shows pending orders; contact-centre briefing held,Customer service lead,
+OE-07,operational-excellence,Is the reconciliation target met in the test environment?,met,high,99% of injected unknown outcomes resolved within one hour; the rest went to the manual review queue,Payments team,
+SE-01,security,Has the threat model been reviewed for this release?,met,high,"Threat model 1.1.0 (28 threats, STRIDE per element) reviewed by security engineering",Security engineering,
 SE-02,security,Does provider key rotation work without downtime?,partial,high,"Rotation tested in staging, not yet in production",Payments team,2026-12-16
-SE-03,security,Is card data absent from logs and traces?,met,high,"Log scan over the load test found no card data",Security engineering,
-SE-04,security,Are database backups encrypted with managed keys?,not-met,medium,"Backup encryption open (threat T-09)",Platform team,2027-01-15
-RE-01,reliability,Is no committed event lost across relay crash points?,met,high,"Relay killed before and after publish; every order reached its consumers",Checkout team,
-RE-02,reliability,Are business outcomes stable under duplicate and reordered delivery?,met,high,"Events delivered twice and in reverse order; no second effect",Checkout team,
-RE-03,reliability,Does a provider timeout after a successful charge end without a duplicate charge?,met,high,"Order stayed PAYMENT_PENDING; reconciliation found the charge; checked against the provider's records",Payments team,
-RE-04,reliability,Do delayed provider callbacks and inventory failure end in a defined state?,met,medium,"Inventory failure rejected the order with no payment attempt",Checkout team,
-RE-05,reliability,Has regional failover been exercised?,not-met,high,"Failover drill scheduled",Platform team,2026-12-20
-PE-01,performance-efficiency,Is p99 acknowledgment within its objective at peak rate?,partial,high,"Load test at peak rate passed in staging; production-sized test pending",Checkout team,2026-12-14
-CO-01,cost-optimization,Is the outbox polling cost tracked against ADR-021's review trigger?,met,low,"Outbox age and relay cost panels",Checkout team,
+SE-03,security,Is card data absent from logs and traces?,met,high,Log scan over the load test found no card data,Security engineering,
+SE-04,security,Are database backups encrypted with managed keys?,not-met,medium,Backup encryption open (threat T-09),Platform team,2027-01-15
+SE-05,security,Do provider conformance tests pass against the sandbox?,met,high,"Repeat, conflicting key, dropped answer, unknown attempt, double void and rate-limit tests passed",Payments team,
+SE-06,security,"Have static analysis, dependency scanning and an authenticated dynamic scan run on this release?",met,medium,Pipeline reports attached; no open critical or high findings,Security engineering,
+SE-07,security,Has a data protection impact assessment been done for order and customer data?,partial,medium,Assessment drafted; residual-risk owner not yet named,Data protection officer,2026-12-18
+RE-01,reliability,Is no committed event lost across relay crash points?,met,high,Relay killed before and after publish; every order reached its consumers,Checkout team,
+RE-02,reliability,Are business outcomes stable under duplicate and reordered delivery?,met,high,Events delivered twice and in reverse order; no second effect,Checkout team,
+RE-03,reliability,Does a provider timeout after a successful charge end without a duplicate charge?,met,high,Order stayed PAYMENT_PENDING; reconciliation found the charge; checked against the provider's records,Payments team,
+RE-04,reliability,Do delayed provider callbacks and inventory failure end in a defined state?,met,medium,Inventory failure rejected the order with no payment attempt,Checkout team,
+RE-05,reliability,Has regional failover been exercised?,not-met,high,Failover drill scheduled,Platform team,2026-12-20
+RE-06,reliability,Does a broker outage at peak rate leave every acknowledged order processed?,met,high,Broker blocked for 10 minutes at peak rate; acknowledgments continued; backlog drained in 4 minutes; no event missing,Checkout team,
+RE-07,reliability,Does an order database failover lose no committed order?,met,high,Zonal failover drill: writes paused for 52 seconds; no committed order lost,Platform team,
+PE-01,performance-efficiency,Is p99 acknowledgment within its objective at peak rate?,partial,high,Load test at peak rate passed in staging; production-sized test pending,Checkout team,2026-12-14
+PE-02,performance-efficiency,Does acknowledgment latency hold while the provider degrades?,met,high,Provider simulator at ten times normal latency during the peak test; p99 acknowledgment unchanged,Checkout team,
+PE-03,performance-efficiency,Is there outbox headroom for the longest expected broker outage at peak?,met,medium,Storage sized for one hour of peak outbox rows with alerts at 50% and 80%,Platform team,
+CO-01,cost-optimization,Is the outbox polling cost tracked against ADR-021's review trigger?,met,low,Outbox age and relay cost panels,Checkout team,
+CO-02,cost-optimization,Is the run cost at peak within the budget agreed for the platform?,partial,low,Peak test cost extrapolated; production budget alert not yet configured,Platform team,2027-01-15
 SU-01,sustainability,Are outbox and inbox rows purged after their retention?,partial,low,"Purge job written, retention not yet agreed",Checkout team,2027-01-15
+SU-02,sustainability,Do non-production environments scale down outside working hours?,met,low,Development and test scale to zero at night,Platform team,

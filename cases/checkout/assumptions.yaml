@@ -128,3 +128,13 @@ assumptions:
     used_in: [interface-spec]
     why: "Makes the handbook's 'agreed migration window' concrete."
     status: proposed
+  - id: readiness-evidence
+    value: "test results quoted as evidence: backlog drained in 4 minutes after a 10-minute broker block; writes paused 52 seconds in a zonal failover; outbox storage sized for one hour of peak rows"
+    used_in: [readiness]
+    why: "Illustrates what evidence a readiness item cites; the handbook gives the tests, not their results."
+    status: proposed
+  - id: rollout-steps
+    value: "internal orders, then 5%, 50% and 100% of customers over 14 days behind a feature flag"
+    used_in: [readiness]
+    why: "A gradual launch makes rollback cheap; the handbook gives no rollout plan."
+    status: proposed
