@@ -6,12 +6,12 @@ baseline: "Orders keyed into the ERP by the order desk"
 target: "Online orders submitted through an outbox and an ERP adapter"
 horizon: "2027-Q1 to 2027-Q2"
 language: "en"
-date: "2026-12-02"
+date: "2026-12-05"
 diagram_style: "outline"
 data:
   work_packages: "data/work_packages.csv"
 document_control:
-  version: "1.0.0"
+  version: "1.1.0"
   status: "Review"
   owner: "Integration architecture"
   reviewers:
@@ -24,6 +24,10 @@ document_control:
       date: "2026-12-02"
       author: "Integration architecture"
       changes: "Plateaus and work packages ready for review"
+    - version: "1.1.0"
+      date: "2026-12-05"
+      author: "Integration architecture"
+      changes: "Value and measures per plateau; capability changes; monitoring, order desk and exit work packages; dependencies with owners; governance gates"
 ---
 
 # Context and Drivers {#sec-context_and_drivers}
@@ -35,6 +39,8 @@ The distributor's ERP stays the system of record for inventory and invoices for 
 - **The ERP's limits** must not reach the customer: the store keeps taking orders when the ERP is down.
 
 The baseline process and the schedule are illustrative [@erp-assumptions].
+
+The roadmap is written for the managing director and the finance director: it shows what the business can do at each stable step, what each step costs in disruption, and what must be true before the next one starts. The migration plan holds the engineering detail of each wave.
 
 <!-- standards -->
 
@@ -107,10 +113,22 @@ flows:
 | ERP access | People through the ERP screens | One adapter within a rate limit | Rate limit agreed with the ERP team |
 | Partners | E-mail | iPaaS flows | Mappings, credentials and dead-letter path |
 | Control | None between systems | Nightly reconciliation | Reconciliation job with an owner per difference |
+| Operations | Nobody watches the flow of orders | Alerts on outbox age and adapter rate | Monitoring and an on-call rota |
+| Exit | Not considered | Mappings exportable, adapter outside the iPaaS | Exit export exercised |
+| People | The desk keys every order | The desk handles exceptions | New desk procedures and training |
 
 # Transition Plateaus {#sec-transition_plateaus}
 
-The change crosses four stable states. Each one can stay in production while the next is built.
+The change crosses four stable states. Each one can stay in production while the next is built, so if the programme stops after any plateau, the business keeps what it has gained.
+
+| Plateau | Ends | What the business can do | Measure at exit |
+| :--- | :--- | :--- | :--- |
+| P1 Foundations | 2027-02-26 | Nothing new for customers; the ERP's limits are written down and agreed | Signed rate limit; one mapping promoted |
+| P2 Partner flows | 2027-04-09 | Shipment updates reach and leave the partners without e-mail | E-mails for shipment updates: none for two weeks |
+| P3 Online orders | 2027-05-28 | The store takes real orders in a parallel period | Reconciliation differences owned the next morning |
+| P4 Target | 2027-06-25 | Customers order online at any hour; the desk handles exceptions | Store orders keyed by hand: none |
+
+The plateau end dates follow the migration plan's decision dates [@erp-assumptions].
 
 ## P1 Foundations {#sec-plateau-p1}
 
@@ -128,6 +146,8 @@ The order service, its outbox and the ERP adapter run in production for test ord
 
 After the parallel period the store goes live. The order desk handles exceptions only.
 
+The desk's freed time is not removed as headcount in this roadmap: the head of customer service plans to use it on the orders that still arrive by phone and on customer follow-up. Any change to the desk's size is a separate decision.
+
 # Work Packages {#sec-work_packages}
 
 The tables below come from `data/work_packages.csv`: the packages in start order, then the quarters in which each is active.
@@ -140,9 +160,18 @@ The tables below come from `data/work_packages.csv`: the packages in start order
 - **Lock-in:** mappings are specific to the iPaaS; the adapter and the canonical order contract stay outside it [@erp-handbook-a6].
 - **Stock accuracy:** stock shown in the store is approximate while orders wait; the ERP's confirmation is final.
 
+| Dependency | Needed by | Owner | If late |
+| :--- | :--- | :--- | :--- |
+| Rate limit from the ERP team | WP-05, WP-06 | ERP team lead | P3 waits; P2 continues |
+| Partner test endpoints | WP-04 | Integration team lead | That partner's flow waits; the other goes live |
+| Review conditions closed (AR-01, AR-02, AR-08, AR-09) | P3 go/no-go | Integration team lead, finance director | P3 and P4 move; nothing goes live with an open condition |
+| Customer communication ready | P4 | Head of customer service | Go-live waits a week |
+
 # Governance {#sec-governance}
 
 The architecture board reviews each plateau exit: the capability is in production, reconciliation shows no unexplained difference, and the exit plan's export of mappings and interface definitions still works [@erp-handbook-a6].
+
+The board checks the exit against the architecture contract's checkpoints, and the sponsor decides whether the next plateau starts. A plateau whose measure is not met stays in production as it is; the roadmap moves its dates instead of starting the next plateau early. The roadmap is reviewed at each plateau exit and when the ERP replacement is reconsidered, because the canonical order contract may then become the new ERP's interface.
 
 # References {#sec-references}
 

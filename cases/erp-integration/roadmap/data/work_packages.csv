@@ -2,8 +2,11 @@ id,name,plateau,start,end,depends_on,owner
 WP-01,Agree the ERP adapter rate limit,P1 Foundations,2027-Q1,2027-Q1,,ERP team
 WP-02,iPaaS environments and mapping promotion,P1 Foundations,2027-Q1,2027-Q1,,Integration team
 WP-03,Managed partner credentials,P2 Partner flows,2027-Q1,2027-Q1,WP-02,Platform team
-WP-04,Partner A and partner B flows,P2 Partner flows,2027-Q1,2027-Q1,WP-03,Integration team
+WP-04,Partner A and partner B flows,P2 Partner flows,2027-Q1,2027-Q2,WP-03,Integration team
 WP-05,Order service and outbox,P3 Online orders,2027-Q1,2027-Q2,WP-01,Order team
 WP-06,ERP adapter with anti-corruption layer,P3 Online orders,2027-Q1,2027-Q2,WP-01,Order team
 WP-07,Nightly reconciliation,P3 Online orders,2027-Q2,2027-Q2,WP-06,Finance systems
 WP-08,Parallel period and cut-over,P4 Target,2027-Q2,2027-Q2,WP-05;WP-07,Integration architecture
+WP-09,Outbox and adapter monitoring,P3 Online orders,2027-Q2,2027-Q2,WP-06,Order team
+WP-10,Order desk moves to exceptions,P4 Target,2027-Q2,2027-Q2,WP-08,Customer service
+WP-11,Exit export exercise,P4 Target,2027-Q2,2027-Q2,WP-04,Integration architecture
