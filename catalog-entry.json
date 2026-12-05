@@ -4,6 +4,6 @@
   "family": "architecture",
   "summary": "Worked architecture cases from the Solutions Architecture Handbook, each with the documents an architect writes for it, built with DocForge.",
   "licence": "CC-BY-SA-4.0",
-  "docforge": "0.2.0",
+  "docforge": "0.3.0",
   "cases": []
 }
