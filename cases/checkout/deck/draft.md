@@ -5,7 +5,7 @@ author: "Checkout architecture"
 doc_type: "presentation"
 language: "en"
 template: "modern"
-date: "2026-12-02"
+date: "2026-12-05"
 topic: "Resilient checkout with external payment"
 variants: [full, condensed]
 ---
@@ -17,6 +17,32 @@ Design, decisions and launch readiness of the reference checkout
 
 Note:
 Three parts: what the checkout must guarantee, the two decisions that make it possible, and whether it is ready to launch.
+
+---
+
+<!-- layout: cards -->
+Kicker: Why now
+# Last Black Friday cost us refunds, complaints and lost orders
+
+## What happened
+- Provider degraded for 40 minutes [@checkout-assumptions]
+- Customers retried slow checkouts
+- About 1,900 double-charge complaints [@checkout-assumptions]
+
+## What it cost
+- Three people, two weeks of refunds
+- Orders charged but never shipped
+- Failures found by customers first
+
+## What must change
+- The provider leaves the customer's wait
+- Order and event are written together
+- A retry never charges twice
+
+Source: [@checkout-assumptions]
+
+Note:
+The incident figures are illustrative assumptions of the case (see assumptions.yaml), sized to show the failure modes the handbook describes. The commerce suite's contract also ends in eighteen months, so the new checkout must be proven before a peak season, not during one.
 
 ---
 
@@ -47,7 +73,7 @@ Kicker: 1 · Requirements
 - Unknown outcomes are reconciled, never retried blindly
 
 Note:
-These are the handbook's illustrative requirements for the reference design (Appendix A.1).
+These are the handbook's illustrative requirements for the reference design (Appendix A.1), in priority order: durability first, then no double charge, then latency. When they conflict, the platform sheds load rather than acknowledge an order it cannot store.
 
 ---
 
@@ -85,8 +111,10 @@ relations:
   - {from: payments, to: provider, label: "Authorize", technology: "HTTPS mTLS"}
 ```
 
+Source: [@checkout-handbook-a1]
+
 Note:
-The order and its OrderAccepted outbox row commit in one transaction. Everything to the right of the broker happens after the customer has an order id.
+The order and its OrderAccepted outbox row commit in one transaction. Everything to the right of the broker happens after the customer has an order id. The acknowledgment depends only on the API and the order database; the provider, inventory and notification can be slow or down without breaking the 2-second budget [@checkout-handbook-a1]. Every consumer keeps an inbox, so duplicate delivery is harmless.
 
 ---
 
@@ -110,7 +138,7 @@ Kicker: 3 · Outbox decision
 Source: [@checkout-handbook-a5]
 
 Note:
-Reviewed after a period of production telemetry, or when outbox age keeps exceeding its objective.
+Commit-then-publish is how the suite works today, and it is how order events were lost at the last peak. The outbox is reviewed after a period of production telemetry, or when outbox age keeps exceeding its objective; then change data capture is reconsidered.
 
 ---
 
@@ -118,17 +146,17 @@ Reviewed after a period of production telemetry, or when outbox age keeps exceed
 Kicker: 3 · Payment decision
 # An orchestrated workflow keeps the provider off the critical path
 
-| Criterion | Payment in the request | Two-phase commit | Orchestrated workflow |
+| Criterion | Payment in the request | Choreography | Orchestrated workflow |
 | :--- | :--- | :--- | :--- |
-| Acknowledgment during provider trouble | Misses the budget | Unavailable | Holds the budget |
-| Customer sees | A final answer | Not applicable | PAYMENT_PENDING for a while |
-| Needs | Nothing new | Not possible with the provider | Reconciliation, compensations |
+| Acknowledgment during provider trouble | Misses the budget | Holds the budget | Holds the budget |
+| Where compensation lives | One request | Spread over three services | One workflow |
+| Customer sees | A final answer | PAYMENT_PENDING | PAYMENT_PENDING |
 | Verdict {.highlight} | Rejected | Rejected | Chosen |
 
 Source: [@checkout-handbook-a1]
 
 Note:
-The decision reverses if the product stops accepting a pending payment state.
+Two-phase commit was also considered and rejected: the provider offers no prepare phase. Choreography meets the latency goal but spreads compensation logic over Inventory, Payments and the Order service, and nobody can say where an order is stuck. The decision reverses if the product stops accepting a pending payment state.
 
 ---
 
@@ -143,9 +171,9 @@ Kicker: 4 · Readiness
 # Go with conditions: the invariants hold, operations lag
 
 ## Proven
-- No committed event lost across relay crashes
-- Duplicates and reordering change nothing
-- A timeout after a charge ends without a second charge
+- No event lost across relay crashes
+- Broker outage at peak: no order lost
+- Timeout after a charge: one charge
 
 ## Conditions
 - Reconciliation on-call rotation
@@ -153,8 +181,33 @@ Kicker: 4 · Readiness
 - Production-sized load test
 - Regional failover drill
 
+Source: [@checkout-assumptions]
+
 Note:
-Statuses are illustrative for the example. Each condition has an owner and a date in the readiness review.
+Statuses are illustrative for the example. The go/no-go rule was agreed before the review: any high-risk item open at launch without evidence is a no-go. Each condition has an owner and a date; the panel checks them on 2026-12-20 [@checkout-assumptions]. Launch is staged behind a feature flag: internal orders, then 5%, 50% and 100% of customers over 14 days [@checkout-assumptions].
+
+---
+
+<!-- layout: cards -->
+Kicker: 5 · Decision
+# We ask you to endorse three things today
+
+## The pending state
+- Customers may see "payment pending"
+- Customer service owns the wording
+
+## Reconciliation
+- Staff its on-call rotation
+- Agree a manual path with the provider
+
+## The staged launch
+- Four steps over 14 days [@checkout-assumptions]
+- Rollback by feature flag at each step
+
+Source: [@checkout-assumptions]
+
+Note:
+These are the decisions that belong to leadership, not to the engineering teams. Without the pending state, ADR-022 is reversed and the acknowledgment target cannot hold during provider trouble. Without the rotation, condition OE-02 stays open and the launch moves to the next window.
 
 ---
 
