@@ -6,3 +6,7 @@ AR-04,One shared credential serves both partner flows,high,Security,open,Platfor
 AR-05,Malformed partner documents have no owner,medium,Reliability,open,Integration team,2027-03-15,Route them to a dead-letter path with an alert and a named owner,UT-03
 AR-06,Stock shown in the store is approximate while orders wait,medium,Functional suitability,accepted,Product owner,2027-05-31,Show availability bands and treat the ERP confirmation as final,
 AR-07,The exit plan has not been exercised,low,Portability,open,Integration architecture,2027-06-25,Export all mappings and interface definitions once before go-live,UT-06
+AR-08,No one owns a reconciliation difference,high,Functional suitability,open,Finance director,2027-03-15,Name the owner by kind of difference and close each within one working day,UT-09
+AR-09,Outbox age and drain rate are not monitored,high,Reliability,open,Order team,2027-03-15,Alert on outbox age and on the adapter's rate against the agreed limit,UT-08
+AR-10,The iPaaS cost at target volume is not modelled,medium,Portability,open,Integration architecture,2027-04-30,Price partner and order volumes for three years and set a renegotiation threshold,UT-06
+AR-11,Order acknowledgment time under load is untested,medium,Performance efficiency,open,Order team,2027-04-15,Load test the order service at three times today's peak without the ERP,UT-07

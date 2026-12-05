@@ -63,3 +63,8 @@ assumptions:
     used_in: [case, arch-contract, roadmap]
     why: "Makes 'every difference gets an owner' measurable."
     status: proposed
+  - id: review-process
+    value: "ATAM sessions from 2026-11-24 to 2026-12-02; follow-up review on 2027-04-16; findings AR-08 to AR-11 and scenarios UT-07 to UT-09"
+    used_in: [arch-review, arch-contract]
+    why: "Review details for the example."
+    status: proposed
