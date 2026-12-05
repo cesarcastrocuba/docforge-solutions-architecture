@@ -3,7 +3,7 @@ title: "Application Portfolio Assessment: Multi-Tenant Case Management"
 subtitle: "TIME assessment of the applications that run the product and its tenants"
 doc_type: app-portfolio
 organisation: "Case-management product company"
-version: "1.0.0"
+version: "1.1.0"
 status: "Approved"
 owner: "Principal architect"
 currency: "EUR"
@@ -12,7 +12,7 @@ date: "2026-12-03"
 data:
   applications: "data/applications.csv"
 document_control:
-  version: "1.0.0"
+  version: "1.1.0"
   status: "Approved"
   owner: "Principal architect"
   reviewers:
@@ -25,6 +25,10 @@ document_control:
       date: "2026-12-03"
       author: "Principal architect"
       changes: "First approved version"
+    - version: "1.1.0"
+      date: "2026-12-05"
+      author: "Principal architect"
+      changes: "Scoring process; rationale for every non-Invest score; order of changes with dependencies and cost effect; risks; re-scoring cadence"
 ---
 
 # Purpose and Scope {#sec-purpose_and_scope}
@@ -48,6 +52,8 @@ The method follows the Gartner TIME model. Every application is scored from 1 to
 
 Technical fit is judged against the target: tenant context enforced below the code, per-tier quotas, a control plane apart from the application plane, and per-tenant recovery and metering [@mtsaas-handbook-11-7].
 
+Each owner scored their applications; the review board challenged every score below 3 and every score of 5 in a session with the owners. Annual cost covers hosting, licences and the engineering time spent keeping the application running, not new features [@mtsaas-assumptions].
+
 # Application Catalog {#sec-catalog}
 
 <!-- portfolio-catalog -->
@@ -60,13 +66,42 @@ Technical fit is judged against the target: tenant context enforced below the co
 
 <!-- portfolio-cost -->
 
+# Score Rationale {#sec-score_rationale}
+
+The scores that drive a decision other than Invest, with the reason the board accepted:
+
+| Application | Value | Fit | Why the fit is low | Decision |
+| :--- | ---: | ---: | :--- | :--- |
+| Report Builder | 4 | 2 | Runs reports on the API's capacity, with no per-tenant limit | Migrate |
+| Onboarding Workflow | 4 | 2 | Not resumable; stops halfway on any error and needs an operator | Migrate |
+| Onboarding Scripts | 2 | 1 | Manual, differ per operator, leave tenants configured differently | Eliminate |
+| Restore Tool | 4 | 1 | Restores the whole database, rewinding every tenant | Migrate |
+| Usage Meter | 3 | 2 | Meters requests only, not storage or job minutes, so cost per tier is unknown | Migrate |
+| Billing Spreadsheet Export | 2 | 3 | Works, but only bridges the meter to finance by hand | Tolerate, then retire |
+
 # Recommendations {#sec-recommendations}
 
 - **Migrate the Report Builder** to run reports on the export worker pool under the per-tenant report quota, so a large report no longer slows the case API.
 - **Migrate the Onboarding Workflow** to a resumable workflow that creates identity configuration, resources, keys, quotas and default settings [@mtsaas-handbook-11-7], then **eliminate the Onboarding Scripts**.
 - **Migrate the Restore Tool** to point-in-time extraction into a side store, the single-tenant recovery path the design relies on [@mtsaas-handbook-a7].
 - **Migrate the Usage Meter** to meter requests, storage and job minutes per tenant, then retire the billing spreadsheet export it feeds.
+- **Invest in the Identity Gateway and the Tenant Registry**: they carry tenant context and quotas, so every other change depends on them.
+
+| Change | Order | Depends on | Effect on annual cost |
+| :--- | ---: | :--- | :--- |
+| Onboarding Workflow migrated | 1 | Tenant Registry | Higher during the change |
+| Onboarding Scripts eliminated | 2 | Onboarding Workflow | About EUR 60,000 a year saved |
+| Restore Tool migrated | 3 | Side store for extraction | Small increase for the side store |
+| Report Builder migrated | 4 | Export Workers, quotas in the gateway | Unchanged |
+| Usage Meter migrated | 5 | Tenant context on every path | Unchanged |
+| Billing Spreadsheet Export retired | 6 | Usage Meter | About EUR 18,000 a year saved |
+
+The savings are illustrative [@mtsaas-assumptions]. The main gain is not the saving but the capability: self-service onboarding, single-tenant restore and a known margin per tier.
+
+Risks of these decisions: eliminating the scripts before the workflow handles every tenant shape would strand some tenants on manual steps, so the scripts stay until the workflow has onboarded every tier once; and the Restore Tool's migration needs an extraction for every table that holds tenant data, which product teams must keep up to date.
 
 # Roadmap Link {#sec-roadmap_link}
 
 The migrations follow the architecture vision's next steps: onboarding and the restore path come first, because self-service onboarding and single-tenant recovery are two of the company's three needs [@mtsaas-handbook-a7].
+
+The portfolio is re-scored every six months and after each migration completes. An application moves quadrant only on evidence: a migrated Restore Tool, for example, is re-scored after its first measured single-tenant restore.
