@@ -9,7 +9,7 @@ date: "2026-12-03"
 data:
   principles: "data/principles.yaml"
 document_control:
-  version: "1.0.0"
+  version: "1.1.0"
   status: "Approved"
   owner: "Architecture review board"
   reviewers:
@@ -22,6 +22,10 @@ document_control:
       date: "2026-12-03"
       author: "Architecture review board"
       changes: "First approved version"
+    - version: "1.1.0"
+      date: "2026-12-05"
+      author: "Architecture review board"
+      changes: "Review question, evidence and failing example per principle; tensions between principles; waiver register; measures"
 ---
 
 # Purpose and Scope {#sec-purpose}
@@ -37,6 +41,27 @@ Each statement is a rule a design review can test; the rationale names the risk 
 The principles condense the handbook's guidance on multi-tenant architecture [@mtsaas-handbook-11-7] into rules for this product. The table is generated from the data file, so every document quotes the same wording.
 
 <!-- principles -->
+
+# Applying the Principles {#sec-applying}
+
+## How a review tests each principle {#sec-review_tests}
+
+A principle a review cannot test is a slogan. For each one, the question the reviewer asks, the evidence that answers it, and an example of a design that fails it:
+
+| Principle | Review question | Evidence | A design that fails |
+| :--- | :--- | :--- | :--- |
+| P-01 | Which tier shares this store, and which has its own? | The store's row in the RFC's tenancy table | A new cache shared by every tier, with no entry |
+| P-02 | What happens to a query that forgets the tenant? | A cross-tenant test that omits the filter and gets nothing | A reporting job that connects with an all-tenant credential |
+| P-03 | What stops one tenant using all of this? | The quota per tier and the noisy-tenant load test | A bulk import endpoint with no rate limit |
+| P-04 | Does a request for an existing tenant call the control plane? | The control-plane outage test under traffic | The API reading tier limits from the control plane on every call |
+| P-05 | Is this behaviour a declared option or a branch? | The option in the configuration schema | A flag checked against one tenant's identifier in code |
+| P-06 | Which tested path delivers what the contract promises? | The data-location record, restore drill or cost report | A contract clause promising a restore time never measured |
+
+## How the principles pull against each other {#sec-tensions}
+
+- **P-03 against P-05.** Fair capacity tempts teams to give a large tenant special limits in code. The answer is a tier, or a declared quota option, not a branch.
+- **P-02 against cost.** Enforcing tenant context in every store adds a predicate to every query; the load test of a pooled stamp shows the cost is paid, not ignored.
+- **P-06 against sales.** A promise the product cannot yet keep is a sale lost now or a breach later. Sales offers only what a tested path delivers; the roadmap moves the path forward.
 
 # Standards and Guidelines {#sec-standards}
 
@@ -58,6 +83,23 @@ The principles condense the handbook's guidance on multi-tenant architecture [@m
 
 A waiver of P-02 for a pooled store is not granted: a store that cannot enforce tenant scope holds dedicated data only.
 
+| Waiver | Principle | Service | Reason | Expires | Owner |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| W-01 | P-05 | Case API | One Regulated tenant pinned one release behind while it validates, priced in its contract | 2027-03-31 | Head of platform |
+| W-02 | P-04 | Notification service | Reads tenant templates from the control plane until the regional copy exists | 2027-02-28 | Platform team lead |
+
+The waivers are illustrative [@mtsaas-assumptions]. The review board reports open waivers to the CTO each quarter.
+
 # Governance and Review {#sec-governance}
 
 The architecture review board owns these principles and reviews them when a new tier, a new regulation or a repeated waiver changes the risk. The cross-tenant test suite, the noisy-tenant load test, the control-plane outage test and the quarterly single-tenant restore are the evidence each review looks at [@mtsaas-handbook-a7].
+
+| Measure | Principle | Reported |
+| :--- | :--- | :--- |
+| Cross-tenant test failures | P-02 | Every build; zero to release |
+| Tenants throttled, and other tenants' objectives during it | P-03 | Monthly |
+| Tenant requests failed during the control-plane outage test | P-04 | Each test; zero to pass |
+| Open waivers and their age | All | Quarterly |
+| Single-tenant restore time against objective | P-06 | Quarterly |
+
+New teams learn the principles in their first design review, not from this document alone: the reviewer walks the table above with them.
