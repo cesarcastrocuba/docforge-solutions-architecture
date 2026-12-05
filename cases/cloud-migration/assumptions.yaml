@@ -88,3 +88,13 @@ assumptions:
     used_in: [risk-register]
     why: "Treatment details for the example."
     status: proposed
+  - id: exit-plan-cost
+    value: "EUR 12,000 a year for the exit plan (quarterly exports and one restore test outside the provider), in either scenario"
+    used_in: [tco]
+    why: "DORA requires an exit plan whichever provider runs the service; pricing it in both keeps the comparison fair."
+    status: proposed
+  - id: operating-time-value
+    value: "EUR 90,000 a year for a full-time engineer; consolidation might free half of one from year 2"
+    used_in: [tco]
+    why: "Sensitivity only; the base case does not price the operating-model benefit."
+    status: proposed
