@@ -68,6 +68,10 @@ sources:
       - "Backup and restore: hours RTO, hours RPO"
       - "Active-active: near zero RTO and RPO"
       - "Backups that have never been restored are unverified recovery plans"
+  - id: telemetry-assumptions
+    title: "Telemetry case: illustrative assumptions (cases/telemetry/assumptions.yaml)"
+    publisher: "DocForge solutions architecture examples"
+    date: "2026-12-05"
   - id: telemetry-handbook-a3
     title: "Solutions Architecture Handbook, Appendix A.3: Streaming telemetry platform"
     publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
@@ -134,10 +138,6 @@ sources:
     title: "Multi-region SaaS case: illustrative assumptions (cases/multi-region-saas/assumptions.yaml)"
     publisher: "DocForge solutions architecture examples"
     date: "2026-12-03"
-  - id: telemetry-assumptions
-    title: "Telemetry case: illustrative assumptions (cases/telemetry/assumptions.yaml)"
-    publisher: "DocForge solutions architecture examples"
-    date: "2026-12-05"
   - id: cloudmig-assumptions
     title: "Cloud migration case: illustrative assumptions (cases/cloud-migration/assumptions.yaml)"
     publisher: "DocForge solutions architecture examples"
