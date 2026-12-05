@@ -8,24 +8,102 @@ source:
 ---
 # Streaming telemetry platform
 
-Millions of devices emit measurements. Operators need alerts in near real time;
-analysts and engineers need the history, and the ability to replay it when a
-projection must be rebuilt or a new consumer backfilled.
+This is the brief the client hands to the solutions architect. Requirements marked
+*(handbook A.3)* come from the source case; figures marked *(assumed)* are
+illustrative and listed in `assumptions.yaml`.
 
-## The problem
+## 1. Client and background
+
+Veltrix Energy Services monitors energy use and equipment health in commercial
+buildings: offices, retail parks, hospitals and cold stores across Europe
+*(assumed)*. Its devices, meters, temperature probes, and gateways that relay
+for many sensors, report measurements to a central platform. Building operators
+use the platform to receive alerts, for example a cold store warming up, and
+energy analysts use the history to find savings *(assumed)*.
+
+The installed base is about 2 million devices, growing about 30% a year as large
+retail customers roll out sensors to every site *(assumed)*. Engineering has 60
+people; a data platform team of seven runs ingestion and storage *(assumed)*.
+
+## 2. Business context and drivers
+
+- **The current platform cannot keep up.** It ingests through a synchronous API
+  into a relational database. After a regional network outage last winter, devices
+  reconnecting at once overloaded it for two hours, and alerts stopped
+  *(assumed)*.
+- **Alerts are the product.** Customers pay for alerts that arrive in time to act;
+  a cold-store customer lost stock worth about EUR 80,000 when an alert arrived
+  forty minutes late *(assumed)*.
+- **Analysts need history and replays.** New analytics, such as equipment-failure
+  prediction, need years of measurements and the ability to feed a new consumer
+  from history *(handbook A.3)*.
+- **Growth.** Two retail contracts signed this year will add about 600,000 devices
+  over eighteen months *(assumed)*.
+
+## 3. Current state
+
+| Area | Today |
+| --- | --- |
+| Ingestion | A synchronous HTTPS API that writes each measurement to a relational database |
+| Alerting | Rules run as database queries every minute |
+| History | The same database, 13 months; older data deleted |
+| Bursts | Refused with errors; devices retry, which adds to the burst |
+| Replay | Not possible |
+| Schemas | Implicit in the device firmware; changes break the ingestion code |
+
+## 4. The problem
 
 For sizing, the case assumes 2 million devices sending one measurement every ten
-seconds, about 200,000 measurements a second (illustrative). Traffic arrives in
+seconds, about 200,000 measurements a second *(assumed)*. Traffic arrives in
 bursts, for example when a region's devices reconnect after a network outage.
-Synchronous ingestion would refuse or slow everyone during a burst. A message
-queue absorbs bursts, but a message is gone once consumed and competing consumers
-lose a device's order. Alerting needs fresh state per device; analysis needs years
-of history; and the two must not slow each other down.
+Synchronous ingestion refuses or slows everyone during a burst. A message queue
+absorbs bursts, but a message is gone once consumed and competing consumers lose a
+device's order *(handbook A.3)*. Alerting needs fresh state per device; analysis
+needs years of history; and the two must not slow each other down.
 
-## What the design must meet
+The CTO's question: *how do we take every measurement, alert within seconds even
+during a burst, keep years of history we can replay, and run it with a team of
+seven?*
 
-The handbook's needs, weighted in the technology evaluation (the weights are a
-judgement for the example).
+## 5. Objectives and success measures
+
+| Objective | Measure | Target |
+| --- | --- | --- |
+| Absorb bursts | Measurements refused during a reconnect burst | None; the backlog drains |
+| Alert in time | End-to-end alert lag | Under 30 seconds for 99% of measurements *(assumed)* |
+| Keep order | Alert rules evaluated out of order for a device | None |
+| Replay | Rebuild of the alert state from history | Same state as before, with no duplicate notifications |
+| Keep history | Measurements available to analysts | 5 years *(assumed)* |
+| Run it | Out-of-hours pages for the platform | No more than two a week *(assumed)* |
+
+## 6. Scope
+
+**In scope:** ingestion, the event stream, the alerting processor and its hot
+store, the history loader, the analytical store, the raw archive, schemas,
+retention, data ownership and classification, and the operation of all of them.
+
+**Out of scope:** device firmware; the customer-facing applications that show
+alerts; the analytics models themselves.
+
+## 7. Stakeholders
+
+| Role | Interest | Decision rights |
+| --- | --- | --- |
+| CTO (sponsor) | A platform that keeps up with growth | Approves the technology choice (A) |
+| Head of data platform | A platform the team of seven can run | Owns the design and its operation (R) |
+| Head of customer operations | Alerts in time; customers told when they are late | Consulted on alert objectives (C) |
+| Head of analytics | History and backfill for new consumers | Consulted on retention and schemas (C) |
+| Data protection officer | The link between devices and customers kept tight | Approves classifications (A) |
+| Firmware lead | Schemas devices can evolve without breaking ingestion | Consulted on schema rules (C) |
+| Finance | Cost of storage and compute as devices grow | Informed (I) |
+
+## 8. Requirements
+
+**Functional *(handbook A.3)*:** ingest every valid measurement; alert in near real
+time from fresh device state; keep history for analysis; replay to rebuild a
+projection or backfill a new consumer; reject invalid measurements with a reason.
+
+**Quality requirements, weighted in the technology evaluation**
 
 | Criterion | Weight | Why it matters |
 | --- | --- | --- |
@@ -35,7 +113,45 @@ judgement for the example).
 | Operational effort | 20 % | The team has to run what it chooses |
 | Consistency for readers | 15 % | Readers see a measurement soon after it is written |
 
-## The solution, step by step
+The weights are a judgement for the example.
+
+## 9. Constraints
+
+- **Technical:** one cloud provider; the platform runs in one EU region with
+  zone redundancy *(assumed)*.
+- **Data protection:** a device can be linked to a customer site, so the link is
+  personal data where the site is a person's home; analysts must not see it.
+- **Organisational:** a data platform team of seven runs it, with managed
+  services where they exist.
+- **Compatibility:** devices in the field keep their current firmware for years;
+  old schemas must keep working.
+
+## 10. Assumptions and open questions
+
+Every assumption is listed in `assumptions.yaml`. Three shape the design most:
+
+- Measurements from one device arrive mostly in order, with a sequence number.
+- Gateways send for many sensors under one device identifier.
+- Analysts accept history that is minutes old, not seconds.
+
+Open questions:
+
+1. Do gateways need their own partitioning key, or a limit per identifier?
+2. How long must the raw archive be kept for customers' audits?
+3. Who decides that a schema change is incompatible: the firmware team or the data
+   platform team?
+
+## 11. What is asked of the architect
+
+| Deliverable | Audience | Decision it supports |
+| --- | --- | --- |
+| Data architecture | Head of data platform, data protection officer | Which data is held, by whom, for how long |
+| Technology evaluation | CTO | Partitioned streams, a queue or synchronous ingestion |
+| Low-level design | Data platform team | How the alerting processor consumes, replays and survives poison messages |
+| Postmortem | CTO, head of customer operations | What the first incident taught, and what changed |
+| Stakeholder deck | Board | Approve the platform and its staffing |
+
+## How the documents answer the brief
 
 1. **Write every measurement to a partitioned event stream.** Ingestion checks
    each measurement against the device registry and its schema version, then
@@ -102,18 +218,10 @@ Google Cloud, region europe-west1, as one illustration.
 | Raw archive | Backfill beyond stream retention | Cloud Storage |
 | Monitoring | Consumer lag, per partition | Cloud Monitoring |
 
-## Documents
 
-| Document | What it answers |
-| --- | --- |
-| Data architecture | Which data the platform holds, who owns it, how it flows and how long it is kept |
-| Technology evaluation | Why partitioned streams rather than synchronous ingestion or a queue |
-| Low-level design | How the alerting processor consumes, replays and survives poison messages |
-| Postmortem | What a hot partition did to alert lag, and what changed afterwards |
-| Stakeholder deck | The case in nine slides, full and condensed |
-
-## Source
+## Provenance
 
 Derived from Appendix A.3 of the *Solutions Architecture Handbook* by Franz César Castro Cuba,
 release v6.0.3, with section 10.1.6 that it cites, under CC BY-SA 4.0. Every figure that the
 handbook does not give is listed in `assumptions.yaml` and marked illustrative.
+Veltrix Energy Services, its people and every figure marked *(assumed)* are fictitious.

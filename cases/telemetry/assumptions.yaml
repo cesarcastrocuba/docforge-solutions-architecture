@@ -47,3 +47,19 @@ assumptions:
     used_in: [data-architecture, tech-eval, lld, postmortem, deck]
     why: "The handbook gives no dates; the examples use 2026-12 dates."
     status: proposed
+  # Case brief (2026-12-05): the fictitious client and its context. Proposed until the owner approves.
+  - id: client-profile
+    value: "Veltrix Energy Services: energy and equipment monitoring for commercial buildings in Europe; about 2 million devices growing about 30% a year; 60 engineers, a data platform team of seven"
+    used_in: [case]
+    why: "The handbook gives the scenario, not the company."
+    status: proposed
+  - id: business-drivers
+    value: "a reconnect burst last winter overloaded the current platform for two hours; a cold-store customer lost stock worth about EUR 80,000 after an alert arrived forty minutes late; two retail contracts add about 600,000 devices over eighteen months"
+    used_in: [case, tech-eval, deck]
+    why: "The drivers behind the programme."
+    status: proposed
+  - id: current-platform
+    value: "synchronous HTTPS ingestion into a relational database; alert rules as queries every minute; 13 months of history; one EU region with zone redundancy; no more than two out-of-hours pages a week"
+    used_in: [case, tech-eval]
+    why: "The current state the design replaces."
+    status: proposed
