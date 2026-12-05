@@ -1,5 +1,5 @@
 # Figures the handbook does not give. Each one is illustrative and needs the
-# author's approval before a document uses it (status: proposed -> approved).
+# author's approval before a document uses it (status: approved -> approved).
 case: checkout
 assumptions:
   - id: provider-timeout
@@ -57,84 +57,84 @@ assumptions:
     used_in: [readiness]
     why: "The handbook gives the verification plan, not its results; the statuses show how a review reads."
     status: approved
-  # Case brief (2026-12-05): the fictitious client and its context. Proposed until the owner approves.
+  # Case brief (2026-12-05): the fictitious client and its context. Approved by the owner on 2026-12-05.
   - id: client-profile
     value: "Harbourline Outfitters: online outdoor retailer, six European markets, about 85% of revenue online, twelve flagship stores, about EUR 420 million online revenue and 6 million orders a year, about 70 engineers in nine teams"
     used_in: [case]
     why: "The handbook gives no client; the brief needs one to state business context, scope and stakeholders."
-    status: proposed
+    status: approved
   - id: ordinary-load
     value: "about 15 order submissions per second on an ordinary day; four peak events a year"
     used_in: [case]
     why: "Contrasts the handbook's 500 per second at peak with normal load, which explains why capacity is sized for peaks."
-    status: proposed
+    status: approved
   - id: last-peak-incident
     value: "40-minute provider degradation at the last Black Friday; about 1,900 double-charge complaints; a few hundred lost order events; three people for two weeks of refunds"
     used_in: [case, deck]
     why: "The drivers of the programme; the handbook describes the failure modes, not an incident."
-    status: proposed
+    status: approved
   - id: current-latency
     value: "current checkout p99 about 1.2 seconds on an ordinary day, above 8 seconds when the provider degrades"
     used_in: [case]
     why: "Shows why the synchronous checkout cannot meet the 2-second objective during provider degradation."
-    status: proposed
+    status: approved
   - id: suite-contract-end
     value: "hosted commerce suite contract ends in 18 months; go-live at least four months before"
     used_in: [case, readiness]
     why: "The timeline constraint of the programme."
-    status: proposed
+    status: approved
   - id: build-budget
     value: "three teams for two quarters"
     used_in: [case]
     why: "Budget constraint stated as capacity, not money."
-    status: proposed
+    status: approved
   - id: pending-resolution-target
     value: "99% of PAYMENT_PENDING orders resolved within 1 hour"
     used_in: [case, sad, readiness]
     why: "Measurable target for reconciliation; the handbook asks to monitor the backlog but gives no target."
-    status: proposed
+    status: approved
   - id: card-data-scope
     value: "card numbers entered in the provider's hosted fields; the platform is outside the card-data environment"
     used_in: [case, threat-model]
     why: "Keeps card data out of scope, consistent with the threat model's 'no card data in logs'."
-    status: proposed
+    status: approved
   - id: alert-thresholds
     value: "p99 acknowledgment above 2 seconds for 5 minutes; queue age rising for 10 minutes; any dead-letter message; dead-letter alert within 5 minutes"
     used_in: [sad, readiness]
     why: "The handbook names the signals to monitor, not their thresholds."
-    status: proposed
+    status: approved
   - id: retry-policy
     value: "internal calls and redeliveries retry with exponential backoff and jitter up to a retry budget, then dead-letter; the provider authorization is never retried blindly"
     used_in: [sad]
     why: "The handbook requires a dead-letter path for poison messages; the policy's shape is the case's choice."
-    status: proposed
+    status: approved
   - id: degradation-scenario
     value: "provider p95 latency rises tenfold for 40 minutes"
     used_in: [sad]
     why: "Quality scenario QS-6, sized after the incident in the case brief."
-    status: proposed
+    status: approved
   - id: provider-rate-limit
     value: "600 requests per second per client certificate"
     used_in: [interface-spec]
     why: "Headroom above the 500 authorizations per second at peak; the handbook gives no provider limits."
-    status: proposed
+    status: approved
   - id: idempotency-retention
     value: "the provider keeps an idempotency key and its result for at least 7 days"
     used_in: [interface-spec]
     why: "Longer than any reconciliation delay; the handbook requires the key but not its retention."
-    status: proposed
+    status: approved
   - id: breaking-change-notice
     value: "60 days' notice before a breaking change or a version's retirement"
     used_in: [interface-spec]
     why: "Makes the handbook's 'agreed migration window' concrete."
-    status: proposed
+    status: approved
   - id: readiness-evidence
     value: "test results quoted as evidence: backlog drained in 4 minutes after a 10-minute broker block; writes paused 52 seconds in a zonal failover; outbox storage sized for one hour of peak rows"
     used_in: [readiness]
     why: "Illustrates what evidence a readiness item cites; the handbook gives the tests, not their results."
-    status: proposed
+    status: approved
   - id: rollout-steps
     value: "internal orders, then 5%, 50% and 100% of customers over 14 days behind a feature flag"
     used_in: [readiness]
     why: "A gradual launch makes rollback cheap; the handbook gives no rollout plan."
-    status: proposed
+    status: approved
