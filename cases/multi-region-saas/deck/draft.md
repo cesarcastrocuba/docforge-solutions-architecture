@@ -124,19 +124,48 @@ Kicker: 3 · Drills
 # EU failover passes; the UK restore needs work
 
 ## EU regional failover
-- Passed (illustrative)
-- Recovery time and data loss measured
+- Passed: 41 min against 1 h, 38 s of writes lost [@mrsaas-assumptions]
+- Run from code, measured end to end
 
 ## UK restore
-- Failed: took longer than its objective (illustrative)
+- Failed: 5 h 20 min against 4 hours [@mrsaas-assumptions]
 - Automate the manual rebuild steps, then repeat
 
 ## Control plane down
-- Tenants keep working without it [@mrsaas-handbook-11-7-4]
+- Tenants keep working without it
 - Tested under tenant traffic
 
 Note:
-The risk register tracks the slow UK restore as an issue and its manual rebuild steps as technical debt.
+The risk register tracks the slow UK restore as an issue and its manual rebuild steps as technical debt. The step that failed is restoring keys and secrets, still partly by hand.
+
+---
+
+<!-- layout: section -->
+# What we ask the board
+A budget for the standby, and drills as planned work
+
+---
+
+<!-- layout: cards -->
+Kicker: 4 · Decision
+# We ask the board for three approvals today
+
+## The standby budget
+- Warm standby for EU records
+- Build once, run with drills included
+
+## The UK treatment
+- Automate the keys and secrets restore
+- Repeat the drill in February
+
+## The drill calendar
+- Most critical twice a year, others once
+- Results shared with tenants' auditors
+
+Source: [@mrsaas-assumptions]
+
+Note:
+The TCO shows active-active would cost about EUR 950,000 more over five years to avoid about EUR 175,000 more of outage cost [@mrsaas-assumptions]. A failed drill is reported with its treatment, not hidden.
 
 ---
 
