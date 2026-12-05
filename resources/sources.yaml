@@ -134,6 +134,10 @@ sources:
     title: "Multi-region SaaS case: illustrative assumptions (cases/multi-region-saas/assumptions.yaml)"
     publisher: "DocForge solutions architecture examples"
     date: "2026-12-03"
+  - id: telemetry-assumptions
+    title: "Telemetry case: illustrative assumptions (cases/telemetry/assumptions.yaml)"
+    publisher: "DocForge solutions architecture examples"
+    date: "2026-12-05"
   - id: cloudmig-assumptions
     title: "Cloud migration case: illustrative assumptions (cases/cloud-migration/assumptions.yaml)"
     publisher: "DocForge solutions architecture examples"

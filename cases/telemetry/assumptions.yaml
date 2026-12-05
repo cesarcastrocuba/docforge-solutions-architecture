@@ -63,3 +63,8 @@ assumptions:
     used_in: [case, tech-eval]
     why: "The current state the design replaces."
     status: proposed
+  - id: proof-of-concept
+    value: "two-week proof of concept replaying one day of traffic at three times its rate; burst of 600,000 measurements drained in 4 minutes (queue) and 3 minutes (stream); about 2% of devices out of order on the queue; one day of alert state rebuilt in 25 minutes; operating effort about half a day (queue) and three days (stream); one extra platform engineer for the first year"
+    used_in: [tech-eval]
+    why: "Evidence behind the approved scores."
+    status: proposed
