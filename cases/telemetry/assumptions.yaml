@@ -1,85 +1,85 @@
 # Figures the handbook does not give. Each one is illustrative and needs the
-# author's approval before a document uses it (status: proposed -> approved).
+# author's approval before a document uses it (status: approved -> approved).
 case: telemetry
 assumptions:
   - id: fleet-size
     value: "2 million devices, one measurement every 10 seconds each (about 200,000 measurements per second)"
     used_in: [data-architecture, lld]
     why: "The handbook says millions of devices; the rate sizes the partitions."
-    status: proposed
+    status: approved
   - id: partitions
     value: "256 partitions keyed by device identifier"
     used_in: [lld]
     why: "The handbook says to choose partition keys by ordering needs and skew risk, not how many."
-    status: proposed
+    status: approved
   - id: retention
     value: "7 days on the streams; raw measurements archived for 2 years; history kept 5 years in the analytical store; alerts kept 90 days"
     used_in: [data-architecture, lld]
     why: "The handbook asks for bounded retention matched to the backfill need, not its length."
-    status: proposed
+    status: approved
   - id: lag-slo
     value: "end-to-end alert lag under 30 seconds for 99% of measurements"
     used_in: [lld]
     why: "The handbook asks for end-to-end lag SLOs, not their value."
-    status: proposed
+    status: approved
   - id: gcp-placement
     value: "Google Cloud products in the deployment view, in region europe-west1: GKE, Bigtable, BigQuery, Cloud Storage, Cloud Monitoring"
     used_in: [lld]
     why: "The handbook leaves products open; Google Cloud is one illustration."
-    status: proposed
+    status: approved
   - id: evaluation-scores
     value: "weights and scores of the technology evaluation"
     used_in: [tech-eval]
     why: "Scores are a judgement for the example, following the handbook's trade-offs."
-    status: proposed
+    status: approved
   - id: incident
     value: "the hot-partition incident: its dates, times, durations, affected devices and action items"
     used_in: [postmortem, deck]
     why: "The handbook names skew as the risk; the incident shows it happening and is invented."
-    status: proposed
+    status: approved
   - id: data-owners
     value: "data domains, owners, stewards and classifications"
     used_in: [data-architecture]
     why: "The handbook gives no organisation."
-    status: proposed
+    status: approved
   - id: document-dates
     value: "dates and versions in document control"
     used_in: [data-architecture, tech-eval, lld, postmortem, deck]
     why: "The handbook gives no dates; the examples use 2026-12 dates."
-    status: proposed
-  # Case brief (2026-12-05): the fictitious client and its context. Proposed until the owner approves.
+    status: approved
+  # Case brief (2026-12-05): the fictitious client and its context. Approved by the owner on 2026-12-05.
   - id: client-profile
     value: "Veltrix Energy Services: energy and equipment monitoring for commercial buildings in Europe; about 2 million devices growing about 30% a year; 60 engineers, a data platform team of seven"
     used_in: [case]
     why: "The handbook gives the scenario, not the company."
-    status: proposed
+    status: approved
   - id: business-drivers
     value: "a reconnect burst last winter overloaded the current platform for two hours; a cold-store customer lost stock worth about EUR 80,000 after an alert arrived forty minutes late; two retail contracts add about 600,000 devices over eighteen months"
     used_in: [case, tech-eval, deck]
     why: "The drivers behind the programme."
-    status: proposed
+    status: approved
   - id: current-platform
     value: "synchronous HTTPS ingestion into a relational database; alert rules as queries every minute; 13 months of history; one EU region with zone redundancy; no more than two out-of-hours pages a week"
     used_in: [case, tech-eval]
     why: "The current state the design replaces."
-    status: proposed
+    status: approved
   - id: proof-of-concept
     value: "two-week proof of concept replaying one day of traffic at three times its rate; burst of 600,000 measurements drained in 4 minutes (queue) and 3 minutes (stream); about 2% of devices out of order on the queue; one day of alert state rebuilt in 25 minutes; operating effort about half a day (queue) and three days (stream); one extra platform engineer for the first year"
     used_in: [tech-eval]
     why: "Evidence behind the approved scores."
-    status: proposed
+    status: approved
   - id: incident-impact
     value: "1 of 256 partitions; about 7,800 devices; one retail distribution centre; 41 late alerts, 3 cold-store; worst lag 27 minutes; action review on 2027-02-15"
     used_in: [postmortem, deck]
     why: "Quantifies the invented incident consistently with its approved timeline."
-    status: proposed
+    status: approved
   - id: data-volumes
     value: "about 200 bytes per measurement; stream about 24 TB for 7 days; archive about 500 TB at 5:1 compression; analytical store about 400 TB with per-minute aggregation after 90 days; quality thresholds (dead letters under 0.1% a day, schema version above 1% alerts); erasure by removing the customer link, agreed with the data protection officer"
     used_in: [data-architecture]
     why: "Sizing and quality thresholds for the example."
-    status: proposed
+    status: approved
   - id: processor-sizing
     value: "32 instances normally, up to 256; about 8,000 measurements a second per instance; batches of up to 500 measurements or 100 ms; hot store retry backoff 100 ms to 30 s"
     used_in: [lld]
     why: "Sizing and configuration of the alerting processor."
-    status: proposed
+    status: approved
