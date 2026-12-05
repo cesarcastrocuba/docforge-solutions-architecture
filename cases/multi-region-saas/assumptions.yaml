@@ -52,3 +52,24 @@ assumptions:
     used_in: [reference-arch]
     why: "The handbook leaves cloud products open; one provider's products show how the building blocks map to real services."
     status: approved
+  # Case brief (2026-12-05): the fictitious client and its context. Proposed until the owner approves.
+  - id: client-profile
+    value: "Lumenvault: records platform for regulated organisations; 140 employees, 45 in engineering in five product teams and a platform team of eight; about EUR 22 million subscription revenue a year, ten largest tenants about 40% of it"
+    used_in: [case]
+    why: "The handbook gives the scenario, not the company."
+    status: proposed
+  - id: business-drivers
+    value: "financial tenants ask for recovery objectives in contract under DORA; two renewals this year asked for a drill report; a provider regional outage last spring left the EU platform down for five hours"
+    used_in: [case, deck]
+    why: "The drivers behind the programme."
+    status: proposed
+  - id: current-recovery
+    value: "daily snapshots in the production account, never restored in full; tenant management only in the EU region; DNS changed by hand; no drills recorded; contracts promise best effort"
+    used_in: [case, bcdr]
+    why: "The current state the plan improves."
+    status: proposed
+  - id: drill-frequency
+    value: "one drill per capability per year; tier 1 capabilities twice a year"
+    used_in: [case, bcdr]
+    why: "Makes 'prove it with drills' measurable."
+    status: proposed
