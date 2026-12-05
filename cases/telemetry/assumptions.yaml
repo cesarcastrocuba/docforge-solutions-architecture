@@ -78,3 +78,8 @@ assumptions:
     used_in: [data-architecture]
     why: "Sizing and quality thresholds for the example."
     status: proposed
+  - id: processor-sizing
+    value: "32 instances normally, up to 256; about 8,000 measurements a second per instance; batches of up to 500 measurements or 100 ms; hot store retry backoff 100 ms to 30 s"
+    used_in: [lld]
+    why: "Sizing and configuration of the alerting processor."
+    status: proposed
