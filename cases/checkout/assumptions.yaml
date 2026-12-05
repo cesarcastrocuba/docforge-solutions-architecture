@@ -113,3 +113,18 @@ assumptions:
     used_in: [sad]
     why: "Quality scenario QS-6, sized after the incident in the case brief."
     status: proposed
+  - id: provider-rate-limit
+    value: "600 requests per second per client certificate"
+    used_in: [interface-spec]
+    why: "Headroom above the 500 authorizations per second at peak; the handbook gives no provider limits."
+    status: proposed
+  - id: idempotency-retention
+    value: "the provider keeps an idempotency key and its result for at least 7 days"
+    used_in: [interface-spec]
+    why: "Longer than any reconciliation delay; the handbook requires the key but not its retention."
+    status: proposed
+  - id: breaking-change-notice
+    value: "60 days' notice before a breaking change or a version's retirement"
+    used_in: [interface-spec]
+    why: "Makes the handbook's 'agreed migration window' concrete."
+    status: proposed
