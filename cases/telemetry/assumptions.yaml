@@ -73,3 +73,8 @@ assumptions:
     used_in: [postmortem, deck]
     why: "Quantifies the invented incident consistently with its approved timeline."
     status: proposed
+  - id: data-volumes
+    value: "about 200 bytes per measurement; stream about 24 TB for 7 days; archive about 500 TB at 5:1 compression; analytical store about 400 TB with per-minute aggregation after 90 days; quality thresholds (dead letters under 0.1% a day, schema version above 1% alerts); erasure by removing the customer link, agreed with the data protection officer"
+    used_in: [data-architecture]
+    why: "Sizing and quality thresholds for the example."
+    status: proposed
