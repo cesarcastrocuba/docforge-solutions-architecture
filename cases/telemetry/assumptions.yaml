@@ -68,3 +68,8 @@ assumptions:
     used_in: [tech-eval]
     why: "Evidence behind the approved scores."
     status: proposed
+  - id: incident-impact
+    value: "1 of 256 partitions; about 7,800 devices; one retail distribution centre; 41 late alerts, 3 cold-store; worst lag 27 minutes; action review on 2027-02-15"
+    used_in: [postmortem, deck]
+    why: "Quantifies the invented incident consistently with its approved timeline."
+    status: proposed
