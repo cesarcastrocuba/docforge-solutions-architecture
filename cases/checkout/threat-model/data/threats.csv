@@ -1,10 +1,29 @@
 id,element,stride,title,likelihood,impact,mitigation,status,residual
-T-01,provider,S,A forged provider response marks an unpaid order as authorized,low,high,Mutual TLS on PAYMENT-AUTH-v1 and status checks against the provider before confirming,mitigated,low
-T-02,api,T,A tampered PlaceOrder changes the amount to pay,medium,high,Recompute prices and totals on the server; amounts are integers in minor units,mitigated,low
+T-01,provider,S,A forged provider response marks an unpaid order as authorized,low,high,Mutual TLS on PAYMENT-AUTH-v1 and status checks against the provider before confirming (F.4 programmatic access),mitigated,low
+T-02,api,T,A tampered PlaceOrder changes the amount to pay,medium,high,Recompute prices and totals on the server; amounts are integers in minor units (F.7 ASVS),mitigated,low
 T-03,orders,R,A customer denies placing an order,low,medium,Keep the client idempotency key and acknowledgment with the order record,accepted,low
-T-04,logs,I,Card data leaks into logs or traces,medium,high,Never log card data; correlation identifiers carry no sensitive data,mitigated,low
-T-05,api,D,An order flood at peak exhausts the outbox and backlog limits,medium,medium,Per-client rate limits and load shedding once storage or backlog limits are reached,mitigated,medium
-T-06,payments,E,A stolen client credential is used beyond authorization and status inquiry,low,high,Scoped service authorization and credential rotation without downtime,mitigated,low
+T-04,logs,I,Card data leaks into logs or traces,medium,high,Never log card data; hosted fields keep card numbers out of the platform; log scrubbing tested in the pipeline (F.6),mitigated,low
+T-05,api,D,An order flood at peak exhausts the outbox and backlog limits,medium,medium,Per-client rate limits at the gateway and load shedding once storage or backlog limits are reached,mitigated,medium
+T-06,payments,E,A stolen client credential is used beyond authorization and status inquiry,low,high,Scoped service authorization; key held in a managed key store; rotation every 90 days without downtime (F.4),mitigated,low
 T-07,broker,T,A replayed or duplicated event triggers a second business effect,medium,high,Consumer inboxes recorded in the same transaction as the state change,mitigated,low
-T-08,payments,T,A repeated payment_attempt_id with a different payload,low,high,The provider rejects or escalates a conflicting payload for a known key,mitigated,low
-T-09,db,I,Order and customer data are read from a database backup,low,high,Encrypted backups with managed keys and restricted restore rights,open,medium
+T-08,payments,T,A repeated payment_attempt_id with a different payload,low,high,The provider rejects or escalates a conflicting payload for a known key; the consumer never retries it,mitigated,low
+T-09,db,I,Order and customer data are read from a database backup,low,high,Encrypted backups with managed keys and restricted restore rights (F.6),open,medium
+T-10,customer,S,An attacker places orders with a stolen customer session,medium,medium,Session tokens validated at the gateway; MFA on account changes; payment still needs the card holder's authorization,mitigated,low
+T-11,customer,R,A customer disputes a charge they authorized,medium,low,Provider reference and authorization outcome stored with the order; disputes handled through the acquiring process,accepted,low
+T-12,api,S,A caller bypasses the gateway and calls the API directly,low,high,The API accepts traffic only from the gateway; network policy in the cluster; service identity checked,mitigated,low
+T-13,api,I,Error responses reveal internal details or other customers' orders,low,medium,Problem details without stack traces; order status returned only to the order's owner (F.7 DAST),mitigated,low
+T-14,api,E,Input exploits a vulnerability to run code in the API,low,high,"Dependency scanning and SBOM; static analysis; patching by criticality; non-root containers (F.5, F.7)",mitigated,low
+T-15,orders,S,A service other than the API sends PlaceOrder,low,high,Authenticated service-to-service calls; the Order endpoint accepts only the API's identity,mitigated,low
+T-16,orders,T,A workflow message moves an order to a state it may not reach,low,high,The workflow checks each transition against the order state machine; out-of-order events are ignored,mitigated,low
+T-17,orders,D,Stuck workflows hold stock and leave customers without an outcome,medium,medium,Stuck-workflow alert per state; reconciliation for unknown payments; manual resolution runbook,mitigated,low
+T-18,db,T,A direct database change alters an order or its outbox row,low,high,"Only the Order service has write credentials; administrative access through approved, logged sessions (F.4, F.5)",mitigated,low
+T-19,db,D,Database failure or exhaustion stops acknowledgments,low,high,Zone-redundant standby; storage alerts; load shedding before exhaustion,mitigated,medium
+T-20,broker,I,Order events are read by a subscriber that should not see them,low,medium,"Per-subscription access rules; events carry order references, not personal data beyond what consumers need",mitigated,low
+T-21,broker,D,Poison messages block a subscription,medium,medium,Retry budget then dead-letter queue with alert; other messages keep flowing,mitigated,low
+T-22,logs,T,An attacker alters logs to hide activity,low,medium,Logs shipped to an append-only store; access to the store is logged (F.6),mitigated,low
+T-23,payments,I,Provider references and decline codes leak to customers or logs,low,medium,Decline codes mapped to customer wording; provider references kept out of customer-facing responses,mitigated,low
+T-24,payments,D,Provider rate limits or outage stall payments at peak,medium,high,Payment runs after acknowledgment; 429 honoured with Retry-After; reconciliation resolves unknown outcomes; backlog alert,mitigated,medium
+T-25,provider,R,The provider denies receiving a void or an authorization,low,medium,"Provider references, request identifiers and timestamps stored per call; status inquiry confirms the recorded outcome",mitigated,low
+T-26,payments,S,A forged AuthorizePayment command reaches Payments,low,high,Only the order workflow's identity may send payment commands on the broker; Payments checks the order exists and is PAYMENT_PENDING,mitigated,low
+T-27,orders,E,A compromised consumer publishes commands as if it were the workflow,low,high,Per-subscription send and listen rights; commands accepted only from the workflow's identity,mitigated,low
+T-28,logs,D,Log volume at peak drops security events,medium,low,"Sampling applies to traces, not to security events; ingestion capacity sized for peak and alerted",mitigated,low
