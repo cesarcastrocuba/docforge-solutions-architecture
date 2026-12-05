@@ -68,3 +68,13 @@ assumptions:
     used_in: [arch-review, arch-contract]
     why: "Review details for the example."
     status: proposed
+  - id: wave-gates
+    value: "decision dates 2027-02-26, 2027-04-09 and 2027-06-25; go/no-go for online orders on 2027-04-16; two weeks of partner flows without e-mail; ERP confirmation within one hour in working hours; mailboxes read-only for one year; order desk to exceptions in week 2"
+    used_in: [migration-plan, arch-contract]
+    why: "Makes the approved January-to-June waves operable."
+    status: proposed
+  - id: contract-thresholds
+    value: "outbox age alert at 15 minutes, incident at one hour; dead-letter documents escalated after one working day; dispensation DSP-01 for the payroll mappings until 2027-02-28"
+    used_in: [arch-contract, arch-review]
+    why: "Thresholds for the contract's measures."
+    status: proposed

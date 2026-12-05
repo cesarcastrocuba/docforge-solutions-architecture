@@ -3,18 +3,18 @@ title: "Migration Plan: Distributor Order Integration"
 subtitle: "Connecting the online store and two logistics partners to the ERP in three waves"
 doc_type: "migration-plan"
 program: "Order integration programme"
-version: "1.0.0"
+version: "1.1.0"
 status: "Review"
 owner: "Integration architecture"
 start: "2027-01-11"
 end: "2027-06-25"
 language: "en"
-date: "2026-12-02"
+date: "2026-12-05"
 diagram_style: "outline"
 data:
   workloads: "data/workloads.csv"
 document_control:
-  version: "1.0.0"
+  version: "1.1.0"
   status: "Review"
   owner: "Integration architecture"
   reviewers:
@@ -28,6 +28,10 @@ document_control:
       date: "2026-12-02"
       author: "Integration architecture"
       changes: "Waves, cut-over and rollback ready for review"
+    - version: "1.1.0"
+      date: "2026-12-05"
+      author: "Integration architecture"
+      changes: "Entry and exit criteria per wave; parallel period design; timed go-live runbook; rollback per wave; acceptance tests; communication plan; exit plan exercise; review conditions as gates"
 ---
 
 # Context and Scope {#sec-context_and_scope}
@@ -109,46 +113,107 @@ Wave 1 agrees the ERP adapter's rate limit with the ERP team and sets up the iPa
 
 <!-- migration-waves -->
 
+## Entry and exit criteria {#sec-wave_criteria}
+
+Dates are the plan; criteria decide. The four conditions of the architecture review gate wave 3 [@erp-assumptions].
+
+| Wave | Entry criteria | Exit criteria (acceptance) | Decision date |
+| :--- | :--- | :--- | :--- |
+| 1 Foundations | Programme approved; ERP team available in its change window | Rate limit signed by the ERP team (DEL-01); one mapping promoted from test to production (DEL-02); the two payroll mappings in version control | 2027-02-26 |
+| 2 Partner flows | Wave 1 accepted; partners' test endpoints available | Each partner exchanges shipment updates in production for two weeks with no e-mail; dead-letter path tested with a malformed document; one identity per flow (DEL-03) | 2027-04-09 |
+| 3 Online orders | Wave 2 accepted; review conditions AR-01, AR-02, AR-08 and AR-09 closed; go/no-go on 2027-04-16 | Four weeks of parallel period with every reconciliation difference explained; six-hour outage drill passed in production-like test; head of customer service signs | 2027-06-25 |
+
 # Dependencies {#sec-dependencies}
 
 - Partner flows depend on the managed credentials store: each partner flow has its own identity.
 - Order submission depends on the vendor message adapter and on the rate limit agreed for it.
 - Reconciliation depends on order submission: it compares order and invoice totals between the two systems.
+- The ERP team's monthly change window fixes when the vendor adapter's configuration can change; wave dates are set around it.
+- Each partner must provide a test endpoint and a named contact for its flow before wave 2 starts.
+
+# Parallel Period {#sec-parallel_period}
+
+For four weeks the online store takes real orders through the order service and the ERP adapter, while the order desk keeps its manual process for every other channel [@erp-assumptions]. Nothing is keyed twice: an online order reaches the ERP only through the adapter.
+
+| Check | How | When | Pass condition |
+| :--- | :--- | :--- | :--- |
+| Order totals | Nightly reconciliation: order store against ERP, by count and value | Every night | Every difference explained and owned by the next morning |
+| Invoice totals | Same job, invoices raised against orders accepted | Every night | Same |
+| Outbox age | Alert at 15 minutes | Continuously | No alert left unanswered |
+| Adapter rate | Measured per minute | Continuously | Never above 20 orders per second |
+| Confirmations | Store receives the ERP's confirmation | Every order | Within one hour in ERP working hours |
 
 # Cutover {#sec-cutover}
 
-Order submission goes live after the parallel period, in this order:
+Order submission goes live after the parallel period: the online store is then announced to every customer, and the order desk moves to exceptions. The go-live runbook:
 
-1. Confirm that reconciliation reported no unexplained difference during the parallel period.
-2. Switch the online store from its test endpoint to production.
-3. Watch the outbox age and the adapter's drain rate against the agreed limit.
-4. Confirm the first ERP confirmations reach the store.
+| Time | Step | Owner | Go/no-go check |
+| :--- | :--- | :--- | :--- |
+| Day −2 | Go/no-go: parallel period result, open findings, staffing | Programme manager | Reconciliation clean for four weeks |
+| Day 0, 07:00 | Confirm the adapter's rate cap and alerts in production | Order team | Configuration matches the signed rate |
+| 08:00 | Announce the store to all customers | Head of customer service | — |
+| 08:00–18:00 | Watch outbox age, adapter rate and confirmations hourly | Order team | Within thresholds |
+| Day 1, 08:00 | First full reconciliation after go-live | Finance systems | Every difference owned |
+| Week 2 | Order desk moves to exceptions only | Head of customer service | Orders keyed by hand: none from the store |
 
 # Rollback {#sec-rollback}
 
 The store keeps accepting orders during a rollback, because orders wait in the order store's outbox. Rolling back means pausing the ERP adapter, fixing the cause and draining the backlog within the rate limit. No order is re-entered by hand.
 
+| Wave | What is rolled back | How | Data effect |
+| :--- | :--- | :--- | :--- |
+| 1 | Promotion pipeline | Mappings stay in the tenant as today | None |
+| 2 | A partner flow | Switch the partner back to e-mail for that flow; the other flow runs | Updates sent by e-mail in the gap are entered by hand once |
+| 3, before announcement | Online orders | Close the store's order button; the outbox drains | None: accepted orders still reach the ERP |
+| 3, after announcement | The adapter | Pause the adapter; the store keeps accepting; fix and drain within the rate | None |
+
+There is no rollback to the order desk keying store orders: once a customer has ordered online, the order belongs to the order service, and the fix is forward.
+
 # Validation and Acceptance {#sec-validation_and_acceptance}
 
 Tests cover duplicate delivery to the adapter, an ERP outage of several hours followed by a controlled drain within the rate limit, a mapping change promoted through environments, and a partner sending a malformed document to the dead-letter path [@erp-handbook-a6]. Reconciliation runs in the parallel period before cut-over.
 
+| Test | Wave | Pass condition |
+| :--- | :--- | :--- |
+| Duplicate delivery | 3 | One ERP order per order identifier |
+| Six-hour ERP outage and drain | 3 | Every order reaches the ERP; rate never above the cap [@erp-assumptions] |
+| Mapping promotion | 1 | Change reaches production only through test |
+| Malformed partner document | 2 | Dead-letter path, owner alerted |
+| Acknowledgment at three times today's peak | 3 | Within two seconds, without the ERP |
+| Exit export | 3 | Mappings and interface definitions exported and readable outside the iPaaS |
+
 # Decommissioning {#sec-decommissioning}
 
-Partner files from the nightly export stop once both partner flows are accepted. The export itself stays in use for reference data, whose daily freshness has been accepted by the business [@erp-handbook-a6].
+Partner files from the nightly export stop once both partner flows are accepted. The export itself stays in use for reference data, whose daily freshness has been accepted by the business [@erp-handbook-a6]. The e-mail mailboxes used for shipment updates are kept read-only for one year, then closed. The order desk's manual keying of store orders ends in week 2 after go-live; the desk keeps the exceptions the reconciliation raises and the channels that are not online.
 
 # Risks {#sec-risks}
 
 | Risk | Impact | Mitigation |
 | :--- | :--- | :--- |
 | Platform-specific mappings deepen lock-in | Medium | The ERP adapter and the canonical order contract stay outside the iPaaS |
-| Per-transaction pricing grows with volume | Medium | Track iPaaS cost per flow each month |
+| Per-transaction pricing grows with volume | Medium | Track iPaaS cost per flow each month; model three years' volume (AR-10) |
 | Stock figures are approximate while orders wait | Medium | The store shows availability bands; the ERP's confirmation is final |
 | An ERP outage builds a backlog | High | Drain within the agreed rate limit, tested before cut-over |
+| A partner is late with its test endpoint | Medium | Partner flows are independent; one can go live without the other |
+| Reconciliation differences nobody owns | High | Ownership table signed before wave 3 (AR-08) |
 
 # Communication {#sec-communication}
 
-The programme board receives a weekly note with the wave, the open risks and the next gate. The ERP team is told before every change to the adapter's drain rate.
+| Audience | What they hear | When | Owner |
+| :--- | :--- | :--- | :--- |
+| Programme board | Wave, open risks and findings, next gate | Weekly | Programme manager |
+| ERP team | Planned load and every change to the adapter's rate | Before each change window | Order team |
+| Logistics partners | Test and go-live dates for their flow; contact for failures | Six weeks before wave 2 | Integration team |
+| Order desk | What changes in their work, week by week | Before each wave, and at go-live | Head of customer service |
+| Customers | The online store, availability bands, confirmations | At go-live | Head of customer service |
 
 # Exit Plan {#sec-exit_plan}
 
 The exit plan is exercised by exporting all mappings and interface definitions [@erp-handbook-a6]; the export is kept with the programme records.
+
+| Element | Content |
+| :--- | :--- |
+| Kept outside the iPaaS | The ERP adapter and the canonical order contract |
+| Exported | Every mapping, partner interface definition and flow configuration, from version control and the tenant |
+| Exercised | Once before go-live, then yearly: the export is read outside the iPaaS and one mapping is rebuilt on another tool |
+| Trigger to use it | iPaaS cost above the renegotiation threshold, or the platform withdrawn |
