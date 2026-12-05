@@ -1,17 +1,17 @@
 # Figures the handbook does not give. Each one is illustrative and needs the
-# author's approval before a document uses it (status: proposed -> approved).
+# author's approval before a document uses it (status: approved -> approved).
 case: multi-region-saas
 assumptions:
   - id: regions
     value: "an EU primary region, an EU secondary region and one UK region, on one cloud provider"
     used_in: [reference-arch, bcdr, tco, deck]
     why: "The handbook asks for tenant-specific data placement, not for a region list."
-    status: proposed
+    status: approved
   - id: tenant-counts
     value: "120 EU tenants and 30 UK tenants"
     used_in: [reference-arch, tco]
     why: "Sizes the pooled application plane and the cost model."
-    status: proposed
+    status: approved
   - id: recovery-objectives
     value: "EU records: RTO 1 h, RPO 5 min; global DNS routing: RTO 15 min, RPO 0; UK records: RTO 4 h, RPO 15 min (point-in-time restore); tenant management: RTO 8 h, RPO 1 h; imports and exports: RTO 24 h, RPO 24 h"
     used_in: [bcdr, reference-arch, risk-register, deck]
@@ -21,75 +21,75 @@ assumptions:
     value: "maximum tolerable period of disruption per capability (4 h to 72 h)"
     used_in: [bcdr]
     why: "Needed by the business impact analysis; the handbook gives none."
-    status: proposed
+    status: approved
   - id: drill-results
     value: "dates and results of the last failover and restore drills"
     used_in: [bcdr, risk-register]
     why: "The handbook asks for measured drills, not their results; the results show how the plan reads."
-    status: proposed
+    status: approved
   - id: backup-retention
     value: "daily immutable backups kept 35 days in an isolated account"
     used_in: [reference-arch, bcdr]
     why: "The handbook asks for isolated, ideally immutable backups, not a retention period."
-    status: proposed
+    status: approved
   - id: risk-scores
     value: "likelihood and impact of each risk on a 1-5 scale, owners and due dates"
     used_in: [risk-register]
     why: "Scores are a judgement for the example, not measurements."
-    status: proposed
+    status: approved
   - id: tco-figures
     value: "every cost and benefit in the TCO model (EUR, five years, 8% discount rate)"
     used_in: [tco, deck]
     why: "The handbook compares strategies by relative cost only (Table 12.8)."
-    status: proposed
+    status: approved
   - id: document-dates
     value: "dates and versions in document control"
     used_in: [reference-arch, bcdr, risk-register, tco]
     why: "The handbook gives no dates; the examples use 2026-12 dates."
-    status: proposed
+    status: approved
   - id: aws-illustration
     value: "the EU primary region drawn on AWS (Route 53, Application Load Balancer with WAF, Fargate, SQS, Aurora PostgreSQL, AWS Backup in a separate account) as one illustration"
     used_in: [reference-arch]
     why: "The handbook leaves cloud products open; one provider's products show how the building blocks map to real services."
     status: approved
-  # Case brief (2026-12-05): the fictitious client and its context. Proposed until the owner approves.
+  # Case brief (2026-12-05): the fictitious client and its context. Approved by the owner on 2026-12-05.
   - id: client-profile
     value: "Lumenvault: records platform for regulated organisations; 140 employees, 45 in engineering in five product teams and a platform team of eight; about EUR 22 million subscription revenue a year, ten largest tenants about 40% of it"
     used_in: [case]
     why: "The handbook gives the scenario, not the company."
-    status: proposed
+    status: approved
   - id: business-drivers
     value: "financial tenants ask for recovery objectives in contract under DORA; two renewals this year asked for a drill report; a provider regional outage last spring left the EU platform down for five hours"
     used_in: [case, deck]
     why: "The drivers behind the programme."
-    status: proposed
+    status: approved
   - id: current-recovery
     value: "daily snapshots in the production account, never restored in full; tenant management only in the EU region; DNS changed by hand; no drills recorded; contracts promise best effort"
     used_in: [case, bcdr]
     why: "The current state the plan improves."
-    status: proposed
+    status: approved
   - id: drill-frequency
     value: "one drill per capability per year; tier 1 capabilities twice a year"
     used_in: [case, bcdr]
     why: "Makes 'prove it with drills' measurable."
-    status: proposed
+    status: approved
   - id: drill-measurements
     value: "EU failover 41 min with 38 s of writes lost; DNS failover 6 min; UK restore 5 h 20 min (keys and secrets 1 h 40 min by hand) with 9 min lost; tenant management 3 h 10 min with 22 min lost; imports 4 h; next UK drill 2027-02-17"
     used_in: [bcdr, risk-register, deck]
     why: "Measured results the plan reports; the approved last-test dates and results are unchanged."
-    status: proposed
+    status: approved
   - id: declaration-timeline
     value: "declare at 15 minutes unless the provider names a recovery time inside the objective; communication within 15 minutes, 24 hours and 5 working days"
     used_in: [bcdr]
     why: "Makes the declaration operable."
-    status: proposed
+    status: approved
   - id: risk-appetite
     value: "no risk to isolation or residency above low once treated; recovery risks may stay medium while a drill shows the objective is met; new risks R-07 to R-12 with their scores, triggers and residual scores"
     used_in: [risk-register]
     why: "Makes acceptance explicit and extends the approved scores."
-    status: proposed
+    status: approved
   - id: outage-model
     value: "0.25 regional EU outages a year; 6 h down with backup and restore, 1 h with warm standby, about 0 with active-active; EUR 100,000 per hour down; EUR 140,000 (baseline) and EUR 40,000 (warm standby) of records re-entered per outage"
     used_in: [tco]
     why: "Shows how the approved avoided outage costs (EUR 150,000 and 185,000 a year) are built."
-    status: proposed
+    status: approved
