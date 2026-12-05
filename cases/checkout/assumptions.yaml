@@ -98,3 +98,18 @@ assumptions:
     used_in: [case, threat-model]
     why: "Keeps card data out of scope, consistent with the threat model's 'no card data in logs'."
     status: proposed
+  - id: alert-thresholds
+    value: "p99 acknowledgment above 2 seconds for 5 minutes; queue age rising for 10 minutes; any dead-letter message; dead-letter alert within 5 minutes"
+    used_in: [sad, readiness]
+    why: "The handbook names the signals to monitor, not their thresholds."
+    status: proposed
+  - id: retry-policy
+    value: "internal calls and redeliveries retry with exponential backoff and jitter up to a retry budget, then dead-letter; the provider authorization is never retried blindly"
+    used_in: [sad]
+    why: "The handbook requires a dead-letter path for poison messages; the policy's shape is the case's choice."
+    status: proposed
+  - id: degradation-scenario
+    value: "provider p95 latency rises tenfold for 40 minutes"
+    used_in: [sad]
+    why: "Quality scenario QS-6, sized after the incident in the case brief."
+    status: proposed
