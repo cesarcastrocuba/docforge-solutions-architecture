@@ -57,3 +57,44 @@ assumptions:
     used_in: [readiness]
     why: "The handbook gives the verification plan, not its results; the statuses show how a review reads."
     status: approved
+  # Case brief (2026-12-05): the fictitious client and its context. Proposed until the owner approves.
+  - id: client-profile
+    value: "Harbourline Outfitters: online outdoor retailer, six European markets, about 85% of revenue online, twelve flagship stores, about EUR 420 million online revenue and 6 million orders a year, about 70 engineers in nine teams"
+    used_in: [case]
+    why: "The handbook gives no client; the brief needs one to state business context, scope and stakeholders."
+    status: proposed
+  - id: ordinary-load
+    value: "about 15 order submissions per second on an ordinary day; four peak events a year"
+    used_in: [case]
+    why: "Contrasts the handbook's 500 per second at peak with normal load, which explains why capacity is sized for peaks."
+    status: proposed
+  - id: last-peak-incident
+    value: "40-minute provider degradation at the last Black Friday; about 1,900 double-charge complaints; a few hundred lost order events; three people for two weeks of refunds"
+    used_in: [case, deck]
+    why: "The drivers of the programme; the handbook describes the failure modes, not an incident."
+    status: proposed
+  - id: current-latency
+    value: "current checkout p99 about 1.2 seconds on an ordinary day, above 8 seconds when the provider degrades"
+    used_in: [case]
+    why: "Shows why the synchronous checkout cannot meet the 2-second objective during provider degradation."
+    status: proposed
+  - id: suite-contract-end
+    value: "hosted commerce suite contract ends in 18 months; go-live at least four months before"
+    used_in: [case, readiness]
+    why: "The timeline constraint of the programme."
+    status: proposed
+  - id: build-budget
+    value: "three teams for two quarters"
+    used_in: [case]
+    why: "Budget constraint stated as capacity, not money."
+    status: proposed
+  - id: pending-resolution-target
+    value: "99% of PAYMENT_PENDING orders resolved within 1 hour"
+    used_in: [case, sad, readiness]
+    why: "Measurable target for reconciliation; the handbook asks to monitor the backlog but gives no target."
+    status: proposed
+  - id: card-data-scope
+    value: "card numbers entered in the provider's hosted fields; the platform is outside the card-data environment"
+    used_in: [case, threat-model]
+    why: "Keeps card data out of scope, consistent with the threat model's 'no card data in logs'."
+    status: proposed
