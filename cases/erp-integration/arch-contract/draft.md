@@ -8,7 +8,8 @@ parties:
   - "Architecture review board"
   - "Integration team"
   - "ERP team"
-version: "1.0.0"
+  - "iPaaS owner"
+version: "1.1.0"
 status: "Draft"
 signatories:
   - name: "Chair, architecture review board"
@@ -20,10 +21,13 @@ signatories:
   - name: "ERP team lead"
     role: "ERP team"
     date: "2026-12-02"
+  - name: "iPaaS owner"
+    role: "iPaaS owner"
+    date: "2026-12-05"
 language: "en"
 date: "2026-12-02"
 document_control:
-  version: "1.0.0"
+  version: "1.1.0"
   status: "Draft"
   owner: "Architecture review board"
   reviewers:
@@ -36,15 +40,22 @@ document_control:
       date: "2026-12-02"
       author: "Architecture review board"
       changes: "Contract drafted from the review's recommendations"
+    - version: "1.1.0"
+      date: "2026-12-05"
+      author: "Architecture review board"
+      changes: "iPaaS owner as a party; responsibilities; the review's four conditions; measures with thresholds; conformance checkpoints; non-conformance and dispensation register"
 ---
 
 # Parties {#sec-parties}
 
-This contract is agreed between three parties of the distributor:
+This contract is agreed between four parties of the distributor:
 
 1. **The architecture review board**, which sets the architecture and checks conformance.
 2. **The integration team**, which builds and runs the order service, the ERP adapter and the iPaaS partner flows.
 3. **The ERP team**, which owns the ERP and its vendor message adapter.
+4. **The iPaaS owner**, who runs the licensed integration platform for the whole company and sets its standards.
+
+The contract exists because the review approved the design with conditions, and because the design's protection of the ERP depends on four groups doing their part: a rate limit that the ERP team states and the integration team enforces, on a platform the iPaaS owner runs, checked by the board. Without it, each condition would rest on goodwill.
 
 The dates in this draft are illustrative [@erp-assumptions].
 
@@ -71,6 +82,31 @@ The integration team commits to these principles:
 4. **Agreed rate**: the adapter never exceeds the rate limit agreed with the ERP team, including while draining a backlog.
 5. **Portable mappings**: partner mappings live in version control and are promoted through environments; the canonical order contract stays outside the iPaaS.
 
+6. **One identity per flow**: every partner flow has its own credential in the managed credentials store.
+7. **Owned differences**: every reconciliation difference has an owner the next morning.
+
+## Responsibilities {#sec-responsibilities}
+
+| Activity | Review board | Integration team | ERP team | iPaaS owner |
+| :--- | :--- | :--- | :--- | :--- |
+| State and change the rate limit | Informed | Consulted | Accountable | — |
+| Enforce the rate limit in the adapter | Informed | Accountable | Consulted | — |
+| Build and run partner flows | Informed | Accountable | — | Consulted |
+| Run the iPaaS tenant and its promotion pipeline | Informed | Consulted | — | Accountable |
+| Issue partner credentials | — | Responsible | — | Accountable |
+| Check conformance | Accountable | Responsible | Consulted | Consulted |
+
+# Conditions from the Review {#sec-review_conditions}
+
+The review approved the design on four conditions, which this contract makes binding before online orders go live [@erp-assumptions]:
+
+| Condition | Finding | Evidence that closes it | Due |
+| :--- | :--- | :--- | :--- |
+| The adapter caps its drain rate | AR-01 | A six-hour outage test report within the agreed rate | 2027-03-31 |
+| ERP writes are idempotent | AR-02 | A duplicate-delivery test report: one ERP order per identifier | 2027-03-31 |
+| Every reconciliation difference has an owner | AR-08 | A signed ownership table by kind of difference | 2027-03-15 |
+| Outbox age and drain rate are monitored | AR-09 | An alert fired in test and received by on-call | 2027-03-15 |
+
 # Deliverables {#sec-deliverables}
 
 | Deliverable | Description | Milestone | Evidence |
@@ -95,13 +131,39 @@ Before cut-over, the integration team shows that:
 
 # Measures {#sec-measures}
 
-1. **Outbox age**: watched from cut-over; a growing age is an incident.
-2. **Drain rate**: the adapter's write rate against the agreed limit, reported weekly.
-3. **Reconciliation**: open differences and their owners, reported each morning.
+The measures run from the first wave and are reported to the board monthly.
+
+| Measure | Threshold | Action when breached | Reported by |
+| :--- | :--- | :--- | :--- |
+| Outbox age | Older than 15 minutes | Page on-call; incident if older than one hour | Integration team |
+| Adapter rate | Above 20 orders per second for any minute | Incident; the ERP team is told the same day | Integration team |
+| Reconciliation differences | Any open after one working day | Escalate to the finance director | Integration team |
+| Dead-letter documents | Any older than one working day | Escalate to the partner's owner | Integration team |
+| Mappings changed outside the pipeline | Any | Non-conformance (below) | iPaaS owner |
+
+The thresholds come from the review's scenarios and the case's objectives [@erp-assumptions].
+
+# Conformance Checkpoints {#sec-conformance_checkpoints}
+
+| Checkpoint | When | What the board checks |
+| :--- | :--- | :--- |
+| End of P1 Foundations | Before partner flows | DEL-01 and DEL-02 |
+| End of P2 Partner flows | Before online orders | DEL-03; dead-letter path tested |
+| Go/no-go for P3 | 2027-04-16 | The four review conditions; DEL-04 |
+| End of the parallel period | Before the order desk moves to exceptions | Reconciliation clean for four weeks |
+| Six months after P4 | Steady state | Measures within threshold; DEL-05 |
 
 # Governance and Dispensations {#sec-governance_and_dispensations}
 
 A deviation from a principle needs a written dispensation from the architecture review board. The ERP team must agree to any dispensation that touches the rate limit. A dispensation names its end date and the work that closes it.
+
+A non-conformance found at a checkpoint or by a measure is recorded with an owner and a date. If it touches principles 1 to 4, which protect the ERP and the ledger, the next phase does not start until it closes. Other non-conformances may carry over one checkpoint.
+
+| Dispensation | Principle | Reason | Ends | Closing work |
+| :--- | :--- | :--- | :--- | :--- |
+| DSP-01 | 5 Portable mappings | The two existing payroll mappings stay in the tenant until the pipeline exists | 2027-02-28 | Move them into version control with DEL-02 |
+
+The register is kept with this contract; the board reviews it at every checkpoint.
 
 # Change Process {#sec-change_process}
 
