@@ -42,3 +42,24 @@ assumptions:
     used_in: [migration-plan, roadmap, arch-review, arch-contract]
     why: "The handbook gives no dates; the examples use 2026-12 dates."
     status: approved
+  # Case brief (2026-12-05): the fictitious client and its context. Proposed until the owner approves.
+  - id: client-profile
+    value: "Kestrel Industrial Supply: B2B distributor, about 9,000 business customers, two warehouses, about EUR 180 million revenue, about 1,100 order lines a day, an order desk of fourteen, IT of twelve (ERP four, integration three)"
+    used_in: [case]
+    why: "The handbook gives the scenario, not the company."
+    status: proposed
+  - id: business-drivers
+    value: "two competitors launched B2B shops last year; order volume grew about 15% a year for three years; orders after 14:00 often ship a day late; delivery errors found when customers call"
+    used_in: [case, deck]
+    why: "The drivers behind the programme."
+    status: proposed
+  - id: erp-availability
+    value: "the ERP is down one Sunday morning a month for maintenance and a few times a year unplanned; the longest outage last year lasted six hours"
+    used_in: [case, migration-plan]
+    why: "Explains the approved six-hour drain test."
+    status: proposed
+  - id: reconciliation-target
+    value: "every reconciliation difference owned and closed within one working day"
+    used_in: [case, arch-contract, roadmap]
+    why: "Makes 'every difference gets an owner' measurable."
+    status: proposed
