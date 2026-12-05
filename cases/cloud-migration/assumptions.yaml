@@ -47,3 +47,34 @@ assumptions:
     used_in: [migration-plan, adr, tco, risk-register, deck]
     why: "The handbook gives no dates."
     status: approved
+  # Case brief (2026-12-05): the fictitious client and its context. Proposed until the owner approves.
+  - id: client-profile
+    value: "Norvane Insurance Group: property and casualty insurer formed by a merger 18 months ago; about 1.4 million policies in four countries; about 210,000 claims a year; about 400 claims handlers"
+    used_in: [case]
+    why: "The handbook gives no client; the brief needs one."
+    status: proposed
+  - id: teams
+    value: "a cloud platform team, a claims product team of nine engineers, a central security and risk function"
+    used_in: [case, migration-plan]
+    why: "Sets the capacity the plan has to fit."
+    status: proposed
+  - id: audit-finding
+    value: "internal audit raised the missing exit plan for the claims service as a finding"
+    used_in: [case, deck]
+    why: "Makes the DORA driver concrete."
+    status: proposed
+  - id: aws-renewal
+    value: "the AWS enterprise agreement renews in July 2027"
+    used_in: [case, tco, deck]
+    why: "The deadline behind the January-to-June waves."
+    status: proposed
+  - id: current-pain
+    value: "manual quarterly patching that runs late; no complete dependency map; the reporting server read by at least two unknown systems"
+    used_in: [case, risk-register]
+    why: "The current state the assessment starts from."
+    status: proposed
+  - id: cutover-calendar
+    value: "cut-overs only on weekends outside month-end"
+    used_in: [case, migration-plan]
+    why: "Claims handling peaks at month-end."
+    status: proposed
