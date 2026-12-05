@@ -52,3 +52,19 @@ assumptions:
     used_in: [arch-vision, principles, capability-map, app-portfolio, rfc, deck]
     why: "The handbook gives no dates; the examples use 2026-12 dates."
     status: proposed
+  # Case brief (2026-12-05): the fictitious client and its context. Proposed until the owner approves.
+  - id: client-profile
+    value: "Caseloom: case-management product; 210 employees, 70 engineers in eight product teams, platform team of nine, SRE team of five; about EUR 31 million ARR, a third from the Regulated tier"
+    used_in: [case]
+    why: "The handbook gives the scenario, not the company."
+    status: proposed
+  - id: business-drivers
+    value: "onboarding takes an operator about two days; three regulated deals lost last year; no cost allocation by tenant; a year-end export slowed every tenant for an afternoon"
+    used_in: [case, arch-vision, deck]
+    why: "The drivers behind the programme."
+    status: proposed
+  - id: brief-targets
+    value: "cost to serve per tier reported monthly; regulated stamps before the regulated tenants' next renewal round"
+    used_in: [case, arch-vision]
+    why: "Measurable objectives for the brief."
+    status: proposed

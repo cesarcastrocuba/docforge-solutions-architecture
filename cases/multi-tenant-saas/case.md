@@ -8,31 +8,148 @@ source:
 ---
 # Multi-tenant SaaS
 
-A B2B case-management product serves about 800 tenants. Most are small; about
-twenty are regulated customers with contractual data-location and isolation
-terms. The company needs self-service onboarding, a margin it can measure per
-tier, and the ability to recover one tenant without touching the others.
+This is the brief the client hands to the solutions architect. Requirements marked
+*(handbook A.7)* come from the source case; figures marked *(assumed)* are
+illustrative and listed in `assumptions.yaml`.
 
-## The problem
+## 1. Client and background
 
-Today every tenant shares one deployment and one database, with a tenant column
-that application code filters on. Onboarding is a list of manual steps an
-operator runs; a restore rewinds every tenant's data; one tenant's large export
-slows everyone. Pooling everything cannot meet the regulated customers' terms,
-and a stack per tenant would not pay for the other 780. The tenancy model is the
+Caseloom sells a case-management product to organisations that handle claims,
+complaints, investigations and service requests: insurers' complaint teams,
+housing associations, utilities and public-sector agencies *(assumed)*. It
+serves about 800 tenants, 640 on the Standard tier, 140 on Business and 20 on
+Regulated *(assumed)*. Most tenants are small; the twenty regulated customers
+have contractual terms on data location and isolation *(handbook A.7)*.
+
+The company has 210 employees and 70 engineers in eight product teams, a platform
+team of nine and a site reliability team of five *(assumed)*. It runs on Azure in
+West Europe. Annual recurring revenue is about EUR 31 million, of which the
+Regulated tier brings about a third *(assumed)*.
+
+## 2. Business context and drivers
+
+- **Growth stalls at onboarding.** A new tenant takes an operator about two days
+  of manual steps; sales has a queue of signed tenants waiting to start
+  *(assumed)*.
+- **Regulated deals are lost.** Two public agencies and an insurer declined last
+  year because the product could not show a dedicated database in their chosen
+  region *(assumed)*.
+- **Margin is invisible.** Finance cannot say what a Standard tenant costs to
+  serve, so the board cannot judge the tier prices *(assumed)*.
+- **One tenant affects everyone.** Last quarter a Business tenant's year-end
+  export slowed the product for all tenants for an afternoon, and a restore for
+  one tenant's accidental deletion would have rewound every tenant's data
+  *(assumed)*.
+
+## 3. Current state
+
+| Area | Today |
+| --- | --- |
+| Deployment | One deployment and one database for every tenant |
+| Isolation | A tenant column that application code filters on *(handbook A.7)* |
+| Onboarding | A list of manual steps an operator runs *(handbook A.7)* |
+| Recovery | Whole-database restore only; it rewinds every tenant *(handbook A.7)* |
+| Capacity | No quotas; exports run on the same workers as interactive requests |
+| Releases | One release for all tenants at once, on Tuesday evenings |
+| Cost | One cloud bill; no allocation by tenant or tier |
+
+## 4. The problem
+
+Pooling everything cannot meet the regulated customers' terms, and a stack per
+tenant would not pay for the other 780 *(handbook A.7)*. The tenancy model is the
 largest single determinant of isolation, unit cost, operations and onboarding
 speed, and it is expensive to change once tenant data exists.
 
-## What the design must meet
+The CEO's question: *how do we serve 800 small tenants cheaply and 20 regulated
+ones to their auditors' satisfaction, on one product, and onboard the next
+thousand without a person each?*
 
-| Goal | Target (illustrative) | Verified by |
+## 5. Objectives and success measures
+
+| Objective | Measure | Target |
 | --- | --- | --- |
-| Grow without a person per tenant | Self-service, resumable onboarding | An onboarding run from an empty state |
-| Recover one tenant | RTO 4 h, RPO 15 min pooled; RTO 1 h, RPO 5 min regulated | A quarterly restore of one tenant, measured |
-| Contain a noisy tenant | Other tenants stay within their objectives | A load test of one tenant beyond its quota |
-| Win regulated customers | Isolation and data location their auditor can verify | Cross-tenant tests through every path |
+| Grow without a person per tenant | Operator time per new tenant | None for Standard and Business; self-service, resumable onboarding |
+| Recover one tenant | Single-tenant restore, measured quarterly | RTO 4 h, RPO 15 min pooled; RTO 1 h, RPO 5 min regulated |
+| Contain a noisy tenant | Other tenants' objectives while one exceeds its quota | Met |
+| Win regulated customers | Isolation and data location an auditor can verify | Cross-tenant tests through every path; dedicated database in the contract's region |
+| Know the margin | Cost to serve per tier | Reported monthly *(assumed)* |
+| Release safely | Tenants hit by a faulty release before it is stopped | Only the internal stamp and one pooled stamp |
 
-## The solution, step by step
+## 6. Scope
+
+**In scope:** the tenancy model per layer and tier, tenant context and its
+enforcement, quotas, the control plane and tenant lifecycle, deployment stamps
+and release rings, the capability map and application portfolio that the change
+touches, and the principles designs are reviewed against.
+
+**Out of scope:** the product's case-management features; pricing of the tiers,
+which the board sets; a second cloud provider.
+
+## 7. Stakeholders
+
+| Role | Interest | Decision rights |
+| --- | --- | --- |
+| CEO (sponsor) | Growth, regulated deals, a measurable margin | Approves the vision and the investment (A) |
+| CTO | A tenancy model the teams can build and run | Approves the RFC and the principles (A) |
+| CFO | Cost to serve per tier | Consulted on the portfolio and the stamps' cost (C) |
+| Head of platform | Control plane, stamps, rings | Builds them (R) |
+| Head of site reliability | Recovery per tenant; noisy tenants contained | Owns single-tenant restore (R) |
+| CISO and data protection officer | Isolation, keys, data location | Approve the regulated tier's design (A) |
+| Head of sales | Onboarding time; regulated deals | Consulted on tiers (C) |
+| Product teams | One codebase, declared configuration only | Follow the principles (R) |
+
+## 8. Requirements
+
+**Functional *(handbook A.7)*:** self-service onboarding, tier changes and
+offboarding; per-tier quotas; single-tenant recovery; a dedicated database and keys
+for regulated tenants in the contract's region.
+
+**Quality requirements, ranked**
+
+| Rank | Quality | Requirement |
+| --- | --- | --- |
+| 1 | Isolation | No request, event or job reads another tenant's data |
+| 2 | Recoverability | One tenant restored without touching the others |
+| 3 | Fairness | One tenant beyond its quota leaves the others within their objectives |
+| 4 | Operability | The control plane can fail without stopping tenants |
+| 5 | Cost efficiency | Cost to serve per tier known and within the tier's price |
+
+## 9. Constraints
+
+- **Technical:** Azure; the existing pooled database holds the data of all 800
+  tenants, so the change must migrate tenants, not start fresh.
+- **Commercial:** regulated contracts name a region and require per-tenant keys.
+- **Organisational:** product teams keep one codebase; no tenant gets a branch.
+- **Timeline:** regulated stamps before the next renewal round of the regulated
+  tenants *(assumed)*.
+
+## 10. Assumptions and open questions
+
+Every assumption is listed in `assumptions.yaml`. Three shape the design most:
+
+- A pooled stamp holds 200 tenants with headroom; tested to 250.
+- Regulated tenants accept pooled compute inside their regulated stamp.
+- Point-in-time extraction into a side store meets the pooled restore objective.
+
+Open questions:
+
+1. Does a Business tenant that grows past its quotas move to Regulated, or to a
+   new tier?
+2. Who decides when a stamp is full: the platform team or finance?
+3. Do regulated tenants want a say in their ring, for example to be last?
+
+## 11. What is asked of the architect
+
+| Deliverable | Audience | Decision it supports |
+| --- | --- | --- |
+| Architecture vision | CEO, board | Approve the target and the investment |
+| Principles | CTO, product teams | What every design is reviewed against |
+| Capability map | CTO, head of platform | Where to invest first |
+| Application portfolio | CTO, CFO | Which applications to invest in, migrate, tolerate or eliminate |
+| RFC | Engineering | Which resources each tier shares, layer by layer, and its quotas |
+| Stakeholder deck | Board | Approve the vision and its first phase |
+
+## How the documents answer the brief
 
 1. **Decide tenancy per layer and per tier.** Stateless compute is pooled for
    everyone. Standard and Business tenants share a database under row-level
@@ -102,19 +219,10 @@ and applications rather than inside one service.
 | Background work | A separate export worker pool | RFC |
 | Tenant lifecycle | Control plane with a resumable onboarding workflow | Architecture vision, application portfolio |
 
-## Documents
 
-| Document | What it answers |
-| --- | --- |
-| Architecture vision | Why the product changes its tenancy, and what the target looks like |
-| Principles | The rules every design is reviewed against |
-| Capability map | What the business must be able to do, and how mature each capability is |
-| Application portfolio | Which applications to invest in, migrate, tolerate or eliminate |
-| RFC | Which resources each tier shares, layer by layer, and its quotas |
-| Stakeholder deck | The case in nine slides, full and condensed |
+## Provenance
 
-## Source
-
-Derived from Appendix A.7 of the *Solutions Architecture Handbook* by Franz César Castro Cuba,
-release v6.0.3, with section 11.7 that it cites, under CC BY-SA 4.0. Every figure that the
-handbook does not give is listed in `assumptions.yaml` and marked illustrative.
+Derived from Appendix A.7 of the *Solutions Architecture Handbook* by Franz César
+Castro Cuba, release v6.0.3, with section 11.7 that it cites, under CC BY-SA 4.0.
+Caseloom, its people and every figure marked *(assumed)* are fictitious and listed
+in `assumptions.yaml`.
