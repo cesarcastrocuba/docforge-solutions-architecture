@@ -7,17 +7,17 @@ domain:
   - application
   - data
   - technology
-version: "1.0.0"
+version: "1.1.0"
 status: approved
 owner: "Principal architect"
-review_date: "2026-12-03"
+review_date: "2026-12-05"
 language: en
 date: "2026-12-03"
 diagram_style: cloud
 data:
   building_blocks: "data/building_blocks.csv"
 document_control:
-  version: "1.0.0"
+  version: "1.1.0"
   status: "Approved"
   owner: "Principal architect"
   reviewers:
@@ -30,6 +30,10 @@ document_control:
       date: "2026-12-03"
       author: "Principal architect"
       changes: "First approved version"
+    - version: "1.1.0"
+      date: "2026-12-05"
+      author: "Principal architect"
+      changes: "Decisions with alternatives and consequences; mechanisms behind each quality attribute; residency of every copy; conformance checklist; adding a region; known limitations"
 ---
 
 # Purpose and Scope {#sec-purpose_and_scope}
@@ -187,6 +191,14 @@ relations:
 - **UK records restore from backup.** With one UK region, a regional loss is recovered from backups into a rebuilt region; the risk register tracks this as an open risk.
 - **Backups live in a separate account.** Replication also replicates corruption and accidental deletion; only isolated backups protect against those [@mrsaas-handbook-12-4-2].
 
+| Decision | Alternatives rejected | Consequence accepted |
+| :--- | :--- | :--- |
+| Warm standby for EU records | Active-active; backup and restore | Up to five minutes of EU data lost on failover, written into tenant contracts |
+| Restore from backup for UK records | A standby in an EU region (breaks residency) | A UK RTO of four hours, which the last drill missed |
+| Pooled tenants with a tenant filter in the data access layer | A database per tenant | Isolation depends on code and tests, not only on separate stores |
+| Backups in a separate account | Backups beside production | A second account to run, with its own keys and access reviews |
+| Control plane apart | Tenant management inside each application plane | Two sets of services to deploy; onboarding waits when the control plane is down |
+
 # Quality Attributes {#sec-quality_attributes}
 
 | Attribute | Target | Evidence |
@@ -198,6 +210,31 @@ relations:
 | Overload | Imports and exports shed before interactive requests | Load-shedding test |
 
 The recovery targets are illustrative; the BCDR plan holds the full set and the drill results.
+
+The mechanism behind each attribute, so a team adopting the architecture knows what it must build:
+
+| Attribute | Mechanism |
+| :--- | :--- |
+| Recovery, EU records | Asynchronous replica in the EU secondary region; scaled-down API; failover runbook as code; health-checked DNS |
+| Recovery, UK records | Continuous log backups; region rebuilt from infrastructure code; keys and secrets restored first |
+| Tenant isolation | Tenant identifier taken from the signed-in identity, never from the request; filter enforced in the data access layer; cross-tenant test in every build |
+| Control-plane independence | Application plane reads tenant configuration from a regional copy; no synchronous call to the control plane on the request path |
+| Overload | Imports and exports go through a work queue with its own capacity limit; interactive requests are served first |
+
+# Residency of Every Copy {#sec-residency}
+
+Residency is kept by placement, and a placement rule that covers only the database fails at the first log line. Every copy of tenant data has a rule:
+
+| Copy | EU tenants | UK tenants |
+| :--- | :--- | :--- |
+| Primary database | EU primary region | UK region |
+| Replica | EU secondary region | None |
+| Backups | Isolated account, EU regions | Isolated account, UK region |
+| Logs and traces | EU log store; record contents masked | UK log store; record contents masked |
+| Support exports | Generated and kept in the EU | Generated and kept in the UK |
+| Encryption keys | Primary region, replicated to the EU secondary region and the backup account | UK region and the backup account in the UK |
+
+The data protection officer signs this table for each new region or new kind of copy (risk register R-08).
 
 # Variations and Options {#sec-variations_and_options}
 
@@ -214,6 +251,25 @@ The recovery targets are illustrative; the BCDR plan holds the full set and the 
 # Conformance {#sec-conformance}
 
 A regional deployment conforms when it realises every ABB with the listed SBBs, passes the isolation tests, and has a recorded drill for its recovery tier since its last significant change. A deployment that differs needs a dispensation from the architecture review board.
+
+| Check | Evidence |
+| :--- | :--- |
+| Every ABB realised | The SBB coverage table above, for the region |
+| Isolation | Cross-tenant test results from the last release |
+| Residency | The residency table signed for the region |
+| Recovery | A drill record for the region's tier since its last significant change |
+| Control-plane independence | Result of the test that stops the control plane under traffic |
+| Built from code | The region rebuilt in staging from the repository in the last six months |
+
+# Adding a Region {#sec-adding_a_region}
+
+A new region, for example for tenants in another jurisdiction, follows these steps: agree its residency rules and recovery tier with the data protection officer and the tenant success lead; build it from the same infrastructure code; add its row to the residency table; add its tenants to global DNS; run its recovery drill before the first tenant moves in. The control plane does not move: it manages the new region the way it manages the others.
+
+# Known Limitations {#sec-known_limitations}
+
+- UK records have no standby, so their recovery depends on rebuilding a region; the last drill missed its objective.
+- Isolation in a pooled database rests on code and tests; a tenant needing physical separation takes the silo variation.
+- The design assumes the provider's regions fail independently; a provider-wide fault is not covered by any regional strategy.
 
 # Governance {#sec-governance}
 
