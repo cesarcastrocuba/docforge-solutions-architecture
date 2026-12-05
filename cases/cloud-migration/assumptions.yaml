@@ -98,3 +98,13 @@ assumptions:
     used_in: [tco]
     why: "Sensitivity only; the base case does not price the operating-model benefit."
     status: proposed
+  - id: wave-calendar
+    value: "windows on the weekends of 2027-01-23, 2027-03-20 and 2027-05-22; decision dates 2027-02-26, 2027-04-23 and 2027-06-25; bulk document copy from 2027-02-08; database initial load from 2027-03-01"
+    used_in: [migration-plan, risk-register]
+    why: "Concrete dates inside the approved January-to-June schedule."
+    status: proposed
+  - id: cutover-timings
+    value: "runbook step times inside the 4-hour window; rollback in 30 minutes inside the window, under 2 hours during the parallel run, under 1 hour for wave 3; 20 nightly runs to accept wave 1; delta copy under one hour in rehearsal"
+    used_in: [migration-plan, risk-register]
+    why: "Makes the approved 4-hour window and parallel run operable."
+    status: proposed
