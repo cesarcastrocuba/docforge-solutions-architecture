@@ -3,7 +3,7 @@ title: "Consolidate the claims service on Azure, choosing the option per workloa
 doc_type: "adr"
 adr_id: 1
 status: "accepted"
-date: "2026-12-03"
+date: "2026-12-05"
 decision_makers:
   - "Claims platform architecture"
   - "Head of claims IT"
@@ -24,9 +24,19 @@ language: "en"
 
 After a merger, the insurer's group runs its systems on Azure West Europe, and the claims service is the last large service on AWS in Ireland [@cloudmig-assumptions]. Its six workloads are a web front end, the claims API, a PostgreSQL database of 600 GB, a document store of 4 TB, a nightly batch and a legacy reporting server. Should the service move to Azure, and if so, how deep should the change be for each workload?
 
+The forces:
+
+- **Group strategy.** The board decided to consolidate on one provider during the merger integration; a second cloud doubles skills, baselines, monitoring and contracts.
+- **Regulation.** Claims handling is a critical function, so DORA requires an exit strategy for the ICT services behind it, and internal audit has found the current setup has none (assumed, see the case brief).
+- **Economics.** Azure run cost is lower, but the move's one-off cost and six months of both estates mean it does not pay back within five years [@cloudmig-assumptions].
+- **Risk.** The data is large (4 TB of documents) and the API is latency-sensitive to its database, so the depth of change per workload decides how risky each wave is.
+- **Capacity.** A claims team of nine engineers must keep the service changing while it moves (assumed, see the case brief).
+
 <!-- standards -->
 
 # Decision Drivers {#sec-decision_drivers}
+
+In order of weight:
 
 - One cloud for the group: one set of contracts, one operating model and one landing zone.
 - An exit strategy for the services behind a critical function, which DORA requires (Article 28(8)) [@cloudmig-handbook-18-2-4].
@@ -39,6 +49,7 @@ After a merger, the insurer's group runs its systems on Azure West Europe, and t
 - Stay on AWS
 - Rehost every workload on Azure
 - Consolidate on Azure, choosing the option per workload
+- Rebuild the claims service cloud-native on Azure
 
 # Decision Outcome {#sec-decision_outcome}
 
@@ -54,7 +65,18 @@ Chosen option: "Consolidate on Azure, choosing the option per workload", because
 
 ### Confirmation {#sec-confirmation}
 
-The decision is confirmed when wave 3 is accepted and the AWS account is closed, at the end of June 2027. The exit plan is confirmed by the first restore of an export outside Azure, which the risk register tracks as R-06.
+The decision is confirmed when wave 3 is accepted and the AWS account is closed, at the end of June 2027. Along the way it is checked against measurable evidence:
+
+| Evidence | When | Expected |
+| :--- | :--- | :--- |
+| Azure run cost, measured | After wave 2 | Within 10% of EUR 31,000 a month |
+| API p95 response time on Azure | Wave 2 parallel run | No worse than on AWS |
+| Claims lost or altered at cut-over | Every wave | None |
+| Restore of an export outside Azure | By 2027-12-31 | Completed, with its duration recorded |
+
+The exit plan is confirmed by the first restore of an export outside Azure, which the risk register tracks as R-06.
+
+Review trigger: the group's cloud strategy changes, or the Azure run cost measured after wave 2 is more than 10% above EUR 31,000 a month.
 
 # Pros and Cons of the Options {#sec-pros_and_cons}
 
@@ -81,7 +103,17 @@ Replatform four workloads, rehost the front end, retire the reporting server.
 - Good, because each workload gets the depth of change it is worth.
 - Good, because the waves can start with a low-risk pilot that exercises the whole path [@cloudmig-handbook-18-1-4].
 - Bad, because replatforming takes more effort than rehosting, about 2,000 hours [@cloudmig-assumptions].
+- Bad, because managed services deepen the dependency on one provider, which the exit plan must offset.
+
+### Rebuild the claims service cloud-native on Azure
+
+Rewrite the service on Azure-native components, for example functions and a document database, and replace it in one release.
+
+- Good, because the target would be designed for the cloud, with no constraints carried over [@cloudmig-handbook-18-1-1].
+- Bad, because the claims service is business-critical and large; the handbook keeps one-release rebuilds for small, well-understood capabilities where a short outage is acceptable [@cloudmig-handbook-18-1-1].
+- Bad, because it would not finish before the AWS agreement renews, so the group would pay for a second term while it rebuilds.
+- Bad, because a rewrite on provider-specific services makes the DORA exit harder, not easier.
 
 # More Information {#sec-more_information}
 
-The migration plan sets the waves, the cut-over and the rollback; the TCO compares the costs over five years; the risk register tracks what could stop the move. The decision is revisited if the group's cloud strategy changes, or if the Azure run cost measured after wave 2 is more than 10% above EUR 31,000 a month.
+The migration plan sets the waves, the cut-over and the rollback; the TCO compares the costs over five years; the risk register tracks what could stop the move.

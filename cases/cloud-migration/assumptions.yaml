@@ -1,5 +1,5 @@
 # Figures and facts the handbook does not give. Each one is illustrative and needs
-# the author's approval before a document uses it (status: proposed -> approved).
+# the author's approval before a document uses it (status: approved -> approved).
 case: cloud-migration
 assumptions:
   - id: scenario
@@ -46,4 +46,65 @@ assumptions:
     value: "dates and versions in document control; waves from January to June 2027"
     used_in: [migration-plan, adr, tco, risk-register, deck]
     why: "The handbook gives no dates."
+    status: approved
+  # Case brief (2026-12-05): the fictitious client and its context. Approved by the owner on 2026-12-05.
+  - id: client-profile
+    value: "Norvane Insurance Group: property and casualty insurer formed by a merger 18 months ago; about 1.4 million policies in four countries; about 210,000 claims a year; about 400 claims handlers"
+    used_in: [case]
+    why: "The handbook gives no client; the brief needs one."
+    status: approved
+  - id: teams
+    value: "a cloud platform team, a claims product team of nine engineers, a central security and risk function"
+    used_in: [case, migration-plan]
+    why: "Sets the capacity the plan has to fit."
+    status: approved
+  - id: audit-finding
+    value: "internal audit raised the missing exit plan for the claims service as a finding"
+    used_in: [case, deck]
+    why: "Makes the DORA driver concrete."
+    status: approved
+  - id: aws-renewal
+    value: "the AWS enterprise agreement renews in July 2027"
+    used_in: [case, tco, deck]
+    why: "The deadline behind the January-to-June waves."
+    status: approved
+  - id: current-pain
+    value: "manual quarterly patching that runs late; no complete dependency map; the reporting server read by at least two unknown systems"
+    used_in: [case, risk-register]
+    why: "The current state the assessment starts from."
+    status: approved
+  - id: cutover-calendar
+    value: "cut-overs only on weekends outside month-end"
+    used_in: [case, migration-plan]
+    why: "Claims handling peaks at month-end."
+    status: approved
+  - id: risk-appetite
+    value: "no residual risk stays high once a wave starts; any residual risk with impact 5 is accepted in writing by the head of claims operations"
+    used_in: [risk-register]
+    why: "Makes the register's acceptance rule explicit; the handbook gives no appetite."
+    status: approved
+  - id: risk-actions
+    value: "dates of risk actions, residual scores, the 90-day retention of AWS snapshots after acceptance, and the feature freeze during waves 2 and 3"
+    used_in: [risk-register]
+    why: "Treatment details for the example."
+    status: approved
+  - id: exit-plan-cost
+    value: "EUR 12,000 a year for the exit plan (quarterly exports and one restore test outside the provider), in either scenario"
+    used_in: [tco]
+    why: "DORA requires an exit plan whichever provider runs the service; pricing it in both keeps the comparison fair."
+    status: approved
+  - id: operating-time-value
+    value: "EUR 90,000 a year for a full-time engineer; consolidation might free half of one from year 2"
+    used_in: [tco]
+    why: "Sensitivity only; the base case does not price the operating-model benefit."
+    status: approved
+  - id: wave-calendar
+    value: "windows on the weekends of 2027-01-23, 2027-03-20 and 2027-05-22; decision dates 2027-02-26, 2027-04-23 and 2027-06-25; bulk document copy from 2027-02-08; database initial load from 2027-03-01"
+    used_in: [migration-plan, risk-register]
+    why: "Concrete dates inside the approved January-to-June schedule."
+    status: approved
+  - id: cutover-timings
+    value: "runbook step times inside the 4-hour window; rollback in 30 minutes inside the window, under 2 hours during the parallel run, under 1 hour for wave 3; 20 nightly runs to accept wave 1; delta copy under one hour in rehearsal"
+    used_in: [migration-plan, risk-register]
+    why: "Makes the approved 4-hour window and parallel run operable."
     status: approved

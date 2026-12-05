@@ -5,7 +5,7 @@ author: "Claims platform architecture"
 doc_type: "presentation"
 language: "en"
 template: "modern"
-date: "2026-12-03"
+date: "2026-12-05"
 topic: "Moving the claims service from AWS to Azure"
 variants: [full, condensed]
 ---
@@ -148,16 +148,63 @@ Kicker: 3 · Cost
 
 | Scenario | Five-year cost | One-off cost | Run cost a year |
 | :--- | :--- | :--- | :--- |
-| Stay on AWS | EUR 2,280,000 [@cloudmig-assumptions] | None | EUR 456,000 [@cloudmig-assumptions] |
-| Consolidate on Azure {.highlight} | EUR 2,328,400 [@cloudmig-assumptions] | EUR 468,400 [@cloudmig-assumptions] | EUR 372,000 [@cloudmig-assumptions] |
+| Stay on AWS | EUR 2,340,000 [@cloudmig-assumptions] | None | EUR 456,000 [@cloudmig-assumptions] |
+| Consolidate on Azure {.highlight} | EUR 2,388,400 [@cloudmig-assumptions] | EUR 468,400 [@cloudmig-assumptions] | EUR 372,000 [@cloudmig-assumptions] |
 
 Note:
-The one-off cost includes six months of running both estates. After the move the service saves EUR 84,000 a year, so run cost alone pays the move back in the sixth year [@cloudmig-assumptions]. The case rests on one cloud, one operating model and one exit plan, which the ADR records; the board reviews the TCO with measured cost after the core wave.
+The one-off cost includes six months of running both estates. After the move the service saves EUR 84,000 a year, so run cost alone pays the move back in the sixth year [@cloudmig-assumptions]. The case rests on one cloud, one operating model and one exit plan, which the ADR records; the board reviews the TCO with measured cost after the core wave. Both totals include the exit plan DORA requires, about EUR 12,000 a year whichever provider runs the service [@cloudmig-assumptions]. The answer turns in Azure's favour if consolidation frees half a person's operating time.
+
+---
+
+<!-- layout: cards -->
+Kicker: 3 · Risks
+# Three risks decide whether the waves hold their dates
+
+## Document copy
+- 4 TB cannot move in a window [@cloudmig-assumptions]
+- Bulk copy from February; only changes move
+
+## Longer parallel run
+- Each extra month adds AWS cost
+- A decision date for every wave
+
+## Untested exit
+- DORA needs an exit that works
+- One restore a year outside Azure
+
+Source: [@cloudmig-assumptions]
+
+Note:
+The register holds thirteen risks, each with an owner, dated actions, a trigger and a residual score. These three are the ones the handbook's pitfall would turn into incidents: skipping the parallel run to protect a date. The plan moves the date instead.
+
+---
+
+<!-- layout: cards -->
+Kicker: 4 · Decision
+# We ask the board for three approvals today
+
+## The plan
+- Three waves, January to June 2027 [@cloudmig-assumptions]
+- A go/no-go before every wave
+
+## The budget
+- One-off cost and six months of both estates
+- TCO reviewed after the core wave
+
+## The exit plan
+- Quarterly exports in open formats
+- Yearly restore outside Azure
+
+Source: [@cloudmig-assumptions]
+
+Note:
+Approving the plan starts the pilot wave on the weekend of 2027-01-23 [@cloudmig-assumptions]. The chief risk officer approves the exit plan; the head of claims operations accepts each wave for the business.
+
 ---
 
 <!-- layout: closing -->
 # Decision for the board: approve the pilot wave
-The highest risks: the document copy, a longer parallel run, and an untested exit from Azure
+One cloud, one operating model, one exit plan
 
 Note:
-The risk register tracks each with an owner and an effectiveness measure. The exit plan exports the data every quarter and restores one export a year outside Azure.
+The risk register tracks each risk with an owner and an effectiveness measure. The exit plan exports the data every quarter and restores one export a year outside Azure.
