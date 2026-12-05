@@ -88,3 +88,8 @@ assumptions:
     used_in: [risk-register]
     why: "Makes acceptance explicit and extends the approved scores."
     status: proposed
+  - id: outage-model
+    value: "0.25 regional EU outages a year; 6 h down with backup and restore, 1 h with warm standby, about 0 with active-active; EUR 100,000 per hour down; EUR 140,000 (baseline) and EUR 40,000 (warm standby) of records re-entered per outage"
+    used_in: [tco]
+    why: "Shows how the approved avoided outage costs (EUR 150,000 and 185,000 a year) are built."
+    status: proposed
