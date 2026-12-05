@@ -28,6 +28,11 @@ sources:
     publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
     date: "2026-12-02"
     url: "https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.0.3/manuscript/chapters/ch10-integration-architecture.qmd"
+  - id: checkout-handbook-f
+    title: "Solutions Architecture Handbook, Appendix F: Security requirements baseline"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-05"
+    url: "https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.0.3/manuscript/appendices/appendix-f-security-requirements-baseline.qmd"
   - id: checkout-assumptions
     title: "Checkout case: illustrative assumptions (cases/checkout/assumptions.yaml)"
     publisher: "DocForge solutions architecture examples"

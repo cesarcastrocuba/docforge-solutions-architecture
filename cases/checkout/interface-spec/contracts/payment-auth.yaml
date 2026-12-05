@@ -1,81 +1,200 @@
 openapi: 3.1.0
 info:
   title: PAYMENT-AUTH-v1
-  version: 1.0.0
+  version: 1.1.0
   summary: Card payment authorization between the Payments service and the external provider
   description: |
     The authoritative schema of the interface. Amounts are integers in minor
     units; currencies use ISO 4217 codes. payment_attempt_id is the provider's
-    idempotency key.
+    idempotency key. Errors use RFC 9457 problem details.
 servers:
   - url: https://provider.example/payments/v1
     description: Provider production endpoint (illustrative)
+  - url: https://sandbox.provider.example/payments/v1
+    description: Provider sandbox (illustrative)
+security:
+  - mutualTLS: []
 paths:
   /authorizations:
     post:
       operationId: authorizePayment
       summary: Authorize one payment attempt
       parameters:
-        - name: Idempotency-Key
-          in: header
-          required: true
-          description: The payment_attempt_id of this attempt
-          schema:
-            type: string
-        - name: traceparent
-          in: header
-          required: true
-          schema:
-            type: string
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/Traceparent"
+        - $ref: "#/components/parameters/CorrelationId"
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              type: object
-              required: [payment_attempt_id, order_id, amount, currency, payment_token]
-              properties:
-                payment_attempt_id: {type: string}
-                order_id: {type: string}
-                amount: {type: integer, minimum: 1}
-                currency: {type: string, pattern: "^[A-Z]{3}$"}
-                payment_token: {type: string}
+              $ref: "#/components/schemas/AuthorizationRequest"
+            example:
+              payment_attempt_id: "pa_01JH8Z6Q4M2V7"
+              order_id: "ord_01JH8Z5X9K3T1"
+              amount: 12950
+              currency: "EUR"
+              payment_token: "tok_hf_9f2c41"
       responses:
         "201":
           description: The attempt is AUTHORIZED or DECLINED
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthorizationResult"
+              example:
+                payment_attempt_id: "pa_01JH8Z6Q4M2V7"
+                status: "AUTHORIZED"
+                provider_reference: "auth_7731904"
+        "200":
+          description: Replay of an earlier request with the same key and payload; the original result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthorizationResult"
         "409":
-          description: The key is known with a different payload
+          $ref: "#/components/responses/Conflict"
         "422":
-          description: The request failed validation
+          $ref: "#/components/responses/Invalid"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
         "503":
-          description: The provider cannot answer now; the outcome is unknown
+          $ref: "#/components/responses/Unavailable"
   /authorizations/{payment_attempt_id}:
     get:
       operationId: getAuthorizationStatus
       summary: Status inquiry for one payment attempt
       parameters:
-        - name: payment_attempt_id
-          in: path
-          required: true
-          schema:
-            type: string
+        - $ref: "#/components/parameters/AttemptId"
+        - $ref: "#/components/parameters/Traceparent"
       responses:
         "200":
-          description: AUTHORIZED, DECLINED or NOT_FOUND for this attempt
+          description: The recorded outcome of this attempt
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthorizationResult"
         "404":
-          description: The provider never received the attempt
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "503":
+          $ref: "#/components/responses/Unavailable"
   /authorizations/{payment_attempt_id}/void:
     post:
       operationId: voidAuthorization
       summary: Void an authorization as a new business action
       parameters:
-        - name: payment_attempt_id
-          in: path
+        - $ref: "#/components/parameters/AttemptId"
+        - $ref: "#/components/parameters/Traceparent"
+        - name: Idempotency-Key
+          in: header
           required: true
+          description: A void key derived from the attempt, so a repeated void has one effect
           schema:
             type: string
       responses:
         "202":
           description: The void was accepted
         "409":
-          description: The funds were already captured; issue a refund instead
+          $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+components:
+  securitySchemes:
+    mutualTLS:
+      type: mutualTLS
+      description: Client certificate issued by the provider; rotated every 90 days with overlap
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: The payment_attempt_id of this attempt
+      schema:
+        type: string
+    AttemptId:
+      name: payment_attempt_id
+      in: path
+      required: true
+      schema:
+        type: string
+    Traceparent:
+      name: traceparent
+      in: header
+      required: true
+      description: W3C trace context
+      schema:
+        type: string
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: true
+      description: Non-sensitive correlation identifier (the order id)
+      schema:
+        type: string
+  schemas:
+    AuthorizationRequest:
+      type: object
+      required: [payment_attempt_id, order_id, amount, currency, payment_token]
+      properties:
+        payment_attempt_id: {type: string, maxLength: 64}
+        order_id: {type: string, maxLength: 64}
+        amount: {type: integer, minimum: 1, description: "Minor units"}
+        currency: {type: string, pattern: "^[A-Z]{3}$", description: "ISO 4217"}
+        payment_token: {type: string, description: "Token from the provider's hosted fields; never card data"}
+    AuthorizationResult:
+      type: object
+      required: [payment_attempt_id, status]
+      properties:
+        payment_attempt_id: {type: string}
+        status: {type: string, enum: [AUTHORIZED, DECLINED, VOIDED]}
+        provider_reference: {type: string}
+        decline_code: {type: string, description: "Present when DECLINED; not shown to customers verbatim"}
+    Problem:
+      type: object
+      description: RFC 9457 problem details
+      required: [type, title, status]
+      properties:
+        type: {type: string, format: uri}
+        title: {type: string}
+        status: {type: integer}
+        detail: {type: string}
+        instance: {type: string}
+  responses:
+    Conflict:
+      description: The key is known with a different payload, or the funds were captured (void)
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Invalid:
+      description: The request failed validation
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    NotFound:
+      description: The provider never received the attempt
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    TooManyRequests:
+      description: Rate limit reached; Retry-After gives the wait in seconds
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Unavailable:
+      description: The provider cannot answer now; for an authorization the outcome is unknown
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"

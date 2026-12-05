@@ -3,19 +3,21 @@ title: "Checkout Platform Architecture Document"
 subtitle: "Resilient checkout with external payment"
 doc_type: "sad"
 system: "Checkout platform"
-version: "1.0.0"
+version: "1.1.0"
 status: "approved"
 owner: "Checkout architecture"
 language: "en"
-date: "2026-12-02"
+date: "2026-12-05"
 diagram_style: "classic"
 document_control:
-  version: "1.0.0"
+  version: "1.1.0"
   status: "Approved"
   owner: "Checkout architecture"
   reviewers:
     - "Payments team lead"
+    - "Order service team lead"
     - "Security engineering"
+    - "Operations and SRE"
   approvers:
     - "Head of engineering"
   history:
@@ -23,53 +25,94 @@ document_control:
       date: "2026-12-02"
       author: "Checkout architecture"
       changes: "First baseline, derived from the handbook's worked case A.1"
+    - version: "1.1.0"
+      date: "2026-12-05"
+      author: "Checkout architecture"
+      changes: "Expanded for the architecture review board: quality scenarios, failure paths, crosscutting mechanisms, risks with owners"
 ---
 
 # Introduction and Goals {#sec-introduction_and_goals}
 
-The checkout platform accepts an order, reserves inventory, authorizes payment with an external provider and notifies the customer [@checkout-handbook-a1]. It is a greenfield design: no system is replaced, and cloud products are an illustration rather than a decision.
+The checkout platform accepts an order, reserves inventory, authorizes payment with an external provider and notifies the customer [@checkout-handbook-a1]. It is built for Harbourline Outfitters, an online outdoor retailer whose current checkout runs inside a hosted commerce suite that is being retired (see the case brief). The platform is built new rather than adapted from the suite; moving traffic from the suite is a separate cut-over plan and is not described here. Cloud products in this document are an illustration rather than a decision [@checkout-assumptions].
+
+This document is for the architecture review board, the teams that build and run the platform, and security engineering. It records how the platform meets its quality goals, which decisions shaped it and which risks remain. It does not specify the provider contract in detail (that is PAYMENT-AUTH-v1, in the interface specification) or the threats and controls (that is the threat model).
 
 <!-- standards -->
 
 ## Requirements Overview {#sec-requirements_overview}
 
-- A customer submits an order and receives an acknowledgment with an order identifier.
-- Inventory is reserved for every accepted order before payment is attempted.
-- Payment is authorized by an external provider, and the customer is told the outcome.
-- An order that cannot be paid releases its reservation and is rejected.
+The platform has six functional requirements. They come from the handbook's worked case and the client's brief.
+
+| ID | Requirement | Source |
+| :--- | :--- | :--- |
+| F-1 | A customer submits an order and receives an acknowledgment with an order identifier. | [@checkout-handbook-a1] |
+| F-2 | Inventory is reserved for every accepted order before payment is attempted. | [@checkout-handbook-10-7] |
+| F-3 | Payment is authorized by the external provider, and the customer is told the outcome. | [@checkout-handbook-a1] |
+| F-4 | An order whose payment is declined releases its reservation and becomes REJECTED. | [@checkout-handbook-a1] |
+| F-5 | An order whose payment outcome is unknown stays PAYMENT_PENDING until reconciliation resolves it. | [@checkout-handbook-a1] |
+| F-6 | If an order cannot proceed after authorization, the authorization is voided, or a refund is issued if funds were captured. | [@checkout-handbook-a1] |
+
+What makes these requirements architecturally hard is not the steps but their failure modes. The provider is slow and sometimes silent; the broker delivers at least once and can be down; clients and gateways retry. Every requirement must hold through those failures, at peak load.
 
 ## Quality Goals {#sec-quality_goals}
 
-In order of priority:
+In order of priority; the four scenarios are the handbook's [@checkout-handbook-a1]. The ranking matters when two goals conflict: durability wins over latency, which is why the platform may shed load rather than acknowledge an order it cannot store.
 
-| Quality goal | Scenario |
-| :--- | :--- |
-| Durability | An acknowledged order is never lost, even if the broker is down [@checkout-handbook-a1]. |
-| Correctness | No duplicate charge for a given `payment_attempt_id` [@checkout-handbook-a1]. |
-| Performance | 500 order submissions per second at peak, with p99 order acknowledgment within 2 seconds [@checkout-handbook-a1]. |
-| Recoverability | A broker outage loses no committed order event [@checkout-handbook-a1]. |
+| Rank | Quality goal | Scenario | Why it ranks here |
+| :--- | :--- | :--- | :--- |
+| 1 | Durability | An acknowledged order is never lost, even if the broker is down. | An acknowledged order is a promise to the customer; losing it is the failure the brief names first. |
+| 2 | Correctness | No duplicate charge for a given `payment_attempt_id`. | A double charge costs refunds, complaints and trust; the last peak produced about 1,900 of them (assumed, see the case brief). |
+| 3 | Performance | 500 order submissions per second at peak, with p99 order acknowledgment within 2 seconds. | Peak events produce most of the margin; a slow checkout loses orders to abandonment. |
+| 4 | Recoverability | A broker outage loses no committed order event. | Downstream services must hear about every order, or orders are paid and never shipped. |
+
+Two further goals shape the design without competing with these: card data never enters the platform, and operators can see every queue, workflow and backlog that holds an order.
 
 ## Stakeholders {#sec-stakeholders}
 
-| Role | Expectation |
-| :--- | :--- |
-| Customer | A fast acknowledgment and a clear outcome, never a double charge |
-| Payments team | One owner for every provider call and a reconciliation they can operate |
-| Operations | Queues, workflows and backlogs they can see and drain |
-| Security engineering | Card data that never enters the platform's logs |
+| Role | Concern | Where this document answers it |
+| :--- | :--- | :--- |
+| Customer | A fast acknowledgment and a clear outcome, never a double charge | @sec-runtime_view, @sec-quality_requirements |
+| Chief digital officer (sponsor) | Peak revenue and trust; the commerce suite's end date | @sec-introduction_and_goals, @sec-risks_and_technical_debt |
+| Head of engineering | A design the teams can build in two quarters and operate | @sec-solution_strategy, @sec-building_block_view |
+| Payments team | One owner for every provider call and a reconciliation they can operate | @sec-building_blocks_level_1, @sec-runtime_timeout |
+| Order service team | A workflow with durable state and an outbox they can monitor | @sec-building_blocks_level_2, @sec-concept_consistency |
+| Inventory and Notification teams | Events they can consume idempotently, in any order | @sec-concept_idempotency |
+| Operations and SRE | Queues, workflows and backlogs they can see and drain | @sec-deployment_view, @sec-concept_observability |
+| Security engineering | Card data that never enters the platform's logs; protected provider credentials | @sec-concept_security |
+| Customer service | A status they can explain, including "payment pending" | @sec-concept_order_states |
 
 # Architecture Constraints {#sec-architecture_constraints}
 
-| Constraint | Type | Background |
+The constraints below were given, not chosen. Each one removes options from the solution space, and the rationale says which.
+
+## Technical constraints {#sec-constraints_technical}
+
+| Constraint | Background | Consequence for the design |
 | :--- | :--- | :--- |
-| One authoritative order database | Technical | The order is written in one place, together with its outbox row. |
-| Event broker with at-least-once delivery | Technical | Consumers must tolerate duplicates and reordering. |
-| External payment provider | Organisational | The provider's contract governs idempotency and timeouts (PAYMENT-AUTH-v1). |
-| No distributed transactions | Technical | Two-phase commit is unavailable and unsuitable across an external provider [@checkout-handbook-a1]. |
+| One authoritative order database | The order is written in one place, together with its outbox row [@checkout-handbook-a1]. | The order database is the durability boundary; its availability bounds the platform's. |
+| Event broker with at-least-once delivery | The broker may deliver a message twice, late or out of order. | Every consumer keeps an inbox; no consumer relies on order of arrival. |
+| No distributed transactions | Two-phase commit is generally unavailable and unsuitable across an external provider [@checkout-handbook-a1]. | Consistency across services comes from a saga with compensations, not from rollback. |
+| Card data stays with the provider | Card numbers are entered in the provider's hosted fields [@checkout-assumptions]. | The platform handles tokens and references only, which keeps it out of the card-data environment. |
+
+## Organisational constraints {#sec-constraints_organisational}
+
+| Constraint | Background | Consequence for the design |
+| :--- | :--- | :--- |
+| External payment provider | The provider's contract governs idempotency, timeouts and status queries (PAYMENT-AUTH-v1). | The platform adapts to the provider's behaviour, including missing answers; it cannot change it. |
+| Existing service teams | Inventory, Payments and Notification have owners and services today. | The design integrates them through events instead of absorbing them into the Order service. |
+| Two quarters, three teams | The build budget in the brief [@checkout-assumptions]. | Managed cloud services are preferred to self-operated ones; the relay starts as a poller rather than change data capture (ADR-021). |
+| Live before the suite's contract ends | Traffic must move outside a peak season. | The readiness review is a gate with a dated go/no-go decision. |
+
+## Conventions {#sec-constraints_conventions}
+
+- Amounts are integers in minor units; currencies are ISO 4217 codes [@checkout-handbook-a4].
+- Every request and message carries `traceparent` and a non-sensitive correlation identifier [@checkout-handbook-a4].
+- Event names are past-tense facts (`OrderAccepted`, `PaymentAuthorized`); commands are imperatives (`AuthorizePayment`).
+- Interfaces are versioned; a breaking change needs a new major version and an agreed migration window [@checkout-handbook-a4].
 
 # Context and Scope {#sec-context_and_scope}
 
-The checkout platform is one system between the customer, the payment provider and the notification channel.
+The checkout platform is one system between the customer, the payment provider and the notification channel. Everything inside the boundary in @fig-context is in scope; the storefront, catalogue, fulfilment and the commerce suite are not.
 
 ## Business Context {#sec-business_context}
 
@@ -91,32 +134,44 @@ relations:
   - {from: checkout, to: channel, label: "Sends notices", technology: "HTTPS"}
 ```
 
-| Partner | Inputs to the system | Outputs from the system |
-| :--- | :--- | :--- |
-| Customer | Orders with a client idempotency key | Acknowledgments and order status |
-| Payment provider | Authorization outcomes and status answers | Authorization requests and status inquiries |
-| Notification channel | Delivery receipts | Order notices |
+| Partner | Inputs to the system | Outputs from the system | Owner of the relationship |
+| :--- | :--- | :--- | :--- |
+| Customer | Orders with a client idempotency key | Acknowledgments and order status | Checkout team |
+| Payment provider | Authorization outcomes and status answers | Authorization requests, status inquiries and voids | Payments team |
+| Notification channel | Delivery receipts | Order notices | Customer communications |
+
+Fulfilment subscribes to confirmed orders through the event broker. It is a consumer of the platform's events, not a partner in placing an order, so it is outside this document's scope.
 
 ## Technical Context {#sec-technical_context}
 
-| Channel | Protocol | Carries |
-| :--- | :--- | :--- |
-| Public API | HTTPS with JSON | PlaceOrder and order status |
-| PAYMENT-AUTH-v1 | HTTPS with mutual TLS | Authorizations and status inquiries |
-| Notification API | HTTPS | Order notices |
+| Channel | Protocol | Carries | Authentication | Specified in |
+| :--- | :--- | :--- | :--- | :--- |
+| Public API | HTTPS with JSON | PlaceOrder and order status | Customer session token at the gateway | Checkout API contract |
+| PAYMENT-AUTH-v1 | HTTPS with mutual TLS | Authorizations, status inquiries and voids | Client certificate, rotated every 90 days [@checkout-assumptions] | Interface specification |
+| Notification API | HTTPS | Order notices | Service credential | Notification service contract |
+
+The provider accepts calls only from known egress addresses, so every provider call leaves through one egress point (@sec-infrastructure_level_2).
 
 # Solution Strategy {#sec-solution_strategy}
 
-| Goal | Approach | Details |
-| :--- | :--- | :--- |
-| Durability | The order and its OrderAccepted event commit in one transaction | ADR-021 |
-| Performance | Payment runs after the acknowledgment, in an orchestrated workflow | ADR-022 |
-| Correctness | `payment_attempt_id` is the provider's idempotency key; consumers keep inboxes | @sec-interface |
-| Recoverability | An unknown payment outcome is resolved by reconciliation, never by a blind retry | @sec-runtime_timeout |
+The strategy follows from one observation: the slowest and least reliable dependency, the provider, must not sit between the customer and the acknowledgment. Everything else follows from taking it out of that path without losing correctness.
+
+| Quality goal | Approach | Decision | Where |
+| :--- | :--- | :--- | :--- |
+| Durability | The order and its `OrderAccepted` event commit in one database transaction; the acknowledgment is sent only after that commit. | ADR-021 | @sec-concept_consistency |
+| Correctness | `payment_attempt_id` is the provider's idempotency key; every consumer keeps an inbox; an unknown outcome is resolved by a status query, never by a blind retry. | ADR-022 | @sec-concept_idempotency |
+| Performance | Payment runs after the acknowledgment, in an orchestrated workflow, so the acknowledgment depends only on the API and the order database. | ADR-022 | @sec-runtime_order |
+| Recoverability | Committed outbox rows wait while the broker is down; a monitored relay publishes them when it returns. | ADR-021 | @sec-runtime_broker |
+
+Three further choices shape the platform:
+
+- **Orchestration over choreography.** The order workflow is an orchestrator with durable state, because compensation logic is material: a declined payment releases stock, and a failure after authorization voids or refunds [@checkout-handbook-a1]. With choreography, that logic would be spread across services and hard to see.
+- **Managed services.** The order database, broker and compute are managed services, because the build budget is three teams for two quarters and none of them is a platform team.
+- **A pending state the product owns.** The customer can see "payment pending". This is a product decision, recorded in ADR-022 together with the condition that would reverse it.
 
 # Building Block View {#sec-building_block_view}
 
-Level 1 shows the containers; level 2 opens the Order service, where the outbox and the workflow live.
+Level 1 shows the containers and who owns each; level 2 opens the Order service, where the outbox and the workflow live.
 
 ## Whitebox Overall System (Level 1) {#sec-building_blocks_level_1}
 
@@ -153,15 +208,17 @@ relations:
   - {from: payments, to: provider, label: "Authorize", technology: "HTTPS mTLS"}
 ```
 
-| Building block | Responsibility | Owner |
-| :--- | :--- | :--- |
-| Checkout API | Validates PlaceOrder and its client idempotency key | Checkout team |
-| Order service | Writes the order as ACCEPTED with its outbox row; runs the order workflow | Checkout team |
-| Order database | The authoritative store of orders, outbox rows and workflow state | Checkout team |
-| Event broker | Delivers events at least once | Platform team |
-| Inventory service | Reserves and releases stock | Inventory team |
-| Payments service | Records each attempt, calls the provider, publishes the outcome | Payments team |
-| Notification service | Sends order notices | Customer communications |
+| Building block | Responsibility | Interfaces | Owner |
+| :--- | :--- | :--- | :--- |
+| Checkout API | Validates PlaceOrder and its client idempotency key; returns the acknowledgment | Public API in; PlaceOrder (gRPC) out | Checkout team |
+| Order service | Writes the order as ACCEPTED with its outbox row; runs the order workflow; owns reconciliation scheduling | PlaceOrder in; SQL to the order database; events in and out | Checkout team |
+| Order database | The authoritative store of orders, outbox rows, inbox entries and workflow state | SQL | Checkout team |
+| Event broker | Delivers events and commands at least once, with a dead-letter queue per subscription | AMQP | Platform team |
+| Inventory service | Reserves and releases stock; publishes `StockReserved` or `StockUnavailable` | Events in and out | Inventory team |
+| Payments service | Records each attempt, calls the provider, publishes the outcome; answers reconciliation queries | Events in and out; PAYMENT-AUTH-v1 out | Payments team |
+| Notification service | Sends order notices once per order state | Events in; Notification API out | Customer communications |
+
+Every container that changes state on a message keeps an inbox in its own database, written in the same transaction as the state change. That rule, not the broker, is what makes duplicate delivery harmless.
 
 ## Level 2: Order service {#sec-building_blocks_level_2}
 
@@ -192,9 +249,20 @@ relations:
   - {from: recon, to: workflow, label: "Resolves unknown"}
 ```
 
+| Component | Responsibility | Notes |
+| :--- | :--- | :--- |
+| Order endpoint | Accepts PlaceOrder; looks up the client idempotency key; returns the existing order for a repeated key | A repeated key with a different payload is rejected with a conflict. |
+| Order repository | Writes the order, its lines and the `OrderAccepted` outbox row in one transaction | The only component that writes orders. |
+| Outbox relay | Polls unpublished outbox rows in commit order, publishes them, marks them published | Publishes at least once; a crash after publish and before marking produces a duplicate, which inboxes suppress. |
+| Order workflow | The saga orchestrator: reserves stock, authorizes payment, confirms, rejects or compensates | Its state is a row per order in the order database, so a restart resumes every workflow. |
+| Inbox | Records processed message identifiers before the workflow acts on them | Same transaction as the workflow's state change. |
+| Reconciliation | Every 5 minutes, asks Payments to query the provider for orders in PAYMENT_PENDING [@checkout-assumptions] | Never starts a new payment attempt; only records the provider's answer. |
+
+The endpoint and the workflow are separate on purpose. The endpoint's transaction is short and bounded (one order, one outbox row); the workflow's work is long and depends on other services. Keeping them apart is what lets acknowledgment latency stay independent of payment.
+
 # Runtime View {#sec-runtime_view}
 
-Two scenarios matter most: the order that is paid, and the payment whose outcome is unknown.
+Four scenarios matter most: the order that is paid, the payment whose outcome is unknown, the broker that is down, and the payment that is declined.
 
 ## Scenario 1: Order and payment {#sec-runtime_order}
 
@@ -218,6 +286,13 @@ messages:
   - {from: provider, to: payments, label: "AUTHORIZED", kind: reply}
   - {from: payments, to: orders, label: "PaymentAuthorized: order CONFIRMED", kind: async}
 ```
+
+1. The Checkout API validates the request and forwards PlaceOrder with the client's idempotency key.
+2. The Order service commits the order as ACCEPTED and an `OrderAccepted` outbox row in one transaction, then returns the order identifier. This is the acknowledgment; its latency is the API plus one database transaction.
+3. The relay publishes `OrderAccepted`. The workflow asks Inventory to reserve stock and waits for `StockReserved`.
+4. The workflow sets the order to PAYMENT_PENDING, creates a `payment_attempt_id` and sends `AuthorizePayment`.
+5. Payments records the attempt, calls the provider with `payment_attempt_id` as idempotency key, records the provider reference and publishes `PaymentAuthorized`.
+6. The workflow confirms the order; Notification tells the customer.
 
 ## Scenario 2: Provider timeout {#sec-runtime_timeout}
 
@@ -243,16 +318,42 @@ messages:
   - {from: recon, to: orders, label: "Resolved outcome", kind: async}
 ```
 
-| Failure | Behaviour |
-| :--- | :--- |
-| Broker unavailable | Committed outbox rows accumulate; checkout keeps acknowledging durable orders until storage or backlog limits are reached, then sheds load. |
-| Relay crash after publish | Duplicate events are expected and suppressed by consumer inboxes. |
-| Payment declined | The reservation is released and the order becomes REJECTED. |
-| Failure after authorization | The authorization is voided as a new business action, or refunded if funds were captured; neither is a distributed rollback. |
+The provider call has a 3-second client timeout [@checkout-assumptions]. When it expires, Payments records the attempt as UNKNOWN and publishes that outcome; it does not retry the authorization, because a retry with a new key could charge twice and a retry with the same key only helps if the provider is answering. Reconciliation runs every 5 minutes and asks for the status of each UNKNOWN attempt by its `payment_attempt_id` [@checkout-assumptions]. The answer resolves the order as in scenario 1 (authorized) or scenario 4 (declined). If the provider does not know the attempt, it was never received, and the workflow may start a new attempt with a new `payment_attempt_id`. The target is that 99% of pending orders are resolved within one hour [@checkout-assumptions].
+
+## Scenario 3: Broker outage {#sec-runtime_broker}
+
+The broker is unreachable for some minutes during a peak. This is the failure path that durability and recoverability are ranked for.
+
+1. PlaceOrder continues: the Order service commits the order and its outbox row and acknowledges the customer. The acknowledgment does not depend on the broker.
+2. The relay cannot publish. Unpublished outbox rows accumulate; the age of the oldest row rises and its alert fires at 30 seconds [@checkout-assumptions].
+3. Workflows that wait for events stay where they are; nothing is lost, because their state is in the order database.
+4. If the backlog approaches the order database's storage or the agreed limit, the Checkout API sheds load with a retryable error instead of acknowledging orders it might not be able to process [@checkout-handbook-a1].
+5. When the broker returns, the relay publishes the backlog in commit order. Some events may be published twice if the relay crashed mid-batch; inboxes suppress them.
+6. Operations watch the outbox age fall to its normal level before declaring the incident over.
+
+## Scenario 4: Payment declined {#sec-runtime_declined}
+
+1. The provider answers DECLINED; Payments publishes `PaymentDeclined`.
+2. The workflow sends `ReleaseStock`; Inventory releases the reservation and publishes `StockReleased`.
+3. The workflow sets the order to REJECTED; Notification tells the customer that payment failed and how to try again.
+
+## Failure behaviour {#sec-runtime_failures}
+
+| Failure | Behaviour | Detected by |
+| :--- | :--- | :--- |
+| Broker unavailable | Committed outbox rows accumulate; checkout keeps acknowledging durable orders until storage or backlog limits are reached, then sheds load [@checkout-handbook-a1]. | Outbox age alert |
+| Relay crash after publish | Duplicate events are expected and suppressed by consumer inboxes [@checkout-handbook-a1]. | Duplicate-suppression counter |
+| Provider timeout | The outcome is UNKNOWN; the order stays PAYMENT_PENDING; reconciliation queries status before any new attempt. | Reconciliation backlog |
+| Provider timeout after a successful charge | Reconciliation finds the authorization and confirms the order; no second charge. | Reconciliation result log |
+| Payment declined | The reservation is released and the order becomes REJECTED [@checkout-handbook-a1]. | Order state metrics |
+| Stock unavailable | The order becomes REJECTED before any payment attempt [@checkout-handbook-10-7]. | Order state metrics |
+| Failure after authorization | The authorization is voided as a new business action, or refunded if funds were captured; neither is a distributed rollback [@checkout-handbook-a1]. | Compensation counter |
+| Poison message | After the retry budget, the message goes to the dead-letter queue and an alert names the subscription. | Dead-letter alert |
+| Order database failover | Writes pause during failover; the API returns a retryable error; no committed order is lost. | Database health alert |
 
 # Deployment View {#sec-deployment_view}
 
-The handbook leaves cloud products open; this section shows one placement.
+The handbook leaves cloud products open; this section shows one placement and the rules that would hold on any cloud.
 
 ## Infrastructure Level 1 {#sec-infrastructure_level_1}
 
@@ -283,67 +384,156 @@ relations:
   - {from: nat, to: provider, label: "Authorize", technology: "HTTPS 443 mTLS"}
 ```
 
+| Building block | Runs on | Scaling and redundancy |
+| :--- | :--- | :--- |
+| Checkout API | Azure Kubernetes Service | Horizontal, on request rate; spread across availability zones |
+| Order service, workflow and relay | Azure Kubernetes Service | Endpoint scales on request rate; one active relay per outbox partition |
+| Inventory, Payments, Notification | Azure Kubernetes Service | Scale on queue length |
+| Order database | Azure Database for PostgreSQL | Zone-redundant standby with synchronous replication |
+| Event broker | Azure Service Bus, premium tier | Zone-redundant |
+| Egress to the provider | NAT gateway | Fixed public addresses on the provider's allow-list |
+
 ## Infrastructure Level 2 {#sec-infrastructure_level_2}
 
-The provider allows calls only from known egress addresses, so every provider call leaves through the NAT gateway. The order database runs with a zone-redundant standby; the broker uses its premium tier for zone redundancy.
+The provider allows calls only from known egress addresses, so every provider call leaves through the NAT gateway. The order database runs with a zone-redundant standby; the broker uses its premium tier for zone redundancy. Orders and payments are tier 0, with a recovery time objective of 15 minutes and a recovery point objective of 1 minute [@checkout-assumptions]; the zone-redundant database meets both for a zone failure, and a region failure is handled by the recovery plan, outside this document.
+
+| Environment | Purpose | Differences from production |
+| :--- | :--- | :--- |
+| Development | Team builds and contract tests | Provider sandbox; single zone |
+| Test | Integration and failure-injection tests | Provider sandbox; broker and relay faults injected |
+| Performance | Load tests at peak rate | Production sizing; provider simulator with configurable latency and timeouts |
+| Production | Live traffic | Real provider; zone-redundant |
+
+The performance environment uses a provider simulator, because the real provider's sandbox cannot be driven at 500 authorizations per second and cannot be made to time out on demand.
 
 # Cross-cutting Concepts {#sec-cross_cutting_concepts}
 
-Three concepts run through every building block: idempotency, observability and contracts.
+Seven concepts run through every building block. Each names the mechanism, not only the intent.
+
+## Order states {#sec-concept_order_states}
+
+| State | Meaning | Next states |
+| :--- | :--- | :--- |
+| ACCEPTED | Durable and acknowledged; stock not yet reserved | PAYMENT_PENDING, REJECTED |
+| PAYMENT_PENDING | Stock reserved; payment requested or its outcome unknown | CONFIRMED, REJECTED |
+| CONFIRMED | Payment authorized; handed to fulfilment | CANCELLED |
+| REJECTED | Stock unavailable or payment declined; nothing charged | (final) |
+| CANCELLED | Could not proceed after authorization; voided or refunded | (final) |
+
+Only the order workflow changes the state, and each change is one transaction together with its inbox entry and, where an event follows, its outbox row.
+
+## Consistency {#sec-concept_consistency}
+
+The platform has three consistency boundaries: Order, Inventory and Payments [@checkout-handbook-a1]. Inside each, a local transaction keeps state, inbox and outbox together. Across them, the order workflow is a saga: each step is a local transaction, and a failure is answered by a compensating action (release stock, void an authorization), not by a rollback. The order database is the only source of truth for an order's state; other services hold their own facts about it, keyed by order identifier.
 
 ## Idempotency {#sec-concept_idempotency}
 
-The client idempotency key protects PlaceOrder. Every consumer keeps an inbox, recorded in the same transaction as its local state change. Payments sends `payment_attempt_id` as the provider's idempotency key [@checkout-handbook-a4].
+Idempotency is applied at three points:
+
+- **The public API.** The client idempotency key protects PlaceOrder. A repeated key with the same payload returns the original order; with a different payload it is rejected.
+- **Every consumer.** Every consumer keeps an inbox, recorded in the same transaction as its local state change, and ignores a message it has already processed.
+- **The provider.** Payments sends `payment_attempt_id` as the provider's idempotency key [@checkout-handbook-a4]. A repeated key with a conflicting payload is rejected or escalated per the provider contract.
+
+## Error handling and retries {#sec-concept_errors}
+
+Transient errors on internal calls are retried with exponential backoff and jitter. Messages are redelivered by the broker up to a retry budget, then moved to a dead-letter queue with an alert [@checkout-assumptions]. The provider authorization is the one call that is never retried blindly: its timeout leads to a status query, not a second call. Errors returned to customers distinguish "try again" (load shedding, failover) from "this order failed" (declined, out of stock).
+
+## Security {#sec-concept_security}
+
+Card numbers are entered in the provider's hosted fields and never reach the platform [@checkout-assumptions]; the platform handles the provider's token and reference only. Provider calls use mutual TLS with a client certificate held in a managed key store and rotated every 90 days without downtime [@checkout-assumptions]. Service-to-service calls inside the cluster are authenticated. Payment card data is never logged [@checkout-handbook-a4]. The threat model lists the threats per element and the controls that answer them.
 
 ## Observability {#sec-concept_observability}
 
-Every request carries `traceparent` and a non-sensitive correlation identifier; payment card data is never logged [@checkout-handbook-a4]. Operations watch queue age, stuck workflows, duplicate suppression, reconciliation backlog and p99 acknowledgment latency [@checkout-handbook-a1].
+Every request carries `traceparent` and a non-sensitive correlation identifier; payment card data is never logged [@checkout-handbook-a4]. Operations watch the signals the handbook's verification plan names [@checkout-handbook-a1]:
+
+| Signal | Alert when | Owner |
+| :--- | :--- | :--- |
+| p99 acknowledgment latency | Above 2 seconds for 5 minutes at peak | Checkout team |
+| Outbox age (oldest unpublished row) | Above 30 seconds [@checkout-assumptions] | Checkout team |
+| Queue age per subscription | Rising for 10 minutes | Owning team |
+| Stuck workflows | Any order in one state longer than its expected time | Checkout team |
+| Duplicate suppression rate | A sudden rise (a relay or broker fault) | Platform team |
+| Reconciliation backlog | Pending orders older than one hour [@checkout-assumptions] | Payments team |
+| Dead-letter queue depth | Any message | Owning team |
 
 ## Interface contracts {#sec-interface}
 
-The contract with the provider is PAYMENT-AUTH-v1, specified in the case's interface specification. Breaking changes need a new major version and an agreed migration window.
+The contract with the provider is PAYMENT-AUTH-v1, specified in the case's interface specification. Backward-compatible changes must pass consumer contract tests; breaking changes need a new major version and an agreed migration window [@checkout-handbook-a4]. Event schemas between the platform's services follow the same rule and are tested in each consumer's build.
 
 # Architecture Decisions {#sec-architecture_decisions}
 
+The decisions below shaped the platform. Each record lists the options considered, the consequences accepted and the trigger that would reopen it.
+
 <!-- adr-index -->
+
+- **ADR-021, transactional outbox.** Chosen because a direct dual write can lose an event when the process dies between the database commit and the publish; the outbox makes the order and its event one commit.
+- **ADR-022, asynchronous payment.** Chosen because the provider's slowest calls would break the 2-second acknowledgment at peak, and because the product accepts a pending state; it is reversed if a channel needs an immediate final answer.
 
 # Quality Requirements {#sec-quality_requirements}
 
-The quality goals of section 1, with how each is measured.
+The quality goals of section 1, refined into a quality tree and into scenarios that a test or a drill can check.
 
 ## Quality Requirements Overview {#sec-quality_requirements_overview}
 
-| Quality | Requirement | Measured by |
+The quality tree refines each goal into scenarios and names the decision each one tests.
+
+| Quality | Scenarios | Decision tested |
 | :--- | :--- | :--- |
-| Durability | No acknowledged order lost | Relay crash tests before and after publish |
-| Correctness | No duplicate charge | Duplicate and reordered event tests, checked against the provider's records |
-| Performance | p99 acknowledgment within 2 seconds at 500 submissions per second [@checkout-handbook-a1] | Load test at peak rate |
-| Recovery | Orders and payments: RTO 15 min, RPO 1 min (illustrative) | Failover drill of the order database |
+| Durability | QS-1 broker outage; QS-2 order database failover | ADR-021; deployment view |
+| Correctness | QS-3 provider timeout after a charge; QS-4 duplicated and reordered events | ADR-022; ADR-021 |
+| Performance | QS-5 peak rate; QS-6 provider degradation | ADR-022 |
+| Recoverability | QS-7 relay crash at any point | ADR-021 |
+| Operability | QS-8 poison message | Error handling (@sec-concept_errors) |
 
 ## Quality Scenarios {#sec-quality_scenarios}
 
-| Scenario | Stimulus | Expected response |
-| :--- | :--- | :--- |
-| Broker outage | The broker is unreachable | Orders are still acknowledged; outbox rows wait and drain later |
-| Provider timeout after a successful charge | The provider charges but the answer is lost | The order stays PAYMENT_PENDING; reconciliation finds the charge; no second attempt |
-| Poison message | A consumer cannot process an event | The event goes to the dead-letter path with an alert |
+| ID | Source | Stimulus | Environment | Artifact | Response | Response measure |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| QS-1 | Infrastructure | The broker is unreachable | Peak load | Order service, relay | Orders are acknowledged; outbox rows wait and drain when the broker returns | Zero acknowledged orders lost; backlog drained after recovery |
+| QS-2 | Infrastructure | The primary order database fails | Peak load | Order database | Writes pause, the standby takes over, the API returns retryable errors meanwhile | No committed order lost; RTO 15 min, RPO 1 min [@checkout-assumptions] |
+| QS-3 | Provider | The provider charges but the answer is lost | Normal operation | Payments, reconciliation | The order stays PAYMENT_PENDING; reconciliation finds the authorization | One charge per `payment_attempt_id`, checked against the provider's records |
+| QS-4 | Broker | An event is delivered twice and out of order | Normal operation | Every consumer | The inbox suppresses the duplicate; state does not move backwards | Zero duplicate effects in the duplicate-injection test |
+| QS-5 | Customers | 500 order submissions per second | Peak load | Checkout API, Order service | Orders are acknowledged | p99 acknowledgment 2 seconds or less [@checkout-handbook-a1] |
+| QS-6 | Provider | Provider p95 rises tenfold for 40 minutes | Peak load | Checkout API | Acknowledgment latency is unaffected; payment outcomes are delayed | p99 acknowledgment stays within 2 seconds |
+| QS-7 | Infrastructure | The relay crashes before, during or after a publish | Normal operation | Outbox relay | The restarted relay republishes unmarked rows | Zero committed events lost; duplicates suppressed |
+| QS-8 | Software | A consumer cannot process a message | Normal operation | Broker, consumers | After the retry budget the message goes to the dead-letter queue with an alert | Alert names the subscription within 5 minutes; other messages keep flowing |
+
+Each scenario maps to a test in the verification plan: duplicate and reordered events, relay crash windows, provider timeout after a successful charge, delayed provider callbacks, inventory failure, poison messages, key rotation and regional failover [@checkout-handbook-a1]. Invariants are validated against the provider's records, not only local counters.
 
 # Risks and Technical Debts {#sec-risks_and_technical_debt}
 
-| Risk | Mitigation |
-| :--- | :--- |
-| Reconciliation backlog grows during a long provider incident | Monitor the backlog and agree a manual review path with the provider |
-| Outbox age exceeds its objective at high volume | ADR-021's review trigger: reconsider change data capture |
-| The product stops accepting a pending payment state | ADR-022 lists this as the condition that reverses the decision |
+| ID | Risk | Owner | Likelihood | Impact | Response | Trigger |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| R-1 | The reconciliation backlog grows during a long provider incident | Payments team lead | Medium | High | Mitigate: backlog alert; a manual review path agreed with the provider | Pending orders older than one hour |
+| R-2 | Outbox age exceeds its objective at high volume | Order service team lead | Medium | Medium | Mitigate: ADR-021's review trigger; reconsider change data capture | Outbox age above 30 seconds for a sustained period |
+| R-3 | The product stops accepting a pending payment state | Chief digital officer | Low | High | Accept: ADR-022 names this as the condition that reverses the decision | A channel requires an immediate final answer |
+| R-4 | Customers misread "payment pending" and order again | Customer service lead | Medium | Medium | Mitigate: agreed wording; the client idempotency key prevents a duplicate from a retry, not from a new order | Rise in contact-centre calls about pending orders |
+| R-5 | The provider's status query is slower or less complete than its contract says | Payments team lead | Low | High | Mitigate: contract tests against the provider sandbox; escalation path in PAYMENT-AUTH-v1 | Status queries failing or timing out |
+| R-6 | Load shedding during a broker outage rejects orders at peak | Head of engineering | Low | Medium | Accept: durability ranks above performance; size outbox headroom for the longest expected outage | Shedding triggered in production |
+
+| Technical debt | Why it was accepted | Plan |
+| :--- | :--- | :--- |
+| Polling relay instead of change data capture | Simpler to build and operate within the budget | Review after 90 days of production telemetry [@checkout-handbook-a5] |
+| Provider simulator maintained by the Payments team | The real sandbox cannot be load-tested | Replace if the provider offers a performance sandbox |
 
 # Glossary {#sec-glossary}
 
 | Term | Meaning |
 | :--- | :--- |
-| Outbox | A table written in the same transaction as the business change, from which events are published |
+| Acknowledgment | The response to PlaceOrder, sent after the order is durable |
+| Compensation | A new business action that undoes an earlier step, such as releasing stock or voiding an authorization |
+| Dead-letter queue | Where the broker moves a message that failed its retry budget |
+| Idempotency key | A value that makes a repeated request have the effect of one request |
 | Inbox | A record of processed message identifiers that suppresses duplicates |
-| PAYMENT_PENDING | The order state while the payment outcome is not yet known |
+| Outbox | A table written in the same transaction as the business change, from which events are published |
+| Outbox relay | The process that publishes outbox rows to the broker and marks them published |
+| `payment_attempt_id` | The identifier of one payment attempt; the provider's idempotency key |
+| PAYMENT_PENDING | The order state while payment is requested or its outcome is not yet known |
+| PAYMENT-AUTH-v1 | The interface between the Payments service and the payment provider |
+| Reconciliation | The job that asks the provider for the outcome of attempts whose result is unknown |
 | Saga | A sequence of local transactions coordinated by a workflow, with compensations instead of rollback |
+| UNKNOWN | The outcome of a provider call that timed out; neither authorized nor declined |
+| Void | Cancelling an authorization before funds are captured |
 
 # Annexes {#sec-annexes}
 
@@ -357,7 +547,7 @@ Each view in this document follows a viewpoint that states which concerns from @
 | :--- | :--- | :--- | :--- | :--- |
 | Context | Who places orders, which external provider is called, what is in scope | Customer, payments team | C4 system context | @sec-context_and_scope |
 | Building blocks | Who owns each step of an order and each provider call | Payments team, operations | C4 containers and components | @sec-building_block_view |
-| Runtime | Acknowledgment, payment outcome, timeout and reconciliation | Customer, payments team, operations | Sequence diagrams | @sec-runtime_view |
+| Runtime | Acknowledgment, payment outcome, timeout, broker outage and reconciliation | Customer, payments team, operations | Sequence diagrams and step lists | @sec-runtime_view |
 | Deployment | Where the services run, how they reach the provider, what operations can see | Operations, security engineering | Deployment diagram | @sec-deployment_view |
 
 Correspondence rules between the views:
