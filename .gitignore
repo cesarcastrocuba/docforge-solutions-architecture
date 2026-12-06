@@ -14,3 +14,6 @@ cases/**/md/
 cases/**/qmd/
 cases/**/previews/
 cases/**/.build.json
+
+/.quarto/
+**/*.quarto_ipynb
