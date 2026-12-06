@@ -56,7 +56,7 @@ Chosen option: "Asynchronous workflow orchestrated by the Order service", becaus
 
 The decision rests on a product assumption: customers accept a short "payment pending" state. Product management and customer service agreed to it at the design review; the wording shown to customers is theirs.
 
-### Consequences {#sec-consequences}
+## Consequences {#sec-consequences}
 
 - Good, because customer latency no longer depends on the provider; the acknowledgment budget holds during provider degradation.
 - Good, because every state transition has one owner, the order workflow, with durable state, so a restart resumes every order where it was.
@@ -66,7 +66,7 @@ The decision rests on a product assumption: customers accept a short "payment pe
 - Bad, because the Order service owns more logic (the saga and its compensations), which concentrates change in one team.
 - Neutral, because the payment result reaches the customer by notification rather than in the checkout response; the storefront must show the order status page.
 
-### Confirmation {#sec-confirmation}
+## Confirmation {#sec-confirmation}
 
 The readiness review runs these tests before go-live, and invariants are validated against the provider's records, not only local counters [@checkout-handbook-a1]:
 
@@ -84,26 +84,26 @@ This decision is reversed if the product stops accepting a pending payment state
 
 # Pros and Cons of the Options {#sec-pros_and_cons}
 
-### Synchronous payment inside the checkout request
+## Synchronous payment inside the checkout request
 
 - Good, because the workflow is simpler and the customer gets a final answer at once.
 - Good, because no pending state has to be explained.
 - Bad, because it couples customer latency and availability to the provider and cannot meet the 2-second budget during provider degradation [@checkout-handbook-a1].
 - Bad, because a timeout inside the request leaves the customer and the platform unsure of the outcome, which invites the retries that caused the last peak's double charges.
 
-### Two-phase commit across order, inventory and payment
+## Two-phase commit across order, inventory and payment
 
 - Good, because, where it works, all three changes commit or none does.
 - Bad, because two-phase commit is generally unavailable and unsuitable across an external provider [@checkout-handbook-a1]; the provider offers no prepare phase.
 - Bad, because a coordinator failure blocks every participant holding locks, at peak.
 
-### Asynchronous workflow orchestrated by the Order service
+## Asynchronous workflow orchestrated by the Order service
 
 - Good, because acceptance and payment fail independently.
 - Good, because the saga's state and compensations are in one place that operations can query.
 - Bad, because it needs a pending state, a reconciliation job and compensations instead of rollback.
 
-### Asynchronous choreography between the services
+## Asynchronous choreography between the services
 
 - Good, because no central component; each service reacts to the events it cares about.
 - Good, because it has the same latency benefit as the orchestrated workflow.

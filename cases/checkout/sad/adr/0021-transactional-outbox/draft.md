@@ -58,7 +58,7 @@ Chosen option: "Transactional outbox with polling relay", because it writes busi
 
 Status: accepted; review after 90 days of production telemetry [@checkout-handbook-a5].
 
-### Consequences {#sec-consequences}
+## Consequences {#sec-consequences}
 
 - Good, because no committed event is lost across relay crash points: the outbox row exists if and only if the order does.
 - Good, because checkout keeps acknowledging durable orders while the broker is down; outbox rows wait and drain later.
@@ -68,7 +68,7 @@ Status: accepted; review after 90 days of production telemetry [@checkout-handbo
 - Bad, because polling adds read load on the order database and a publication delay of up to one polling interval.
 - Neutral, because published rows must be purged on a schedule; the retention of published rows is an operational setting, not part of the design.
 
-### Confirmation {#sec-confirmation}
+## Confirmation {#sec-confirmation}
 
 Acceptance: no committed event lost across relay crash points, and stable business outcomes under duplicate delivery [@checkout-handbook-a5]. Before go-live, the readiness review runs these tests in the test environment:
 
@@ -85,7 +85,7 @@ Review trigger: outbox age persistently exceeds its objective, or event volume m
 
 # Pros and Cons of the Options {#sec-pros_and_cons}
 
-### Commit to the database, then publish to the broker
+## Commit to the database, then publish to the broker
 
 The commerce suite works this way today.
 
@@ -95,7 +95,7 @@ The commerce suite works this way today.
 - Bad, because a retry after a lost broker acknowledgment duplicates the event, so consumers still need inboxes.
 - Bad, because checkout cannot acknowledge an order while the broker is down without accepting that its event may never be published.
 
-### Transactional outbox with polling relay
+## Transactional outbox with polling relay
 
 - Good, because the order and its event commit or fail together.
 - Good, because the relay is ordinary application code the team already operates.
@@ -103,7 +103,7 @@ The commerce suite works this way today.
 - Bad, because polling adds database load and some publication delay.
 - Bad, because the relay is a new process to monitor, with its own failure modes.
 
-### Outbox relayed by change data capture
+## Outbox relayed by change data capture
 
 - Good, because publication delay and polling load are lower at high volume.
 - Good, because the application only writes the outbox row; no relay code to maintain.
