@@ -55,7 +55,7 @@ In order of weight:
 
 Chosen option: "Consolidate on Azure, choosing the option per workload", because it is the only option that meets the group driver and also removes the operating burden. The API, the database, the documents and the batch are replatformed to managed services; the front end, which holds no state, is rehosted; the reporting server is retired, because the group's reporting service replaces it. The handbook asks for exactly this: an option per workload rather than one answer for the whole estate [@cloudmig-handbook-18-1-1].
 
-### Consequences {#sec-consequences}
+## Consequences {#sec-consequences}
 
 - Good, because the group runs one cloud, and the claims service gets one exit plan, which DORA requires, instead of one per provider.
 - Good, because managed services remove the patching and failover work of the database and the API.
@@ -63,7 +63,7 @@ Chosen option: "Consolidate on Azure, choosing the option per workload", because
 - Bad, because both estates run for six months, and every month of delay adds the AWS bill.
 - Neutral, because the managed services deepen the dependency on Azure; the exit plan keeps the data in open formats and tests a restore outside Azure once a year.
 
-### Confirmation {#sec-confirmation}
+## Confirmation {#sec-confirmation}
 
 The decision is confirmed when wave 3 is accepted and the AWS account is closed, at the end of June 2027. Along the way it is checked against measurable evidence:
 
@@ -80,7 +80,7 @@ Review trigger: the group's cloud strategy changes, or the Azure run cost measur
 
 # Pros and Cons of the Options {#sec-pros_and_cons}
 
-### Stay on AWS
+## Stay on AWS
 
 Keep the claims service where it runs, and keep a second cloud in the group.
 
@@ -88,7 +88,7 @@ Keep the claims service where it runs, and keep a second cloud in the group.
 - Bad, because the group keeps two providers, two operating models and two exit plans.
 - Bad, because the virtual machines keep their operating burden.
 
-### Rehost every workload on Azure
+## Rehost every workload on Azure
 
 Move the virtual machines as they are ("lift and shift").
 
@@ -96,7 +96,7 @@ Move the virtual machines as they are ("lift and shift").
 - Bad, because the constraints travel with the code: the database and the API keep their patching and failover work.
 - Bad, because the reporting server would move too, although nothing in the group needs it.
 
-### Consolidate on Azure, choosing the option per workload
+## Consolidate on Azure, choosing the option per workload
 
 Replatform four workloads, rehost the front end, retire the reporting server.
 
@@ -105,7 +105,7 @@ Replatform four workloads, rehost the front end, retire the reporting server.
 - Bad, because replatforming takes more effort than rehosting, about 2,000 hours [@cloudmig-assumptions].
 - Bad, because managed services deepen the dependency on one provider, which the exit plan must offset.
 
-### Rebuild the claims service cloud-native on Azure
+## Rebuild the claims service cloud-native on Azure
 
 Rewrite the service on Azure-native components, for example functions and a document database, and replace it in one release.
 
