@@ -8,9 +8,9 @@ package.
 [DocForge's own site](https://cesarcastrocuba.github.io/docforge/) shows one invented sample per document type. This
 repository goes further: each case is a whole scenario, from the problem and
 its forces to the decisions, the views, the stack of the design and the
-documents that record them. The repository is listed in the
-[DocForge Hub](https://cesarcastrocuba.github.io/docforge-hub/) under
-Architecture.
+documents that record them. DocForge's
+[Examples](https://cesarcastrocuba.github.io/docforge/examples.html) page lists
+it as the Architecture examples.
 
 ## Cases
 
