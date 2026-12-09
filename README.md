@@ -98,6 +98,13 @@ also as PPTX. Every diagram is exported as SVG, PNG, PDF, Mermaid and the
 DocForge YAML. All of them can be downloaded from the site and from each
 release.
 
+## Releasing
+
+A release is a tag `vX.Y.Z`. Push the tag, or start the `Release` workflow by
+hand on `main` with the tag as input: when the tag does not exist yet, the
+workflow creates it on that commit. Either way it builds every document,
+attaches the downloads to the GitHub release and deploys the site.
+
 ## Licence
 
 The documents and diagrams are under CC BY-SA 4.0 (`LICENSE`); the build files

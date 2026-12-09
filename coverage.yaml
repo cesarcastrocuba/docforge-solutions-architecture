@@ -1,3 +1,7 @@
 # Items a later batch of cases will cover. Remove an item when its case lands:
 # `docforge site coverage .` fails while a covered item stays listed.
-pending: {}
+# The types and diagrams below arrived with DocForge 0.5.0 (software and
+# enterprise architecture); no solutions architecture case uses them yet.
+pending:
+  document_types: [domain-model, quality-scenarios, gap-analysis, value-stream, tech-debt-register, tech-standards, business-case, api-guidelines, operating-model]
+  diagram_types: [context-map, layered-view, value-stream, class-diagram, er-diagram, state-machine, module-dependencies]
