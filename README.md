@@ -105,6 +105,14 @@ hand on `main` with the tag as input: when the tag does not exist yet, the
 workflow creates it on that commit. Either way it builds every document,
 attaches the downloads to the GitHub release and deploys the site.
 
+## Reading on GitHub
+
+The [`read` branch](https://github.com/cesarcastrocuba/docforge-solutions-architecture/tree/read) has every
+document as Markdown with its diagrams, so a case can be read on github.com
+without the site. Each release replaces it: the `Release` workflow runs
+`.github/scripts/read_edition.py` on DocForge's Markdown exports and pushes the
+result. Edit the sources on `main`, never the `read` branch.
+
 ## Licence
 
 The documents and diagrams are under CC BY-SA 4.0 (`LICENSE`); the build files
