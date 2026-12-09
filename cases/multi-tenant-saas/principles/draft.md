@@ -38,7 +38,7 @@ Each statement is a rule a design review can test; the rationale names the risk 
 
 # Principles {#sec-principles}
 
-The principles condense the handbook's guidance on multi-tenant architecture [@mtsaas-handbook-11-7] into rules for this product. The table is generated from the data file, so every document quotes the same wording.
+The principles condense the handbook's guidance on multi-tenant architecture [@mtsaas-handbook-11-7] into rules for this product. The principles below are generated from the data file and grouped by TOGAF domain (business, data, application, technology), so every document quotes the same wording.
 
 <!-- principles -->
 

@@ -28,7 +28,7 @@ An ERP that cannot change, and a store that cannot wait
 ---
 
 <!-- layout: cards -->
-Kicker: 1 · Constraints
+Kicker: Constraints
 # The ERP stays, so its limits must not reach the customer
 
 ## The ERP
@@ -55,7 +55,7 @@ One door to the ERP
 ---
 
 <!-- layout: content -->
-Kicker: 2 · Orders
+Kicker: Orders
 # Orders are accepted first and written to the ERP later
 
 ```diagram
@@ -93,7 +93,7 @@ One platform for partners
 ---
 
 <!-- layout: content -->
-Kicker: 3 · Partners
+Kicker: Partners
 # Partner documents never block each other
 
 ```diagram
@@ -128,7 +128,7 @@ Four plateaus, a parallel period, and an exit plan
 ---
 
 <!-- layout: cards -->
-Kicker: 4 · Rollout
+Kicker: Rollout
 # Nothing goes live before reconciliation is quiet
 
 ## Plateaus
@@ -148,7 +148,7 @@ The tests are the handbook's verification list for A.6. Dates are illustrative.
 ---
 
 <!-- layout: comparison -->
-Kicker: 4 · Trade-offs
+Kicker: Trade-offs
 # The iPaaS buys speed and costs some freedom
 
 | Aspect | What we gain | What we accept | How we limit it |
@@ -171,7 +171,7 @@ Four conditions before go-live, three approvals today
 ---
 
 <!-- layout: cards -->
-Kicker: 5 · Review
+Kicker: Review
 # The review approved the design on four conditions
 
 ## ERP protected
@@ -194,7 +194,7 @@ Eleven findings in all; these four gate online orders. The architecture contract
 ---
 
 <!-- layout: cards -->
-Kicker: 5 · Decision
+Kicker: Decision
 # We ask the board for three approvals today
 
 ## The plan

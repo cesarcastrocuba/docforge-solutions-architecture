@@ -27,7 +27,7 @@ Not one answer for the whole product
 ---
 
 <!-- layout: comparison -->
-Kicker: 1 · Tenancy model
+Kicker: Tenancy model
 # Regulated tenants get their own data; everyone shares the compute
 
 | Layer | Standard and Business | Regulated |
@@ -45,7 +45,7 @@ Tiers and the split are illustrative; the RFC records the full table and the quo
 ---
 
 <!-- layout: cards -->
-Kicker: 1 · What makes pooling safe
+Kicker: What makes pooling safe
 # A pool is only as safe as its least careful query
 
 ## Verified context
@@ -70,7 +70,7 @@ Case work is mature; tenant lifecycle is not
 
 <!-- layout: content -->
 <!-- condensed: omit -->
-Kicker: 2 · Capability maturity
+Kicker: Capability maturity
 # Tenant lifecycle and single-tenant restore are the gaps
 
 ```diagram
@@ -110,7 +110,7 @@ Rings, from internal to regulated
 ---
 
 <!-- layout: content -->
-Kicker: 3 · Release rings
+Kicker: Release rings
 # A release reaches the regulated stamps last
 
 ```diagram
@@ -139,7 +139,7 @@ Three phases next year, approved one at a time
 ---
 
 <!-- layout: cards -->
-Kicker: 4 · Phases
+Kicker: Phases
 # Each phase leaves the product in a state it can stay in
 
 ## 1 Foundations

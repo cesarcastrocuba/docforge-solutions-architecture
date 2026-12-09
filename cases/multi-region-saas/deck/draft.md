@@ -27,7 +27,7 @@ Regulated tenants, residency and recovery commitments
 ---
 
 <!-- layout: cards -->
-Kicker: 1 · Requirements
+Kicker: Requirements
 # Three commitments shape the design
 
 ## Recovery
@@ -55,7 +55,7 @@ One model, a strategy per capability
 
 <!-- layout: content -->
 <!-- condensed: omit -->
-Kicker: 2 · Regions
+Kicker: Regions
 # A warm standby protects EU records; backups protect the rest
 
 ```diagram
@@ -78,7 +78,7 @@ The same model draws every view in the reference architecture and the BCDR plan.
 ---
 
 <!-- layout: comparison -->
-Kicker: 2 · Strategy per capability
+Kicker: Strategy per capability
 # Each capability gets the cheapest strategy that meets its tier
 
 | Capability | Strategy | Recovery time | Data loss |
@@ -96,7 +96,7 @@ The ranges are the handbook's typical values for each strategy; the plan's own o
 ---
 
 <!-- layout: comparison -->
-Kicker: 2 · Standby decision
+Kicker: Standby decision
 # Warm standby, not active-active, for EU records
 
 | Criterion | Warm standby | Active-active |
@@ -120,7 +120,7 @@ Backups never restored are unverified recovery plans
 ---
 
 <!-- layout: cards -->
-Kicker: 3 · Drills
+Kicker: Drills
 # EU failover passes; the UK restore needs work
 
 ## EU regional failover
@@ -147,7 +147,7 @@ A budget for the standby, and drills as planned work
 ---
 
 <!-- layout: cards -->
-Kicker: 4 · Decision
+Kicker: Decision
 # We ask the board for three approvals today
 
 ## The standby budget

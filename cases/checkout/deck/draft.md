@@ -53,7 +53,7 @@ The requirements that shape every part of the design
 ---
 
 <!-- layout: cards -->
-Kicker: 1 · Requirements
+Kicker: Requirements
 # Four requirements drive the design
 
 ## Peak load
@@ -84,7 +84,7 @@ Acceptance first, payment after
 ---
 
 <!-- layout: content -->
-Kicker: 2 · Design
+Kicker: Design
 # Payment runs after the order is acknowledged
 
 ```diagram
@@ -125,7 +125,7 @@ Why events leave through an outbox, and why payment waits
 ---
 
 <!-- layout: comparison -->
-Kicker: 3 · Outbox decision
+Kicker: Outbox decision
 # A transactional outbox publishes every committed order
 
 | Criterion | Commit, then publish | Outbox with polling relay | Outbox with change data capture |
@@ -143,7 +143,7 @@ Commit-then-publish is how the suite works today, and it is how order events wer
 ---
 
 <!-- layout: comparison -->
-Kicker: 3 · Payment decision
+Kicker: Payment decision
 # An orchestrated workflow keeps the provider off the critical path
 
 | Criterion | Payment in the request | Choreography | Orchestrated workflow |
@@ -167,7 +167,7 @@ The verification plan, item by item
 ---
 
 <!-- layout: cards -->
-Kicker: 4 · Readiness
+Kicker: Readiness
 # Go with conditions: the invariants hold, operations lag
 
 ## Proven
@@ -189,7 +189,7 @@ Statuses are illustrative for the example. The go/no-go rule was agreed before t
 ---
 
 <!-- layout: cards -->
-Kicker: 5 · Decision
+Kicker: Decision
 # We ask you to endorse three things today
 
 ## The pending state
