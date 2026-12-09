@@ -27,7 +27,7 @@ One cloud for the group, an option per workload
 ---
 
 <!-- layout: cards -->
-Kicker: 1 · Drivers
+Kicker: Drivers
 # The group consolidates on one cloud; DORA asks for an exit plan
 
 ## One cloud
@@ -48,7 +48,7 @@ The ADR records the decision and the options rejected: staying on AWS, and movin
 ---
 
 <!-- layout: comparison -->
-Kicker: 1 · Options
+Kicker: Options
 # Four workloads are replatformed; the reporting server is retired
 
 | Workload | Option | Target |
@@ -71,7 +71,7 @@ A pilot first, then the core, then the front end
 ---
 
 <!-- layout: content -->
-Kicker: 2 · Waves
+Kicker: Waves
 # By the end of June 2027, no workload is left on AWS
 
 ```diagram
@@ -95,7 +95,7 @@ Wave 1 moves the nightly batch: low risk, and it exercises the whole path [@clou
 
 <!-- layout: content -->
 <!-- condensed: omit -->
-Kicker: 2 · Target
+Kicker: Target
 # In the target, every workload runs in Azure West Europe
 
 ```diagram
@@ -116,7 +116,7 @@ The view is drawn from the same model as the migration plan's today, transition 
 ---
 
 <!-- layout: cards -->
-Kicker: 2 · Cut-over
+Kicker: Cut-over
 # Each wave cuts over in four hours and loses no claim
 
 ## Before
@@ -143,7 +143,7 @@ Five years of cost, and the risks the register tracks
 ---
 
 <!-- layout: comparison -->
-Kicker: 3 · Cost
+Kicker: Cost
 # Over five years the move costs EUR 48,000 more; consolidation decides it
 
 | Scenario | Five-year cost | One-off cost | Run cost a year |
@@ -157,7 +157,7 @@ The one-off cost includes six months of running both estates. After the move the
 ---
 
 <!-- layout: cards -->
-Kicker: 3 · Risks
+Kicker: Risks
 # Three risks decide whether the waves hold their dates
 
 ## Document copy
@@ -180,7 +180,7 @@ The register holds thirteen risks, each with an owner, dated actions, a trigger 
 ---
 
 <!-- layout: cards -->
-Kicker: 4 · Decision
+Kicker: Decision
 # We ask the board for three approvals today
 
 ## The plan

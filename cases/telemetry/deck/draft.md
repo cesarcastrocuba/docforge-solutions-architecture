@@ -27,7 +27,7 @@ Bursts, ordering and replay decide it
 ---
 
 <!-- layout: comparison -->
-Kicker: 1 · Ingestion decision
+Kicker: Ingestion decision
 # A partitioned stream absorbs bursts and keeps history replayable
 
 | Criterion | Synchronous ingestion | Message queue | Partitioned stream |
@@ -53,7 +53,7 @@ Two consumer groups, two stores
 
 <!-- layout: content -->
 <!-- condensed: omit -->
-Kicker: 2 · Data flow
+Kicker: Data flow
 # Alerting and history read the same stream, each at its own pace
 
 ```diagram
@@ -87,7 +87,7 @@ The hot store for alerting is kept apart from the analytical store for history, 
 ---
 
 <!-- layout: cards -->
-Kicker: 2 · Design rules
+Kicker: Design rules
 # Three rules keep the stream honest
 
 ## Partition by device
@@ -111,7 +111,7 @@ One incident, three fixes
 ---
 
 <!-- layout: cards -->
-Kicker: 3 · Incident
+Kicker: Incident
 # Gateways broke the one-device-per-key assumption
 
 ## What happened
@@ -138,7 +138,7 @@ The platform, its staffing, and the fixes from the incident
 ---
 
 <!-- layout: cards -->
-Kicker: 4 · Decision
+Kicker: Decision
 # We ask the board for three approvals today
 
 ## The platform
