@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390.4 307.9" width="390.4pt" height="307.9pt" role="img">
+<title>Diagram</title>
+<desc>Global DNS routes EU tenants to the EU application plane and, after failover, to the EU warm standby; UK tenants go to the UK application plane; both planes send daily backups to an isolated backup account.</desc>
+<g font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+<rect x="118.0" y="6.0" width="266.4" height="253.9" fill="none" stroke="#444444" stroke-width="1"/>
+<rect x="126.4" y="24.2" width="120.8" height="86.7" fill="none" stroke="#444444" stroke-width="1"/>
+<rect x="255.2" y="25.5" width="120.8" height="84.2" fill="none" stroke="#444444" stroke-width="1"/>
+<rect x="126.4" y="162.0" width="120.8" height="86.7" fill="none" stroke="#444444" stroke-width="1"/>
+<line x1="110.0" y1="72.5" x2="134.8" y2="72.5" stroke="#707070" stroke-width="1"/>
+<polygon points="134.8,72.5 126.8,76.5 126.8,68.5" fill="#707070"/>
+<polyline points="56.4,112.5 56.4,133.8 315.6,133.8 315.6,101.2" fill="none" stroke="#707070" stroke-width="1"/>
+<polygon points="315.6,101.2 319.6,109.2 311.6,109.2" fill="#707070"/>
+<polyline points="48.4,112.5 48.4,200.2 134.8,200.2" fill="none" stroke="#707070" stroke-width="1"/>
+<polygon points="134.8,200.2 126.8,204.2 126.8,196.2" fill="#707070"/>
+<line x1="238.8" y1="72.5" x2="263.6" y2="72.5" stroke="#707070" stroke-width="1"/>
+<polygon points="263.6,72.5 255.6,76.5 255.6,68.5" fill="#707070"/>
+<polyline points="214.9,102.5 214.9,117.2 277.0,117.2 277.0,169.0" fill="none" stroke="#707070" stroke-width="1"/>
+<polygon points="277.0,169.0 273.0,161.0 281.0,161.0" fill="#707070"/>
+<line x1="238.8" y1="210.2" x2="263.6" y2="210.2" stroke="#707070" stroke-width="1"/>
+<polygon points="263.6,210.2 255.6,214.2 255.6,206.2" fill="#707070"/>
+<rect x="6.0" y="32.5" width="104.0" height="80.0" rx="6" ry="6" fill="#2C79C4" stroke="#438DD5" stroke-width="1"/>
+<text x="58.0" y="48.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Global DNS</text>
+<text x="58.0" y="60.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Container:</text>
+<text x="58.0" y="71.5" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Health-checked</text>
+<text x="58.0" y="82.8" font-size="9.0" text-anchor="middle" fill="#FFFFFF">routing]</text>
+<text x="58.0" y="94.0" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Sends each tenant</text>
+<text x="58.0" y="105.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">to its home region</text>
+<rect x="134.8" y="42.5" width="104.0" height="60.0" rx="6" ry="6" fill="#1168BD" stroke="#1168BD" stroke-width="1"/>
+<text x="186.8" y="58.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">EU application</text>
+<text x="186.8" y="72.2" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">plane</text>
+<text x="186.8" y="84.0" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Software System]</text>
+<text x="186.8" y="95.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Serves EU tenants</text>
+<rect x="263.6" y="43.8" width="104.0" height="57.5" rx="6" ry="6" fill="#1168BD" stroke="#1168BD" stroke-width="1"/>
+<text x="315.6" y="59.8" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">EU warm standby</text>
+<text x="315.6" y="71.5" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Software System]</text>
+<text x="315.6" y="82.8" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Promoted on</text>
+<text x="315.6" y="94.0" font-size="9.0" text-anchor="middle" fill="#FFFFFF">failover</text>
+<rect x="134.8" y="180.2" width="104.0" height="60.0" rx="6" ry="6" fill="#1168BD" stroke="#1168BD" stroke-width="1"/>
+<text x="186.8" y="196.2" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">UK application</text>
+<text x="186.8" y="210.0" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">plane</text>
+<text x="186.8" y="221.8" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Software System]</text>
+<text x="186.8" y="233.0" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Serves UK tenants</text>
+<rect x="263.6" y="169.0" width="104.0" height="82.5" rx="6" ry="6" fill="#1168BD" stroke="#1168BD" stroke-width="1"/>
+<text x="315.6" y="185.0" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Isolated backup</text>
+<text x="315.6" y="198.8" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">account</text>
+<text x="315.6" y="210.5" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Software System]</text>
+<text x="315.6" y="221.8" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Separate</text>
+<text x="315.6" y="233.0" font-size="9.0" text-anchor="middle" fill="#FFFFFF">credentials and</text>
+<text x="315.6" y="244.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">keys</text>
+<rect x="122.0" y="11.0" width="73.3" height="13.2" fill="#FFFFFF"/>
+<text x="124.0" y="21.0" font-size="9.0" text-anchor="start" fill="#444444">Cloud provider</text>
+<rect x="130.4" y="29.2" width="88.2" height="13.2" fill="#FFFFFF"/>
+<text x="132.4" y="39.2" font-size="9.0" text-anchor="start" fill="#444444">EU primary region</text>
+<rect x="259.2" y="30.5" width="98.1" height="13.2" fill="#FFFFFF"/>
+<text x="261.2" y="40.5" font-size="9.0" text-anchor="start" fill="#444444">EU secondary region</text>
+<rect x="130.4" y="167.0" width="48.6" height="13.2" fill="#FFFFFF"/>
+<text x="132.4" y="177.0" font-size="9.0" text-anchor="start" fill="#444444">UK region</text>
+<g class="diagram-legend">
+<rect x="20.0" y="267.9" width="26.0" height="14.0" rx="6" ry="6" fill="#2C79C4" stroke="#438DD5" stroke-width="1"/>
+<text x="51.0" y="277.9" font-size="8.0" text-anchor="start" fill="#444444">Container</text>
+<rect x="106.6" y="267.9" width="26.0" height="14.0" rx="6" ry="6" fill="#1168BD" stroke="#1168BD" stroke-width="1"/>
+<text x="137.6" y="277.9" font-size="8.0" text-anchor="start" fill="#444444">Software System</text>
+<rect x="219.6" y="268.9" width="26.0" height="12.0" fill="none" stroke="#444444" stroke-width="1"/>
+<text x="250.6" y="277.9" font-size="8.0" text-anchor="start" fill="#444444">Deployment node</text>
+<line x1="20.0" y1="294.9" x2="46.0" y2="294.9" stroke="#707070" stroke-width="1"/>
+<polygon points="46.0,294.9 38.0,298.9 38.0,290.9" fill="#707070"/>
+<text x="51.0" y="297.9" font-size="8.0" text-anchor="start" fill="#444444">Relationship</text>
+</g>
+</g>
+</svg>

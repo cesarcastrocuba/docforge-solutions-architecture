@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 585.5 254.0" width="585.5pt" height="254.0pt" role="img">
+<title>Diagram</title>
+<desc>The partner flows read reference data from the nightly export, send shipment updates to both logistics partners, and route malformed documents to a dead-letter queue.</desc>
+<g font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+<line x1="166.0" y1="56.0" x2="212.8" y2="56.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="212.8,56.0 204.8,60.0 204.8,52.0" fill="#424242"/>
+<line x1="372.8" y1="52.0" x2="419.5" y2="52.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="419.5,52.0 411.5,56.0 411.5,48.0" fill="#424242"/>
+<polyline points="372.8,60.0 380.8,60.0 380.8,176.0 419.5,176.0" fill="none" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="419.5,176.0 411.5,180.0 411.5,172.0" fill="#424242"/>
+<line x1="292.8" y1="106.0" x2="292.8" y2="126.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="292.8,126.0 288.8,118.0 296.8,118.0" fill="#424242"/>
+<path d="M 6.0,18.0 L 6.0,94.0 A 80.0,12.0 0 0 0 166.0,94.0 L 166.0,18.0 Z" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<ellipse cx="86.0" cy="18.0" rx="80.0" ry="12.0" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="86.0" y="48.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">Nightly export</text>
+<text x="86.0" y="60.6" font-size="9.0" text-anchor="middle" fill="#1565C0">[Database: Flat file]</text>
+<text x="86.0" y="71.9" font-size="9.0" text-anchor="middle" fill="#1565C0">Reference data</text>
+<rect x="212.8" y="6.0" width="160.0" height="100.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="292.8" y="48.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">Partner flows</text>
+<text x="292.8" y="60.6" font-size="9.0" text-anchor="middle" fill="#1565C0">[Container: iPaaS mappings]</text>
+<text x="292.8" y="71.9" font-size="9.0" text-anchor="middle" fill="#1565C0">Mapping and connectivity</text>
+<rect x="419.5" y="6.0" width="160.0" height="100.0" rx="6" ry="6" fill="#FFFFFF" stroke="#B71C1C" stroke-width="2"/>
+<text x="499.5" y="48.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#B71C1C">Logistics partner A</text>
+<text x="499.5" y="60.6" font-size="9.0" text-anchor="middle" fill="#B71C1C">[Software System]</text>
+<text x="499.5" y="71.9" font-size="9.0" text-anchor="middle" fill="#B71C1C">Ships orders</text>
+<path d="M 212.8,138.0 L 212.8,214.0 A 80.0,12.0 0 0 0 372.8,214.0 L 372.8,138.0 Z" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<ellipse cx="292.8" cy="138.0" rx="80.0" ry="12.0" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="292.8" y="168.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">Dead-letter queue</text>
+<text x="292.8" y="180.6" font-size="9.0" text-anchor="middle" fill="#1565C0">[Database: iPaaS]</text>
+<text x="292.8" y="191.9" font-size="9.0" text-anchor="middle" fill="#1565C0">Malformed documents</text>
+<rect x="419.5" y="126.0" width="160.0" height="100.0" rx="6" ry="6" fill="#FFFFFF" stroke="#B71C1C" stroke-width="2"/>
+<text x="499.5" y="168.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#B71C1C">Logistics partner B</text>
+<text x="499.5" y="180.6" font-size="9.0" text-anchor="middle" fill="#B71C1C">[Software System]</text>
+<text x="499.5" y="191.9" font-size="9.0" text-anchor="middle" fill="#B71C1C">Ships orders</text>
+<rect x="172.6" y="50.0" width="25.6" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="185.4" y="59.5" font-size="8.0" text-anchor="middle" fill="#222222">SFTP</text>
+<rect x="385.5" y="46.0" width="21.2" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="396.1" y="55.5" font-size="8.0" text-anchor="middle" fill="#222222">AS2</text>
+<rect x="365.8" y="112.0" width="30.0" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="380.8" y="121.5" font-size="8.0" text-anchor="middle" fill="#222222">HTTPS</text>
+<g class="diagram-legend">
+<path d="M 20.0,237.5 L 20.0,244.5 A 13.0,3.5 0 0 0 46.0,244.5 L 46.0,237.5 Z" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<ellipse cx="33.0" cy="237.5" rx="13.0" ry="3.5" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="51.0" y="244.0" font-size="8.0" text-anchor="start" fill="#444444">Database</text>
+<rect x="102.2" y="234.0" width="26.0" height="14.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="133.2" y="244.0" font-size="8.0" text-anchor="start" fill="#444444">Container</text>
+<rect x="188.8" y="234.0" width="26.0" height="14.0" rx="6" ry="6" fill="#FFFFFF" stroke="#B71C1C" stroke-width="2"/>
+<text x="219.8" y="244.0" font-size="8.0" text-anchor="start" fill="#444444">External Software System</text>
+<line x1="341.4" y1="241.0" x2="367.4" y2="241.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="367.4,241.0 359.4,245.0 359.4,237.0" fill="#424242"/>
+<text x="372.4" y="244.0" font-size="8.0" text-anchor="start" fill="#444444">Relationship</text>
+</g>
+</g>
+</svg>
