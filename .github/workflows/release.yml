@@ -16,6 +16,8 @@ jobs:
   release:
     permissions:
       contents: write # tag, release assets and the read branch
+      pages: write # deploy the site
+      id-token: write # deploy-pages proves the run's identity
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
