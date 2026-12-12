@@ -109,9 +109,9 @@ attaches the downloads to the GitHub release and deploys the site.
 
 The [`read` branch](https://github.com/cesarcastrocuba/docforge-solutions-architecture/tree/read) has every
 document as Markdown with its diagrams, so a case can be read on github.com
-without the site. Each release replaces it: the `Release` workflow runs
-`.github/scripts/read_edition.py` on DocForge's Markdown exports and pushes the
-result. Edit the sources on `main`, never the `read` branch.
+without the site. Each release replaces it: the `Release` workflow, DocForge's shared release
+(`reusable-cases-release.yml`, pinned in `release.yml` and moved by `docforge lock pin`), runs
+`docforge site read-edition` on DocForge's Markdown exports and pushes the result. Edit the sources on `main`, never the `read` branch.
 
 ## Licence
 
