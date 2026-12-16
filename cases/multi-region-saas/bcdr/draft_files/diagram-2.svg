@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 890.0 406.0" width="890.0pt" height="406.0pt" role="img">
+<title>Diagram</title>
+<desc>The on-call engineer promotes the EU replica database, scales out the EU standby API, points EU tenants to the standby through global DNS and runs tenant smoke tests, recording the measured RTO and RPO.</desc>
+<g font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+<line x1="100.0" y1="80.0" x2="100.0" y2="386.0" stroke="#707070" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="330.0" y1="80.0" x2="330.0" y2="386.0" stroke="#707070" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="560.0" y1="80.0" x2="560.0" y2="386.0" stroke="#707070" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="790.0" y1="80.0" x2="790.0" y2="386.0" stroke="#707070" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="100.0" y1="114.0" x2="790.0" y2="114.0" stroke="#707070" stroke-width="1"/>
+<polygon points="790.0,114.0 782.0,118.0 782.0,110.0" fill="#707070"/>
+<line x1="790.0" y1="148.0" x2="100.0" y2="148.0" stroke="#707070" stroke-width="1" stroke-dasharray="4 3"/>
+<polyline points="108.0,144.0 100.0,148.0 108.0,152.0" fill="none" stroke="#707070" stroke-width="1"/>
+<line x1="100.0" y1="182.0" x2="560.0" y2="182.0" stroke="#707070" stroke-width="1"/>
+<polygon points="560.0,182.0 552.0,186.0 552.0,178.0" fill="#707070"/>
+<line x1="560.0" y1="216.0" x2="100.0" y2="216.0" stroke="#707070" stroke-width="1" stroke-dasharray="4 3"/>
+<polyline points="108.0,212.0 100.0,216.0 108.0,220.0" fill="none" stroke="#707070" stroke-width="1"/>
+<line x1="100.0" y1="250.0" x2="330.0" y2="250.0" stroke="#707070" stroke-width="1"/>
+<polygon points="330.0,250.0 322.0,254.0 322.0,246.0" fill="#707070"/>
+<line x1="330.0" y1="284.0" x2="100.0" y2="284.0" stroke="#707070" stroke-width="1" stroke-dasharray="4 3"/>
+<polyline points="108.0,280.0 100.0,284.0 108.0,288.0" fill="none" stroke="#707070" stroke-width="1"/>
+<line x1="100.0" y1="318.0" x2="560.0" y2="318.0" stroke="#707070" stroke-width="1"/>
+<polygon points="560.0,318.0 552.0,322.0 552.0,314.0" fill="#707070"/>
+<line x1="560.0" y1="352.0" x2="100.0" y2="352.0" stroke="#707070" stroke-width="1" stroke-dasharray="4 3"/>
+<polyline points="108.0,348.0 100.0,352.0 108.0,356.0" fill="none" stroke="#707070" stroke-width="1"/>
+<rect x="20.0" y="20.0" width="160.0" height="60.0" rx="6" ry="6" fill="#08427B" stroke="#08427B" stroke-width="1"/>
+<text x="100.0" y="48.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">On-call engineer</text>
+<text x="100.0" y="60.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Person]</text>
+<rect x="250.0" y="20.0" width="160.0" height="60.0" rx="6" ry="6" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<text x="330.0" y="48.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Global DNS</text>
+<text x="330.0" y="60.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Container]</text>
+<rect x="480.0" y="20.0" width="160.0" height="60.0" rx="6" ry="6" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<text x="560.0" y="48.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">EU standby API</text>
+<text x="560.0" y="60.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Container]</text>
+<rect x="710.0" y="20.0" width="160.0" height="60.0" rx="6" ry="6" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<text x="790.0" y="48.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">EU replica database</text>
+<text x="790.0" y="60.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Container]</text>
+<rect x="173.4" y="95.0" width="83.2" height="12.0" fill="#FFFFFF"/>
+<text x="215.0" y="104.0" font-size="8.0" text-anchor="middle" fill="#444444">Promote to primary</text>
+<rect x="598.2" y="129.0" width="153.6" height="12.0" fill="#FFFFFF"/>
+<text x="675.0" y="138.0" font-size="8.0" text-anchor="middle" fill="#444444">Promoted, last replicated position</text>
+<rect x="155.8" y="163.0" width="118.4" height="12.0" fill="#FFFFFF"/>
+<text x="215.0" y="172.0" font-size="8.0" text-anchor="middle" fill="#444444">Scale out to full capacity</text>
+<rect x="427.6" y="197.0" width="34.8" height="12.0" fill="#FFFFFF"/>
+<text x="445.0" y="206.0" font-size="8.0" text-anchor="middle" fill="#444444">Healthy</text>
+<rect x="144.8" y="231.0" width="140.4" height="12.0" fill="#FFFFFF"/>
+<text x="215.0" y="240.0" font-size="8.0" text-anchor="middle" fill="#444444">Point EU tenants to the standby</text>
+<rect x="180.0" y="265.0" width="70.0" height="12.0" fill="#FFFFFF"/>
+<text x="215.0" y="274.0" font-size="8.0" text-anchor="middle" fill="#444444">Routing changed</text>
+<rect x="164.6" y="299.0" width="100.8" height="12.0" fill="#FFFFFF"/>
+<text x="215.0" y="308.0" font-size="8.0" text-anchor="middle" fill="#444444">Run tenant smoke tests</text>
+<rect x="385.8" y="333.0" width="118.4" height="12.0" fill="#FFFFFF"/>
+<text x="445.0" y="342.0" font-size="8.0" text-anchor="middle" fill="#444444">Passed, record RTO and RPO</text>
+</g>
+</svg>

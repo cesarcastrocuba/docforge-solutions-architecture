@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 890.0 312.0" width="890.0pt" height="312.0pt" role="img">
+<title>Diagram</title>
+<desc>The order endpoint writes orders and outbox rows through the order repository; the outbox relay reads the outbox and publishes; the workflow consumes outcomes through an inbox and drives the saga; reconciliation resolves unknown payments.</desc>
+<g font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+<line x1="180.0" y1="220.0" x2="250.0" y2="220.0" stroke="#707070" stroke-width="1"/>
+<polygon points="250.0,220.0 242.0,224.0 242.0,216.0" fill="#707070"/>
+<line x1="410.0" y1="220.0" x2="480.0" y2="220.0" stroke="#707070" stroke-width="1"/>
+<polygon points="480.0,220.0 472.0,224.0 472.0,216.0" fill="#707070"/>
+<line x1="710.0" y1="220.0" x2="640.0" y2="220.0" stroke="#707070" stroke-width="1"/>
+<polygon points="640.0,220.0 648.0,216.0 648.0,224.0" fill="#707070"/>
+<line x1="790.0" y1="170.0" x2="790.0" y2="120.0" stroke="#707070" stroke-width="1"/>
+<polygon points="790.0,120.0 794.0,128.0 786.0,128.0" fill="#707070"/>
+<line x1="710.0" y1="70.0" x2="640.0" y2="70.0" stroke="#707070" stroke-width="1"/>
+<polygon points="640.0,70.0 648.0,66.0 648.0,74.0" fill="#707070"/>
+<line x1="480.0" y1="70.0" x2="410.0" y2="70.0" stroke="#707070" stroke-width="1"/>
+<polygon points="410.0,70.0 418.0,66.0 418.0,74.0" fill="#707070"/>
+<line x1="180.0" y1="70.0" x2="250.0" y2="70.0" stroke="#707070" stroke-width="1"/>
+<polygon points="250.0,70.0 242.0,74.0 242.0,66.0" fill="#707070"/>
+<rect x="20.0" y="170.0" width="160.0" height="100.0" rx="6" ry="6" fill="#85BBF0" stroke="#85BBF0" stroke-width="1"/>
+<rect x="15.0" y="177.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<rect x="15.0" y="184.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<text x="100.0" y="212.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#000000">Order endpoint</text>
+<text x="100.0" y="224.6" font-size="9.0" text-anchor="middle" fill="#000000">[Component: gRPC handler]</text>
+<text x="100.0" y="235.9" font-size="9.0" text-anchor="middle" fill="#000000">Accepts PlaceOrder</text>
+<rect x="250.0" y="170.0" width="160.0" height="100.0" rx="6" ry="6" fill="#85BBF0" stroke="#85BBF0" stroke-width="1"/>
+<rect x="245.0" y="177.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<rect x="245.0" y="184.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<text x="330.0" y="207.2" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#000000">Order repository</text>
+<text x="330.0" y="219.0" font-size="9.0" text-anchor="middle" fill="#000000">[Component: SQL]</text>
+<text x="330.0" y="230.2" font-size="9.0" text-anchor="middle" fill="#000000">Order and outbox in one</text>
+<text x="330.0" y="241.5" font-size="9.0" text-anchor="middle" fill="#000000">transaction</text>
+<rect x="710.0" y="170.0" width="160.0" height="100.0" rx="6" ry="6" fill="#85BBF0" stroke="#85BBF0" stroke-width="1"/>
+<rect x="705.0" y="177.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<rect x="705.0" y="184.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<text x="790.0" y="212.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#000000">Outbox relay</text>
+<text x="790.0" y="224.6" font-size="9.0" text-anchor="middle" fill="#000000">[Component: Poller]</text>
+<text x="790.0" y="235.9" font-size="9.0" text-anchor="middle" fill="#000000">Publishes at least once</text>
+<rect x="250.0" y="20.0" width="160.0" height="100.0" rx="6" ry="6" fill="#85BBF0" stroke="#85BBF0" stroke-width="1"/>
+<rect x="245.0" y="27.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<rect x="245.0" y="34.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<text x="330.0" y="62.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#000000">Order workflow</text>
+<text x="330.0" y="74.6" font-size="9.0" text-anchor="middle" fill="#000000">[Component: Saga orchestrator]</text>
+<text x="330.0" y="85.9" font-size="9.0" text-anchor="middle" fill="#000000">Durable saga state</text>
+<rect x="480.0" y="20.0" width="160.0" height="100.0" rx="6" ry="6" fill="#85BBF0" stroke="#85BBF0" stroke-width="1"/>
+<rect x="475.0" y="27.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<rect x="475.0" y="34.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<text x="560.0" y="62.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#000000">Inbox</text>
+<text x="560.0" y="74.6" font-size="9.0" text-anchor="middle" fill="#000000">[Component: SQL]</text>
+<text x="560.0" y="85.9" font-size="9.0" text-anchor="middle" fill="#000000">Suppresses duplicates</text>
+<rect x="20.0" y="20.0" width="160.0" height="100.0" rx="6" ry="6" fill="#85BBF0" stroke="#85BBF0" stroke-width="1"/>
+<rect x="15.0" y="27.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<rect x="15.0" y="34.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<text x="100.0" y="62.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#000000">Reconciliation</text>
+<text x="100.0" y="74.6" font-size="9.0" text-anchor="middle" fill="#000000">[Component: Scheduled job]</text>
+<text x="100.0" y="85.9" font-size="9.0" text-anchor="middle" fill="#000000">Queries unknown outcomes</text>
+<path d="M 480.0,182.0 L 480.0,258.0 A 80.0,12.0 0 0 0 640.0,258.0 L 640.0,182.0 Z" fill="#999999" stroke="#999999" stroke-width="1"/>
+<ellipse cx="560.0" cy="182.0" rx="80.0" ry="12.0" fill="#999999" stroke="#999999" stroke-width="1"/>
+<text x="560.0" y="218.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Order database</text>
+<text x="560.0" y="230.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Database: Relational]</text>
+<rect x="710.0" y="20.0" width="160.0" height="100.0" rx="6" ry="6" fill="#999999" stroke="#999999" stroke-width="1"/>
+<line x1="856.0" y1="65.0" x2="864.0" y2="65.0" stroke="#FFFFFF" stroke-width="1"/>
+<line x1="856.0" y1="70.0" x2="864.0" y2="70.0" stroke="#FFFFFF" stroke-width="1"/>
+<line x1="856.0" y1="75.0" x2="864.0" y2="75.0" stroke="#FFFFFF" stroke-width="1"/>
+<text x="790.0" y="68.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Event broker</text>
+<text x="790.0" y="80.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Queue: At least once]</text>
+<rect x="199.8" y="209.0" width="30.4" height="22.0" fill="#FFFFFF"/>
+<text x="215.0" y="218.0" font-size="8.0" text-anchor="middle" fill="#444444">Writes</text>
+<text x="215.0" y="228.0" font-size="8.0" text-anchor="middle" fill="#444444">order</text>
+<rect x="427.6" y="210.0" width="34.8" height="20.0" fill="#FFFFFF"/>
+<text x="445.0" y="219.0" font-size="8.0" text-anchor="middle" fill="#444444">Commits</text>
+<text x="445.0" y="227.4" font-size="6.4" text-anchor="middle" fill="#444444">[SQL]</text>
+<rect x="659.8" y="205.0" width="30.4" height="30.0" fill="#FFFFFF"/>
+<text x="675.0" y="214.0" font-size="8.0" text-anchor="middle" fill="#444444">Reads</text>
+<text x="675.0" y="224.0" font-size="8.0" text-anchor="middle" fill="#444444">outbox</text>
+<text x="675.0" y="232.4" font-size="6.4" text-anchor="middle" fill="#444444">[SQL]</text>
+<rect x="768.2" y="135.0" width="43.6" height="20.0" fill="#FFFFFF"/>
+<text x="790.0" y="144.0" font-size="8.0" text-anchor="middle" fill="#444444">Publishes</text>
+<text x="790.0" y="152.4" font-size="6.4" text-anchor="middle" fill="#444444">[AMQP]</text>
+<rect x="655.4" y="55.0" width="39.2" height="30.0" fill="#FFFFFF"/>
+<text x="675.0" y="64.0" font-size="8.0" text-anchor="middle" fill="#444444">Delivers</text>
+<text x="675.0" y="74.0" font-size="8.0" text-anchor="middle" fill="#444444">outcomes</text>
+<text x="675.0" y="82.4" font-size="6.4" text-anchor="middle" fill="#444444">[AMQP]</text>
+<rect x="425.4" y="59.0" width="39.2" height="22.0" fill="#FFFFFF"/>
+<text x="445.0" y="68.0" font-size="8.0" text-anchor="middle" fill="#444444">Hands on</text>
+<text x="445.0" y="78.0" font-size="8.0" text-anchor="middle" fill="#444444">once</text>
+<rect x="195.4" y="59.0" width="39.2" height="22.0" fill="#FFFFFF"/>
+<text x="215.0" y="68.0" font-size="8.0" text-anchor="middle" fill="#444444">Resolves</text>
+<text x="215.0" y="78.0" font-size="8.0" text-anchor="middle" fill="#444444">unknown</text>
+<g class="diagram-legend">
+<rect x="20.0" y="278.0" width="26.0" height="14.0" rx="6" ry="6" fill="#85BBF0" stroke="#85BBF0" stroke-width="1"/>
+<rect x="20.0" y="281.5" width="11.7" height="3.9" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<rect x="20.0" y="285.4" width="11.7" height="3.9" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<text x="51.0" y="288.0" font-size="8.0" text-anchor="start" fill="#444444">Component</text>
+<path d="M 106.6,281.5 L 106.6,288.5 A 13.0,3.5 0 0 0 132.6,288.5 L 132.6,281.5 Z" fill="#999999" stroke="#999999" stroke-width="1"/>
+<ellipse cx="119.6" cy="281.5" rx="13.0" ry="3.5" fill="#999999" stroke="#999999" stroke-width="1"/>
+<text x="137.6" y="288.0" font-size="8.0" text-anchor="start" fill="#444444">External Database</text>
+<rect x="228.4" y="278.0" width="26.0" height="14.0" rx="6" ry="6" fill="#999999" stroke="#999999" stroke-width="1"/>
+<line x1="240.4" y1="280.0" x2="248.4" y2="280.0" stroke="#FFFFFF" stroke-width="1"/>
+<line x1="240.4" y1="285.0" x2="248.4" y2="285.0" stroke="#FFFFFF" stroke-width="1"/>
+<line x1="240.4" y1="290.0" x2="248.4" y2="290.0" stroke="#FFFFFF" stroke-width="1"/>
+<text x="259.4" y="288.0" font-size="8.0" text-anchor="start" fill="#444444">External Queue</text>
+<line x1="337.0" y1="285.0" x2="363.0" y2="285.0" stroke="#707070" stroke-width="1"/>
+<polygon points="363.0,285.0 355.0,289.0 355.0,281.0" fill="#707070"/>
+<text x="368.0" y="288.0" font-size="8.0" text-anchor="start" fill="#444444">Relationship</text>
+</g>
+</g>
+</svg>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 954.0 424.0" width="954.0pt" height="424.0pt" role="img">
+<title>Diagram</title>
+<desc>Today the customer sends an order by e-mail; the order desk keys it into the ERP, which checks stock and invoices; the desk then e-mails the shipment request to the logistics partner, which ships and replies by e-mail.</desc>
+<g font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+<rect x="20.0" y="20.0" width="914.0" height="96.0" fill="#F5F7FA" stroke="#424242" stroke-width="1.25"/>
+<line x1="110.0" y1="20.0" x2="110.0" y2="116.0" stroke="#424242" stroke-width="1.25"/>
+<rect x="20.0" y="116.0" width="914.0" height="96.0" fill="#FFFFFF" stroke="#424242" stroke-width="1.25"/>
+<line x1="110.0" y1="116.0" x2="110.0" y2="212.0" stroke="#424242" stroke-width="1.25"/>
+<rect x="20.0" y="212.0" width="914.0" height="96.0" fill="#F5F7FA" stroke="#424242" stroke-width="1.25"/>
+<line x1="110.0" y1="212.0" x2="110.0" y2="308.0" stroke="#424242" stroke-width="1.25"/>
+<rect x="20.0" y="308.0" width="914.0" height="96.0" fill="#FFFFFF" stroke="#424242" stroke-width="1.25"/>
+<line x1="110.0" y1="308.0" x2="110.0" y2="404.0" stroke="#424242" stroke-width="1.25"/>
+<polyline points="242.0,68.0 342.0,68.0 342.0,136.0" fill="none" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="342.0,136.0 338.0,128.0 346.0,128.0" fill="#424242"/>
+<polyline points="402.0,164.0 502.0,164.0 502.0,228.0" fill="none" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="502.0,228.0 498.0,220.0 506.0,220.0" fill="#424242"/>
+<polyline points="522.0,242.2 822.0,242.2 822.0,192.0" fill="none" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="822.0,192.0 826.0,200.0 818.0,200.0" fill="#424242"/>
+<polyline points="457.0,260.0 662.0,260.0 662.0,192.0" fill="none" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="662.0,192.0 666.0,200.0 658.0,200.0" fill="#424242"/>
+<polyline points="882.0,164.0 822.0,164.0 822.0,328.0" fill="none" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="822.0,328.0 818.0,320.0 826.0,320.0" fill="#424242"/>
+<rect x="122.0" y="40.0" width="120.0" height="56.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="182.0" y="71.8" font-size="10.0" text-anchor="middle" fill="#1565C0">E-mails the order</text>
+<rect x="282.0" y="136.0" width="120.0" height="56.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="342.0" y="167.8" font-size="10.0" text-anchor="middle" fill="#1565C0">Keys the order</text>
+<polygon points="502.0,228.0 547.0,260.0 502.0,292.0 457.0,260.0" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="502.0" y="263.4" font-size="9.0" text-anchor="middle" fill="#1565C0">In stock?</text>
+<rect x="602.0" y="136.0" width="120.0" height="56.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="662.0" y="167.8" font-size="10.0" text-anchor="middle" fill="#1565C0">Tells the customer</text>
+<rect x="762.0" y="136.0" width="120.0" height="56.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="822.0" y="167.8" font-size="10.0" text-anchor="middle" fill="#1565C0">E-mails the shipment</text>
+<rect x="762.0" y="328.0" width="120.0" height="56.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="822.0" y="359.8" font-size="10.0" text-anchor="middle" fill="#1565C0">Ships</text>
+<rect x="532.0" y="227.2" width="61.2" height="12.0" fill="#FFFFFF"/>
+<text x="562.6" y="236.2" font-size="8.0" text-anchor="middle" fill="#444444">yes, invoiced</text>
+<rect x="467.0" y="263.0" width="12.8" height="12.0" fill="#FFFFFF"/>
+<text x="473.4" y="272.0" font-size="8.0" text-anchor="middle" fill="#444444">no</text>
+<rect x="22.0" y="61.4" width="43.6" height="13.2" fill="#F5F7FA"/>
+<text x="24.0" y="71.4" font-size="9.0" text-anchor="start" fill="#424242">Customer</text>
+<rect x="22.0" y="157.4" width="53.5" height="13.2" fill="#FFFFFF"/>
+<text x="24.0" y="167.4" font-size="9.0" text-anchor="start" fill="#424242">Order desk</text>
+<rect x="22.0" y="253.4" width="18.9" height="13.2" fill="#F5F7FA"/>
+<text x="24.0" y="263.4" font-size="9.0" text-anchor="start" fill="#424242">ERP</text>
+<rect x="22.0" y="343.8" width="48.6" height="24.5" fill="#FFFFFF"/>
+<text x="24.0" y="353.8" font-size="9.0" text-anchor="start" fill="#424242">Logistics</text>
+<text x="24.0" y="365.0" font-size="9.0" text-anchor="start" fill="#424242">partner</text>
+</g>
+</svg>

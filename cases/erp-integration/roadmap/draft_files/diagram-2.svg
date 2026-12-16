@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 954.0 520.0" width="954.0pt" height="520.0pt" role="img">
+<title>Diagram</title>
+<desc>In the target the customer places the order in the online store; the order service accepts it and writes it with an outbox row; the ERP adapter submits it to the ERP, which checks stock; if the item is in stock the ERP invoices and the partner flow sends the shipment, otherwise the adapter records a back order the store shows to the customer.</desc>
+<g font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+<rect x="20.0" y="20.0" width="914.0" height="96.0" fill="#F5F7FA" stroke="#424242" stroke-width="1.25"/>
+<line x1="110.0" y1="20.0" x2="110.0" y2="116.0" stroke="#424242" stroke-width="1.25"/>
+<rect x="20.0" y="116.0" width="914.0" height="96.0" fill="#FFFFFF" stroke="#424242" stroke-width="1.25"/>
+<line x1="110.0" y1="116.0" x2="110.0" y2="212.0" stroke="#424242" stroke-width="1.25"/>
+<rect x="20.0" y="212.0" width="914.0" height="96.0" fill="#F5F7FA" stroke="#424242" stroke-width="1.25"/>
+<line x1="110.0" y1="212.0" x2="110.0" y2="308.0" stroke="#424242" stroke-width="1.25"/>
+<rect x="20.0" y="308.0" width="914.0" height="96.0" fill="#FFFFFF" stroke="#424242" stroke-width="1.25"/>
+<line x1="110.0" y1="308.0" x2="110.0" y2="404.0" stroke="#424242" stroke-width="1.25"/>
+<rect x="20.0" y="404.0" width="914.0" height="96.0" fill="#F5F7FA" stroke="#424242" stroke-width="1.25"/>
+<line x1="110.0" y1="404.0" x2="110.0" y2="500.0" stroke="#424242" stroke-width="1.25"/>
+<polyline points="242.0,68.0 342.0,68.0 342.0,136.0" fill="none" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="342.0,136.0 338.0,128.0 346.0,128.0" fill="#424242"/>
+<polyline points="402.0,164.0 502.0,164.0 502.0,232.0" fill="none" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="502.0,232.0 498.0,224.0 506.0,224.0" fill="#424242"/>
+<polyline points="562.0,260.0 662.0,260.0 662.0,324.0" fill="none" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="662.0,324.0 658.0,316.0 666.0,316.0" fill="#424242"/>
+<polyline points="682.0,373.8 822.0,373.8 822.0,424.0" fill="none" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="822.0,424.0 818.0,416.0 826.0,416.0" fill="#424242"/>
+<polyline points="682.0,338.2 822.0,338.2 822.0,288.0" fill="none" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="822.0,288.0 826.0,296.0 818.0,296.0" fill="#424242"/>
+<rect x="122.0" y="40.0" width="120.0" height="56.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="182.0" y="71.8" font-size="10.0" text-anchor="middle" fill="#1565C0">Places the order</text>
+<rect x="282.0" y="136.0" width="120.0" height="56.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="342.0" y="167.8" font-size="10.0" text-anchor="middle" fill="#1565C0">Accepts with outbox</text>
+<rect x="442.0" y="232.0" width="120.0" height="56.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="502.0" y="263.8" font-size="10.0" text-anchor="middle" fill="#1565C0">Submits within limit</text>
+<polygon points="662.0,324.0 707.0,356.0 662.0,388.0 617.0,356.0" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="662.0" y="359.4" font-size="9.0" text-anchor="middle" fill="#1565C0">In stock?</text>
+<rect x="762.0" y="232.0" width="120.0" height="56.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="822.0" y="263.8" font-size="10.0" text-anchor="middle" fill="#1565C0">Records back order</text>
+<rect x="762.0" y="424.0" width="120.0" height="56.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="822.0" y="455.8" font-size="10.0" text-anchor="middle" fill="#1565C0">Sends shipment</text>
+<rect x="692.0" y="376.8" width="61.2" height="12.0" fill="#FFFFFF"/>
+<text x="722.6" y="385.8" font-size="8.0" text-anchor="middle" fill="#444444">yes, invoiced</text>
+<rect x="692.0" y="323.2" width="12.8" height="12.0" fill="#FFFFFF"/>
+<text x="698.4" y="332.2" font-size="8.0" text-anchor="middle" fill="#444444">no</text>
+<rect x="22.0" y="61.4" width="43.6" height="13.2" fill="#F5F7FA"/>
+<text x="24.0" y="71.4" font-size="9.0" text-anchor="start" fill="#424242">Customer</text>
+<rect x="22.0" y="157.4" width="68.4" height="13.2" fill="#FFFFFF"/>
+<text x="24.0" y="167.4" font-size="9.0" text-anchor="start" fill="#424242">Order service</text>
+<rect x="22.0" y="253.4" width="58.5" height="13.2" fill="#F5F7FA"/>
+<text x="24.0" y="263.4" font-size="9.0" text-anchor="start" fill="#424242">ERP adapter</text>
+<rect x="22.0" y="349.4" width="18.9" height="13.2" fill="#FFFFFF"/>
+<text x="24.0" y="359.4" font-size="9.0" text-anchor="start" fill="#424242">ERP</text>
+<rect x="22.0" y="445.4" width="63.4" height="13.2" fill="#F5F7FA"/>
+<text x="24.0" y="455.4" font-size="9.0" text-anchor="start" fill="#424242">Partner flow</text>
+</g>
+</svg>
