@@ -2,6 +2,8 @@
 # `docforge site coverage .` fails while a covered item stays listed.
 # The types and diagrams below arrived with DocForge 0.5.0 (software and
 # enterprise architecture); no solutions architecture case uses them yet.
+# mindmap arrived with DocForge 0.10.0 for the learning pack's study pages; no case of
+# this repository draws one.
 pending:
   document_types: [domain-model, quality-scenarios, gap-analysis, value-stream, tech-debt-register, tech-standards, business-case, api-guidelines, operating-model]
-  diagram_types: [context-map, layered-view, value-stream, class-diagram, er-diagram, state-machine, module-dependencies]
+  diagram_types: [context-map, layered-view, value-stream, class-diagram, er-diagram, state-machine, module-dependencies, mindmap]
