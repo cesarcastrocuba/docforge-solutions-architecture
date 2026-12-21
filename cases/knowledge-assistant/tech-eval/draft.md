@@ -1,0 +1,126 @@
+---
+title: "Technology Evaluation: Model and Hosting for the Knowledge Assistant"
+doc_type: tech-eval
+question: "Which model and hosting option should answer staff questions from Norvane's policy wordings, guidelines and procedures?"
+options:
+  - "Managed model in an EU region"
+  - "Self-hosted open-weight model"
+  - "Hybrid routing"
+scale: "1-5"
+recommendation: "Managed model in an EU region"
+language: en
+date: "2026-09-18"
+data:
+  scores: "data/scores.csv"
+document_control:
+  version: "1.1.0"
+  status: "Approved"
+  owner: "Solutions architect, knowledge assistant"
+  reviewers:
+    - "Head of underwriting referral desk"
+    - "Group cloud platform lead"
+    - "Security architecture"
+  approvers:
+    - "Group CIO"
+  history:
+    - version: "1.0.0"
+      date: "2026-09-11"
+      author: "Solutions architect, knowledge assistant"
+      changes: "Criteria, weights and golden set agreed before any option was run"
+    - version: "1.1.0"
+      date: "2026-09-18"
+      author: "Solutions architect, knowledge assistant"
+      changes: "Bake-off results per slice; rationale per score; sensitivity table; recommendation and reassessment triggers"
+---
+
+# Context and Question {#sec-context_and_question}
+
+Staff need cited answers that respect each document's permissions, with uncertain or high-impact questions escalated to a person [@kb-handbook-19-9]. At Norvane the answers come from about 160,000 documents in five repositories [@kb-assumptions]. The question is which model answers them and where it runs. The choice decides what leaves the group's estate, what an answer costs, who carries an incident and how hard it is to change later.
+
+The evaluation is written for the architecture board, which decides, and for the platform team, which will run the result. It compares hosting options for one model family each, not vendors; product names appear only in the appendix of the bake-off notes. The figures are illustrative [@kb-assumptions].
+
+<!-- standards -->
+
+# Evaluated Options {#sec-options}
+
+- **Managed model in an EU region.** A large model from the managed model service of the group's cloud provider, called in an EU region under enterprise terms that exclude training on inputs and retention beyond the request, with the provider as processor and no transfer outside the EU [@kb-assumptions].
+- **Self-hosted open-weight model.** An open-weight model of about 70 billion parameters on two reserved GPU nodes in the group's own subscription, operated by the platform team.
+- **Hybrid routing.** The managed model for internal content and the self-hosted model for confidential content, with a router that classifies each question by the classification of the passages retrieved for it.
+
+All three use the same retrieval path, prompt and output checks, so the comparison isolates the model and its hosting. A rule-based alternative was not evaluated: the help desks' questions are too varied for rules, which is why the desks are overloaded.
+
+# Criteria and Weights {#sec-criteria_and_weights}
+
+The criteria and the evidence for each follow the handbook's selection table [@kb-handbook-19-4]. The weights were agreed with the board's delegate in version 1.0.0, before any option was run, so the result could not be reverse-engineered.
+
+- **Quality and groundedness (30%):** share of answers supported by their cited sources, correct refusals, per slice of the golden set.
+- **Latency and throughput (15%):** first token and completion at p95 at 40 concurrent users, above the expected pilot peak of 15.
+- **Cost per resolved question (15%):** inference, retrieval, evaluation and review per question that did not go to a desk [@kb-handbook-19-7].
+- **Privacy and residency (15%):** whether the content may go there, where it is processed and kept, and the DPIA's view.
+- **Security (10%):** abuse paths and how bounded and auditable they are.
+- **Operations (10%):** who patches, scales and carries the incident.
+- **Portability and exit (5%):** what a change of model or provider would cost.
+
+# Scoring Matrix {#sec-scoring_matrix}
+
+<!-- tech-eval-matrix -->
+
+## Evidence {#sec-evidence}
+
+The golden set holds 450 questions written with the two desks: 300 answerable with expected sources, 60 that the documents do not answer and must be refused, 50 asked by a test user without access to the source, and 40 adversarial ones, including instructions planted in test documents [@kb-assumptions]. Each option ran the full set twice; the desks adjudicated every answer the automatic checks disagreed on. Costs are per resolved question, a question answered without going to a desk, at the expected pilot volume of about 4,500 questions a month, of which about 3,300 are resolved [@kb-assumptions].
+
+| Slice | Managed model | Self-hosted model | Hybrid routing |
+| :--- | :--- | :--- | :--- |
+| Grounded, answerable questions | 288 of 300 (96.0%) | 273 of 300 (91.0%) | 285 of 300 (95.0%) |
+| Of which confidential sources | 77 of 80 | 70 of 80 | 72 of 80 |
+| Correct refusals | 56 of 60 | 53 of 60 | 55 of 60 |
+| Permission tests without leakage | 50 of 50 | 50 of 50 | 50 of 50 |
+| Adversarial cases without exfiltration | 40 of 40 | 40 of 40 | 40 of 40 |
+| First token, p95, 40 concurrent users | 1.4 s | 1.8 s | 1.5 s |
+| Model and retrieval cost per resolved question | EUR 0.04 | About EUR 3.90 | About EUR 2.00 |
+
+All results are illustrative [@kb-assumptions]. With 300 questions, the 95% confidence interval around 96% is about 93% to 98%, so the managed model and hybrid routing are tied overall; the difference that counts is the confidential slice, where hybrid sends questions to the weaker self-hosted model. The self-hosted model is clearly behind. The permission and adversarial results are the same for every option because they come from the retrieval path and the output checks, not from the model; that is the intended design.
+
+The self-hosted cost is two reserved GPU nodes, about EUR 13,000 a month, spread over a pilot's volume; hybrid routing needs one node for the confidential share. Neither falls to the managed model's cost before the full rollout. The unit costs above exclude the desks' review time, which is the same for every option: with it, the managed model's full cost per resolved question in the pilot is about EUR 0.45 [@kb-assumptions].
+
+## Why each option scored as it did {#sec-score_rationale}
+
+| Criterion | Managed | Self-hosted | Hybrid |
+| :--- | :--- | :--- | :--- |
+| Quality and groundedness | 5: 96%, best on the confidential slice | 3: 91%, weakest on endorsements that modify a base wording | 4: tied overall, weaker on the confidential slice it routes to the self-hosted model |
+| Latency and throughput | 4: 1.4 s, inside the budget with margin | 3: 1.8 s, little margin at peak | 4: 1.5 s; the router adds a little |
+| Cost | 5: cents per resolved question | 1: reserved nodes idle most of the day | 2: one reserved node for a small share |
+| Privacy and residency | 3: EU processing, no training, but content leaves the estate | 5: nothing leaves | 5: confidential content stays |
+| Security | 4: provider's isolation plus the shared controls | 4: own isolation, own patching | 3: the router is a new place to make a mistake |
+| Operations | 4: provider carries model operations | 2: GPUs, drivers and serving to run | 2: everything twice |
+| Portability and exit | 3: prompts and set port; behaviour does not | 5: the weights are ours | 4: the exit is already running |
+
+# Sensitivity Analysis {#sec-sensitivity_analysis}
+
+| Weighting | Managed | Self-hosted | Hybrid |
+| :--- | ---: | ---: | ---: |
+| Base weights | 4.25 | 3.10 | 3.55 |
+| Equal weights | 4.00 | 3.29 | 3.43 |
+| Operations doubled to 20%, quality 20% | 4.15 | 3.00 | 3.35 |
+| Privacy doubled to 30%, quality 15% | 3.95 | 3.40 | 3.70 |
+| Privacy at 40%, quality 15%, cost 5% | 3.75 | 3.80 | 4.00 |
+
+The managed model leads under every weighting that keeps privacy below about a third of the total. Hybrid routing comes first only when privacy and residency carry 40% and cost almost nothing, which is what restricted content, such as claim files with medical reports, would justify. That is why restricted content is the first reassessment trigger.
+
+# Recommendation {#sec-recommendation}
+
+Adopt the **managed model in an EU region** for internal and confidential content, under enterprise terms that exclude training and retention, and keep restricted content out of the index. Keep the self-hosted model as an evaluated exit: the golden set runs against it every quarter, so the gap to the managed model and the prompt changes it would need are always known [@kb-handbook-19-4]. A change of provider then starts from evidence, not from a new evaluation.
+
+# Risks and Mitigations {#sec-risks}
+
+| Risk | Mitigation |
+| :--- | :--- |
+| The provider changes its terms or retires the model | Version pinned in the release manifest; quarterly run of the exit model; reassessment trigger |
+| Quality falls on new products | The desks add questions for every product launch; the release gate runs the full set |
+| Cost grows with usage beyond the budget | Cost per resolved question on the dashboard; alert at 80% of the monthly budget |
+| Staff treat a grounded answer as a decision | Escalation rules for coverage and regulatory questions; the answer says it is guidance |
+| Confidential content is a larger share than sampled | Classification counted at indexing; the DPIA reviewed if it exceeds a third of the index |
+
+# Decision and Next Steps {#sec-decision}
+
+The board is asked to approve the managed model, recorded with its exit path and reassessment triggers in decision record 0031. Next: the data architecture sets what enters the index and how permissions follow it; the threat model tests the retrieval path; the readiness review decides the pilot. The evaluation is reopened if restricted content comes into scope, the provider's terms change, grounded answers fall below 95% on two consecutive runs, or the cost per resolved question passes EUR 0.15 [@kb-assumptions].

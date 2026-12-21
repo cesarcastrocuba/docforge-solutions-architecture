@@ -1,0 +1,5 @@
+summary: "Why the assistant answers from a managed model in an EU region, and how the exit is kept real."
+section: "19.4.6, 19.9"
+shows:
+  - "A MADR 4.0.0 record with three considered options and a chosen one"
+  - "Confirmation evidence and reassessment triggers"

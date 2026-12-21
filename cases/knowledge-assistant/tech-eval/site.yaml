@@ -1,0 +1,5 @@
+summary: "Why a managed model in an EU region, with a self-hosted model kept as the evaluated exit."
+section: "19.9"
+shows:
+  - "A weighted scoring matrix generated from a CSV file"
+  - "Bake-off results per slice of a golden set"

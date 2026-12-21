@@ -1,0 +1,5 @@
+summary: "The pilot launch review: what the evidence shows, and the conditions before the first user signs in."
+section: "19.9"
+shows:
+  - "A readiness checklist by Well-Architected pillar, generated from a CSV file"
+  - "A go/no-go rule agreed before the review"

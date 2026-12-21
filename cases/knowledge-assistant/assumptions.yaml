@@ -1,0 +1,61 @@
+# Figures the handbook does not give. Each one is illustrative and needs the
+# author's approval before a document uses it (status: proposed -> approved).
+# Handbook figures (95% grounded, first token under 2 seconds at p95) are not listed:
+# the documents cite Section 19.9.
+case: knowledge-assistant
+assumptions:
+  - id: client-profile
+    value: "Norvane Insurance Group, as in the cloud migration case; about 400 claims handlers and 260 underwriters; merger about eighteen months before the case; most systems on Azure West Europe; two legacy estates of documents not yet merged"
+    used_in: [case]
+    why: "Keeps one company across the cases; the handbook says only 'an enterprise'."
+    status: proposed
+  - id: business-drivers
+    value: "about 4,200 questions a month to the underwriting referral and technical claims desks with a median answer of one working day; a complaint review that found a withdrawn wording applied to a claim; a survey in which a fifth of handlers had pasted internal text into a public assistant"
+    used_in: [case, deck]
+    why: "The drivers behind the programme."
+    status: proposed
+  - id: content-estate
+    value: "about 160,000 documents in five repositories (policy library about 22,000; underwriting guidelines about 8,000; claims procedures about 11,000; compliance procedures about 3,000; intranet pages about 116,000); about 11,000 confidential; about 2,100 access groups; about one document in seven with its own permissions; about 2.4 million chunks"
+    used_in: [case, data-architecture]
+    why: "The handbook names policies, procedures and product documentation, not their size."
+    status: proposed
+  - id: team-and-budget
+    value: "six engineers and one data scientist; eight expert days a month from the desks; pilot run budget of EUR 3,000 a month (model, retrieval, evaluation runs, exit environment) with an alert at 80%; pilot volume about 4,500 questions a month, about 3,300 resolved; expected pilot peak of 15 concurrent users"
+    used_in: [case, tech-eval, readiness]
+    why: "The handbook asks for a measured and budgeted cost, not its value."
+    status: proposed
+  - id: golden-set
+    value: "450 questions: 300 answerable with expected sources, 60 to be refused, 50 permission tests and 40 adversarial cases; 120 production answers reviewed a week"
+    used_in: [case, tech-eval, threat-model, readiness, deck]
+    why: "The handbook describes the golden set's contents, not its size."
+    status: proposed
+  - id: evaluation-results
+    value: "bake-off for managed, self-hosted and hybrid: grounded 288, 273 and 285 of 300 (confidential slice 77, 70 and 72 of 80); correct refusals 56, 53 and 55 of 60; first token p95 at 40 concurrent users 1.4 s, 1.8 s and 1.5 s; model and retrieval cost per resolved question about EUR 0.04, 3.90 and 2.00; two reserved GPU nodes about EUR 13,000 a month for a 70-billion-parameter open-weight model; full cost with review about EUR 0.45; weights and scores of the evaluation; release candidate (golden set version 3) 290 of 300 grounded and 57 of 60 correct refusals; first token 1.6 s at 60 concurrent users; exit model 273 of 300 on 2026-11-20; dry-run cost EUR 0.05; three adversarial cases changed the wording of an answer"
+    used_in: [tech-eval, adr, threat-model, readiness, deck]
+    why: "Every result is invented to illustrate the method of Sections 19.4 and 19.6."
+    status: proposed
+  - id: provider-terms
+    value: "enterprise terms of the managed model: no training on inputs, no retention beyond the request, processing in an EU region"
+    used_in: [tech-eval, adr, data-architecture, threat-model]
+    why: "The handbook says to start managed only if terms and residency are acceptable; the terms are the example's."
+    status: proposed
+  - id: design-figures
+    value: "permission changes in the index within 15 minutes at p95; deletions within one working day; nightly reconciliation; conversations 30 days; reviews 12 months pseudonymised; traces 90 days without message text; the source check of the top 20 candidates adds 180 ms; group membership cached five minutes; claims procedures and intranet pages without a permission feed until January 2027; customer names and numbers replaced before the model call; the citation copied into the claim file when an answer informs a claim decision; the DPIA reviewed if confidential content passes a third of the index; index and store volumes"
+    used_in: [data-architecture, threat-model, readiness]
+    why: "The handbook asks for propagation, retention and query-time authorization, not their values."
+    status: proposed
+  - id: triggers
+    value: "the decision is reopened if restricted content comes into scope, the provider's terms change, grounded answers fall below 95% on two consecutive runs, or the cost per resolved question passes EUR 0.15"
+    used_in: [tech-eval, adr]
+    why: "The handbook asks for reassessment triggers, not which."
+    status: proposed
+  - id: threat-ratings
+    value: "likelihood and impact of each threat; the readiness statuses, owners and due dates; 100% training completion; a redaction test set of 200 questions; the applicability assessment of 2026-10-30"
+    used_in: [threat-model, readiness]
+    why: "Every rating and status is a judgement for the example."
+    status: proposed
+  - id: document-dates
+    value: "technology evaluation 2026-09-11 and 2026-09-18; decision record 2026-09-25; data architecture 2026-10-02 and 2026-10-09; threat model 2026-10-16 and 2026-10-23; readiness review 2026-11-27; deck 2026-12-02; evidence check on 2026-12-04; pilot from 2026-12-07 with the desks' experts, 180 users from 2026-12-14; steering review in March 2027; works councils consulted in two of four countries"
+    used_in: [case, tech-eval, adr, data-architecture, threat-model, readiness, deck]
+    why: "The handbook gives no dates."
+    status: proposed

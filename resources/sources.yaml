@@ -151,3 +151,53 @@ sources:
     title: "Cloud migration case: illustrative assumptions (cases/cloud-migration/assumptions.yaml)"
     publisher: "DocForge solutions architecture examples"
     date: "2026-12-03"
+  - id: kb-handbook-19-9
+    title: "Solutions Architecture Handbook, Section 19.9: Worked Example: Enterprise Knowledge Assistant"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-21"
+    url: "https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.2.0/manuscript/chapters/ch19-ai-and-machine-learning-architecture.qmd"
+    facts:
+      - "95% of reviewed answers are grounded"
+      - "p95 first token is under two seconds"
+      - "no unauthorized document is shown"
+  - id: kb-handbook-19-3
+    title: "Solutions Architecture Handbook, Section 19.3: Data and Knowledge Architecture for AI"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-21"
+    url: "https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.2.0/manuscript/chapters/ch19-ai-and-machine-learning-architecture.qmd"
+    facts:
+      - "a filter applied after generation is too late"
+  - id: kb-handbook-19-4
+    title: "Solutions Architecture Handbook, Section 19.4: Model and Platform Selection"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-21"
+    url: "https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.2.0/manuscript/chapters/ch19-ai-and-machine-learning-architecture.qmd"
+  - id: kb-handbook-19-5
+    title: "Solutions Architecture Handbook, Section 19.5: AI Security, Privacy and Governance"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-21"
+    url: "https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.2.0/manuscript/chapters/ch19-ai-and-machine-learning-architecture.qmd"
+  - id: kb-handbook-19-6
+    title: "Solutions Architecture Handbook, Section 19.6: Reliability, Evaluation and Operations"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-21"
+    url: "https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.2.0/manuscript/chapters/ch19-ai-and-machine-learning-architecture.qmd"
+  - id: kb-handbook-19-7
+    title: "Solutions Architecture Handbook, Section 19.7: AI Economics and Trade-offs"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-21"
+    url: "https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.2.0/manuscript/chapters/ch19-ai-and-machine-learning-architecture.qmd"
+  - id: kb-owasp-llm-2026
+    title: "OWASP Top 10 for LLM Applications, 2026 edition"
+    publisher: "OWASP GenAI Security Project"
+    date: "2026-08-03"
+    url: "https://genai.owasp.org/llm-top-10/"
+  - id: kb-eu-ai-act
+    title: "Regulation (EU) 2024/1689 (Artificial Intelligence Act), as amended by Regulation (EU) 2026/1744"
+    publisher: "European Union"
+    date: "2026-07-24"
+    url: "https://eur-lex.europa.eu/eli/reg/2024/1689/oj"
+  - id: kb-assumptions
+    title: "Knowledge assistant case: illustrative assumptions (cases/knowledge-assistant/assumptions.yaml)"
+    publisher: "DocForge solutions architecture examples"
+    date: "2026-12-21"
