@@ -1,0 +1,8 @@
+criterion,group,weight,Managed model in an EU region,Self-hosted open-weight model,Hybrid routing
+Quality and groundedness,Functional Suitability,30,5,3,4
+Latency and throughput,Performance Efficiency,15,4,3,4
+Cost per resolved question,Cost,15,5,1,2
+Privacy and residency,Security,15,3,5,5
+Security,Security,10,4,4,3
+Operations,Maintainability,10,4,2,2
+Portability and exit,Flexibility,5,3,5,4

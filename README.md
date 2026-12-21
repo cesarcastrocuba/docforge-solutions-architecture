@@ -1,6 +1,6 @@
 # DocForge solutions architecture examples
 
-Six worked architecture cases from the *Solutions Architecture Handbook*, each
+Seven worked architecture cases from the *Solutions Architecture Handbook*, each
 with the documents an architect writes for it, built with
 [DocForge](https://github.com/cesarcastrocuba/docforge) and its Architecture
 package.
@@ -22,6 +22,7 @@ it as the Architecture examples.
 | [Multi-region SaaS resilience](cases/multi-region-saas/case.md) | Meet recovery objectives per capability while every tenant's data stays in its home region | Reference architecture, BCDR plan, risk register, TCO, deck |
 | [Multi-tenant SaaS](cases/multi-tenant-saas/case.md) | Serve about 800 tenants at a measurable margin while about twenty regulated ones keep their own data | Architecture vision, principles, capability map, application portfolio, RFC, deck |
 | [Streaming telemetry](cases/telemetry/case.md) | Alert in near real time and keep a replayable history for millions of devices | Technology evaluation, data architecture, low-level design, postmortem, deck |
+| [Enterprise knowledge assistant](cases/knowledge-assistant/case.md) | Give claims handlers and underwriters cited answers from two merged estates of documents, only from what each may read, with experts deciding coverage and regulation | Technology evaluation, ADR, data architecture, threat model, readiness review, deck |
 
 Each `case.md` tells its case in the same order: the problem, what the design
 must meet, the solution step by step, the trade-offs accepted, the views (which
@@ -67,7 +68,7 @@ listed in the case's `assumptions.yaml`, with why it was chosen and where it is
 used, and is marked illustrative in the documents. The handbook also leaves
 cloud products open, so each case names one cloud as an illustration: Azure for
 checkout and multi-tenant, AWS for multi-region, Google Cloud for telemetry,
-and AWS to Azure for the migration.
+AWS to Azure for the migration, and the group's cloud with its managed model service for the knowledge assistant.
 
 ## Repository layout
 

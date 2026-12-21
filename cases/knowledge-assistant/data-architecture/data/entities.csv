@@ -1,0 +1,9 @@
+entity,domain,owner,steward,classification,system_of_record,retention,quality_dimensions
+Source document,Content,Content owner of each repository,Repository administrators,confidential,The five source repositories,As set by each repository,"Validity; Timeliness"
+Document permission,Content,Content owner of each repository,Identity and access team,internal,Source repositories and the identity provider,As set by each repository,"Accuracy; Timeliness"
+Chunk with access groups,Retrieval,Knowledge assistant product owner,Knowledge platform team,confidential,Retrieval index,Until its document changes or is deleted,"Consistency; Timeliness"
+Conversation,Conversation,Knowledge assistant product owner,Knowledge platform team,confidential,Conversation store,30 days,"Completeness"
+Escalation,Conversation,Heads of the referral and technical claims desks,Desk leads,confidential,Desk queue,As set for desk records,"Completeness"
+Review and feedback,Evaluation,Heads of the referral and technical claims desks,Data scientist,confidential,Review store,12 months with the asker pseudonymised,"Accuracy"
+Golden set question,Evaluation,Heads of the referral and technical claims desks,Data scientist,confidential,Evaluation repository,Every version kept,"Validity; Timeliness"
+Trace,Operations,Platform team lead,Platform team,internal,Observability platform,90 days without message text,"Completeness"

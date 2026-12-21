@@ -1,0 +1,5 @@
+summary: "What enters the index, how permissions and deletions follow each document, and what the assistant keeps."
+section: "19.9"
+shows:
+  - "A data-flow diagram from repositories to cited answers"
+  - "Ownership, catalog and classification generated from a CSV file"

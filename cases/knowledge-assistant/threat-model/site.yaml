@@ -1,0 +1,5 @@
+summary: "The threats to a retrieval assistant over permissioned content, rated and mapped to the OWASP Top 10 for LLM Applications 2026."
+section: "19.5.1, 19.9"
+shows:
+  - "A data flow diagram with trust boundaries"
+  - "Threats generated from a CSV file and a mapping to the OWASP list"
