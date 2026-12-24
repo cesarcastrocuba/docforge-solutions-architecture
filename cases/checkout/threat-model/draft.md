@@ -137,7 +137,7 @@ Mitigations are grouped by the area of the security baseline they implement [@ch
 
 # Residual Risk {#sec-residual_risk}
 
-The matrix places each threat by likelihood and impact. An open mitigation keeps its residual rating until it closes.
+The matrix places each threat by its likelihood and impact before mitigation; the Residual column of the threat table in @sec-threats gives what remains. While a mitigation is open, the residual rating does not count on it.
 
 <!-- risk-matrix -->
 
