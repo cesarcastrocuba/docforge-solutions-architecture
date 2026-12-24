@@ -5,7 +5,7 @@ author: "Platform architecture"
 doc_type: "presentation"
 language: "en"
 template: "modern"
-date: "2026-12-03"
+date: "2026-12-15"
 topic: "Multi-tenant SaaS"
 variants: [full, condensed]
 ---
@@ -64,42 +64,45 @@ Kicker: What makes pooling safe
 
 <!-- layout: section -->
 # Where the capabilities stand
-Case work is mature; tenant lifecycle is not
+Case work is ahead; the rest is just starting
 
 ---
 
 <!-- layout: content -->
 <!-- condensed: omit -->
 Kicker: Capability maturity
-# Tenant lifecycle and single-tenant restore are the gaps
+# Everything about tenants is still done by hand or not at all
 
 ```diagram
 type: capability-map
 id: fig-deck-capabilities
 title: "Tenant capabilities by maturity (illustrative)"
-alt: "Four columns of capabilities coloured by maturity: case work is the most mature; tenant isolation sits in the middle; service operations and tenant lifecycle are lower, with tier change, offboarding, crypto-shredding and single-tenant restore at level 1."
+alt: "Four columns of capabilities coloured by maturity: case work stands at level 3; tenant lifecycle, tenant isolation and service operations stand at level 1, with only onboarding, tenant context and usage metering at level 2."
 heat_scale: maturity
 legend: auto
 min_text: 9
 capabilities:
-  - {id: case-work, name: Case work, level: 1, heat: 4}
+  - {id: case-work, name: Case work, level: 1, heat: 3}
   - {id: case-intake, name: Case intake, level: 2, parent: case-work, heat: 4}
   - {id: case-search, name: Case search, level: 2, parent: case-work, heat: 3}
   - {id: reporting, name: Reporting and export, level: 2, parent: case-work, heat: 2}
-  - {id: tenant-lifecycle, name: Tenant lifecycle, level: 1, heat: 2}
+  - {id: tenant-lifecycle, name: Tenant lifecycle, level: 1, heat: 1}
   - {id: onboarding, name: Onboarding, level: 2, parent: tenant-lifecycle, heat: 2}
   - {id: tier-change, name: Tier change, level: 2, parent: tenant-lifecycle, heat: 1}
   - {id: offboarding, name: Offboarding, level: 2, parent: tenant-lifecycle, heat: 1}
   - {id: crypto-shred, name: Crypto-shredding, level: 3, parent: offboarding, heat: 1}
-  - {id: tenant-isolation, name: Tenant isolation, level: 1, heat: 3}
-  - {id: context, name: Tenant context, level: 2, parent: tenant-isolation, heat: 3}
-  - {id: fair-capacity, name: Fair capacity, level: 2, parent: tenant-isolation, heat: 2}
-  - {id: residency, name: Data residency, level: 2, parent: tenant-isolation, heat: 3}
-  - {id: service-ops, name: Service operations, level: 1, heat: 2}
-  - {id: ring-rollout, name: Ring rollout, level: 2, parent: service-ops, heat: 3}
+  - {id: tenant-isolation, name: Tenant isolation, level: 1, heat: 1}
+  - {id: context, name: Tenant context, level: 2, parent: tenant-isolation, heat: 2}
+  - {id: fair-capacity, name: Fair capacity, level: 2, parent: tenant-isolation, heat: 1}
+  - {id: residency, name: Data residency, level: 2, parent: tenant-isolation, heat: 1}
+  - {id: service-ops, name: Service operations, level: 1, heat: 1}
+  - {id: ring-rollout, name: Ring rollout, level: 2, parent: service-ops, heat: 1}
   - {id: tenant-restore, name: Single-tenant restore, level: 2, parent: service-ops, heat: 1}
   - {id: metering, name: Usage metering, level: 2, parent: service-ops, heat: 2}
 ```
+
+Note:
+The scores describe what runs today. The code filters every query by tenant, but no test covers every path, no tenant has a limit, and a release reaches everyone at once [@mtsaas-assumptions].
 
 ---
 
@@ -146,13 +149,13 @@ Kicker: Phases
 - Tenant context and quotas at the gateway
 - Onboarding without an operator
 
-## 2 Regulated stamps
+## 2 Stamps
 - Dedicated data and keys in the contract's region
 - Regulated tenants moved one by one
 
-## 3 Recovery and margin
-- One tenant restored without the others
-- Cost to serve per tier
+## 3 Split, recovery and margin
+- 780 pooled tenants over four stamps
+- One tenant restored; cost per tier known
 
 Source: [@mtsaas-assumptions]
 
@@ -162,5 +165,5 @@ The investment is about EUR 1.0 million over 2027; the regulated deals lost last
 ---
 
 <!-- layout: closing -->
-# Decide per layer, enforce below the code, prove it every quarter
-Next: the control plane's onboarding workflow and the first regulated stamp
+# Next: protect the shared database, starting in January
+Row-level policies, quotas and onboarding come before any new stamp

@@ -8,7 +8,7 @@ source:
 ---
 # Multi-tenant SaaS
 
-This is the brief the client hands to the solutions architect. Requirements marked
+This is the brief the client hands to the solutions architect in October 2026. Requirements marked
 *(handbook A.7)* come from the source case; figures marked *(assumed)* are
 illustrative and listed in `assumptions.yaml`.
 
@@ -149,6 +149,13 @@ Open questions:
 | RFC | Engineering | Which resources each tier shares, layer by layer, and its quotas |
 | Stakeholder deck | Board | Approve the vision and its first phase |
 
+| Document or event | Date |
+| --- | --- |
+| Principles, capability map and application portfolio approved; vision sent to the board | 5 December 2026 |
+| Board meeting | 15 December 2026 |
+| Architecture review board decides the RFC | 17 December 2026 |
+| Phase 1 starts | January 2027 |
+
 ## How the documents answer the brief
 
 1. **Decide tenancy per layer and per tier.** Stateless compute is pooled for
@@ -165,16 +172,18 @@ Open questions:
 
 2. **Enforce tenant context below the code.** An identity gateway resolves the
    tenant and its tier from the tenant registry; the context travels with
-   requests, events and jobs, and a query without it fails closed.
+   requests, events and jobs, and a query without it gets an error.
 3. **Share capacity fairly.** Quotas per tier apply at the entry point and on
    reports, and heavy exports run on a separate worker pool.
 4. **Run tenants as a product.** A control plane onboards, changes tier and
-   offboards tenants as a resumable workflow, with crypto-shredding of a
-   regulated tenant's keys at the end. The application plane serves existing
+   offboards tenants as a resumable workflow. A regulated tenant's keys are destroyed
+   at the end; a pooled tenant's rows are deleted, and its data is gone when the last
+   backup that holds them expires. The application plane serves existing
    tenants when the control plane is down.
 5. **Scale by stamps, release by rings.** Each deployment stamp is a
    fault-isolation cell sized to a tested maximum: a pooled stamp is load-tested
-   to 250 tenants and filled to 200, a regulated stamp holds up to 10. Every
+   to 250 tenants and filled to 200, a regulated stamp holds up to 10. Today's single
+   database holds all 800, so its 780 pooled tenants are split over four stamps. Every
    tenant runs the same release, rolled out ring by ring from internal tenants to
    the regulated stamps.
 
@@ -185,8 +194,23 @@ Open questions:
   extraction into a side store.
 - Regulated stamps add fleet operations that the Regulated tier's price must
   cover.
+- Splitting today's database moves about 585 pooled tenants. The tool that moves one
+  tenant is also the one that restores one tenant, so it is built once and used
+  for both.
 - Tenant-specific behaviour exists only as declared configuration options; no
   tenant gets its own branch of the code.
+
+## What happened next
+
+The board approved the vision and phase 1 on 15 December 2026. It asked why the
+capability map had become worse since its first draft. The first draft had scored tenant
+context, fair capacity and release rings by what the design would deliver; the approved
+one scores what runs today, and three of the four main capabilities stand at level 1.
+The board took phase 1 more seriously for it *(assumed)*.
+
+The architecture review board accepted the RFC on 17 December and closed one of its
+open questions: the head of platform decides when a stamp is full, up to the tested
+maximum. Filling one beyond 200 tenants needs a new load test, and finance is told.
 
 ## Principles the design is reviewed against
 

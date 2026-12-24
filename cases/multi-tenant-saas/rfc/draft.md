@@ -15,7 +15,7 @@ language: en
 
 # Summary {#sec-summary}
 
-This RFC sets which resources each tier shares and which it has to itself, layer by layer, and the quotas each tier gets. It replaces the single shared deployment with pooled stamps for Standard and Business tenants and dedicated-data stamps for Regulated tenants (illustrative tiers).
+This RFC sets which resources each tier shares and which it has to itself, layer by layer, and the quotas each tier gets. It replaces the single shared deployment with pooled stamps for Standard and Business tenants and dedicated-data stamps for Regulated tenants (illustrative tiers), and it says how today's 800 tenants get there.
 
 <!-- standards -->
 
@@ -50,16 +50,31 @@ A verified application-tenant context comes from the identity token and the tena
 
 | Path | Where the context comes from | How it is enforced |
 | :--- | :--- | :--- |
-| API request | The identity gateway resolves the token's tenant in the registry and adds a signed tenant header | The service rejects a request without it; the database session sets the tenant before any query |
+| API request | The identity gateway resolves the token's tenant in the registry and adds a signed tenant header | The service rejects a request without it; every database transaction sets the tenant before its first query |
 | Event | The producer stamps the tenant on the envelope | The broker subscription checks the producer is allowed to publish for that tenant |
-| Background job | The job record carries the tenant that scheduled it | The worker sets the database session's tenant from the job, never from its payload |
-| Search | Every query carries the tenant filter added by the search client library | A query without a filter is refused by the library |
+| Background job | The job record carries the tenant that scheduled it | The worker sets the transaction's tenant from the job, never from its payload |
+| Search | The service asks for a short-lived search credential for the request's tenant | The search service itself adds the credential's tenant filter to every query, and refuses a query without a credential |
 
-Row-level policies in the pooled database read the session's tenant, so a query that forgot its filter returns nothing instead of every tenant's rows. This moves isolation from code review to the store, which is what the principles ask for.
+Row-level policies in the pooled database compare each row with the transaction's tenant. A query that forgot its filter sees only its own tenant's rows, and a query with no tenant set gets an error. This moves isolation from code review to the store, which is what the principles ask for.
+
+Three details decide whether the policies protect anything in PostgreSQL:
+
+- **The application does not own the tables.** The owner of a table bypasses its policies unless the table says `FORCE ROW LEVEL SECURITY`; the design sets it and also gives the application a role that owns nothing and cannot bypass policies.
+- **The tenant is set per transaction.** `SET LOCAL` ends with the transaction. A session setting would survive in the connection pool and serve the next tenant.
+- **A missing tenant is an error.** The policy reads the setting without a default, so the database raises an error where a default would return an empty result that looks like "no cases".
 
 ## Single-tenant recovery {#sec-single_tenant_recovery}
 
-A pooled tenant is restored by restoring the database to a point in time in a side store, extracting that tenant's rows, and writing them back inside the tenant's own context. A regulated tenant's dedicated database is restored directly. The objectives are illustrative [@mtsaas-assumptions]: RTO 4 h and RPO 15 min pooled; RTO 1 h and RPO 5 min regulated. A quarterly restore of one tenant measures both.
+A pooled tenant is restored by restoring the database to a point in time in a side store, extracting that tenant's rows, and writing them back inside the tenant's own context. A regulated tenant's dedicated database is restored directly. The objectives are illustrative [@mtsaas-assumptions]: RTO 4 h and RPO 15 min pooled; RTO 1 h and RPO 5 min regulated. A quarterly restore of one tenant measures both. The extraction tool reads one tenant's rows, in every table that holds tenant data, and writes them somewhere else under policies. The same tool moves a tenant to another stamp and produces the export at offboarding.
+
+## Offboarding {#sec-offboarding}
+
+| Tier | What is deleted | When the data is gone |
+| :--- | :--- | :--- |
+| Standard, Business | The tenant's rows, search documents and files, by the table list the extraction tool uses | When the last backup that holds them expires, 35 days later |
+| Regulated | The tenant's keys, then its database and index | When the keys are destroyed, which makes the backups unreadable too |
+
+A pooled tenant shares its stamp's key with 200 others, so destroying a key cannot delete one tenant. The deletion certificate states the date on which the last backup expires.
 
 ## Stamps and rings {#sec-stamps_and_rings}
 
@@ -98,33 +113,39 @@ Pooling keeps the unit cost low, at the price of continuous proof of isolation a
 - **Row-level policies cost performance.** Every query gains a predicate; the load test of a pooled stamp must show the API's response time is kept.
 - **Extraction restore is slower and harder.** It needs a side store and a tested extraction for every table that holds tenant data; a table added without it breaks the restore.
 - **Two kinds of stamps double some work.** Releases, monitoring and capacity planning run for both; the rings keep them on one release.
-- **Moving a regulated tenant is a data migration.** Each one is planned and tested on its own.
+- **About 605 tenants have to move.** Each move is a data migration. The regulated ones are planned one by one; the pooled ones go in batches, at night in the tenant's time zone.
+- **The current stamp stays over its tested size until the split ends.** The quotas come before the moves, and the split is the exit measure of the vision's third phase.
 
 # Migration and Rollout {#sec-migration_and_rollout}
 
-1. Turn on row-level policies in the current database in report-only mode, then enforcing.
-2. Move the current deployment behind the identity gateway as the first pooled stamp.
-3. Build the first regulated stamp and move regulated tenants one at a time, each move a tested data move.
-4. Turn on quotas per tier, starting with the internal ring.
+The current database holds about 800 tenants, and a pooled stamp is tested to 250. The rollout therefore protects the current deployment first and then splits it.
+
+1. Turn on row-level policies in the current database. PostgreSQL cannot run a policy in a report-only mode, so a week of sampled production queries is replayed against a restored copy with the policies on. The queries that fail or return fewer rows are the ones to fix.
+2. Move the current deployment behind the identity gateway as the first pooled stamp, and turn on quotas per tier, starting with the internal tenants.
+3. Build the tool that moves one tenant. Build the regulated stamps and move the 20 regulated tenants one at a time.
+4. Create three new pooled stamps. New tenants start there; about 585 tenants move in batches of 5, 20 and then 50, which leaves about 195 on each stamp.
 
 | Step | Done when | Rollback |
 | :--- | :--- | :--- |
-| Row-level policies in report-only mode | Two weeks with no unexpected cross-tenant query logged | Turn reporting off |
-| Policies enforcing | Cross-tenant tests pass on every path | Back to report-only |
+| Replay on a restored copy | A week of sampled queries gives the same results with the policies on | None needed: production is not touched |
+| Policies on in production | Cross-tenant tests pass on every path; response times kept | Disable the policies table by table; the code's own filters stay in place |
 | Gateway in front of the current deployment | All traffic through it for a week | Route around the gateway |
+| Quotas enforcing | Internal tenants for a week, then every tier; the gateway first counts what it would reject | Back to counting only |
 | First regulated stamp, first tenant moved | Tenant's data verified; its restore drill passed | Tenant moved back; the source is kept until verified |
-| Quotas enforcing | Internal ring for a week, then every ring | Quotas back to report-only |
+| Pooled tenants split over four stamps | No stamp above 200 tenants | A batch moves back; its source rows are kept for 14 days |
+
+A move stops the tenant's writes for minutes: the tool copies the rows while the tenant works, then stops writes, copies the changes, compares counts and checksums per table, and changes the tenant's stamp in the registry.
 
 # Security and Privacy {#sec-security_and_privacy}
 
-A query without tenant context fails rather than returning data. Producers declare the tenant of each event and are checked against it. Per-tenant keys on regulated stamps support crypto-shredding at offboarding.
+A query without tenant context gets an error, never data. Producers declare the tenant of each event and are checked against it. Per-tenant keys on regulated stamps let offboarding delete a tenant's data by destroying its keys.
 
 Cross-tenant tests run in every build through each path in the tenant context table: a request, an event, a job and a search for tenant A must never return tenant B's data. A penetration test each year targets isolation. The tenant registry is the most sensitive store: it maps identities to tenants, so its changes are made only by the control plane and audited.
 
 # Open Questions {#sec-open_questions}
 
 - Whether Business tenants may buy a dedicated search index without a full regulated stamp.
-- Whether a stamp's fill level is a technical decision or a cost decision, and who makes it.
+- Who decides when a stamp is full: the head of platform, on the load test, or finance, on the cost.
 - Whether regulated tenants may choose their release ring.
 
 # Decision Record {#sec-decision_record}

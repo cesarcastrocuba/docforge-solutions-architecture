@@ -1,7 +1,7 @@
 - name: "Chief executive and board"
   power: "high"
-  interest: "low"
-  concerns: "Margin per tier, growth without hiring for every new tenant."
+  interest: "high"
+  concerns: "Margin per tier, regulated deals, growth without hiring for every new tenant."
 
 - name: "Regulated customers"
   power: "high"
