@@ -212,7 +212,9 @@ the risk register before wave 1; a go/no-go before every wave.
    Wave 3 rehosts the front end and switches off the reporting server.
 3. **Accept a wave only on evidence.** Every wave is rehearsed on a copy of
    production, runs in parallel for four weeks with the claims totals compared
-   every day, and is signed by the owner of each workload. In wave 1 only the Azure
+   every day, and is signed by the owner of each workload. Those totals show that no claim
+   is lost, not that the API calculates the same, so the wave 2 rehearsal also replays a
+   recorded day of requests on both platforms. In wave 1 only the Azure
    batch writes to the claims database; the AWS batch repeats the run on a restored
    copy, because two batches on one database would post every reserve twice.
 4. **Show the extra cost.** Over five years the move costs about EUR 48,000 more
@@ -245,6 +247,14 @@ The committee also answered two open questions. The chief risk officer signs the
 restore test, which runs in a temporary account on AWS. If wave 2 slips, the group
 extends AWS month by month and does not shorten the parallel run. Who reads the
 reporting server is still unknown until the connection logs are read in March.
+
+The pilot found its first defect on its third night, 26 January 2027. The regulatory
+extract from Azure held the same rows as the one from AWS in a different order, because
+the container image sorted names by another locale. A comparison of totals would have
+passed; the byte-for-byte check did not. The team fixed the image the next day and started
+the count again, and 20 identical nights were complete on 16 February, ten days before
+the decision date. The locale is now set in the image that the claims API uses too
+*(assumed)*.
 
 ## Views
 

@@ -77,7 +77,7 @@ The handbook's pitfall is to treat the plan as a schedule: teams skip the parall
 
 - **A-01** The group's landing zone serves the claims service from wave 1. If it does not, wave 1 waits, and R-02 grows.
 - **A-02** AWS charges nothing for the data that leaves, because the bulk copies start after 12 January 2027, when the Data Act ends switching charges [@cloudmig-data-act]. If AWS charged its list price after all, the bill would be about EUR 400.
-- **A-03** Managed PostgreSQL supports the claims schema's extensions and version. The schema is checked against the target in the wave 2 rehearsal; if it fails, R-07 becomes an issue.
+- **A-03** Managed PostgreSQL supports the claims schema's extensions and version. The schema is checked against the target by 12 February 2027, three weeks before the wave 2 rehearsal; if it fails, R-07 becomes an issue.
 - **A-04** The group's reporting service produces every report the legacy server does. The claims reporting lead compares the two report lists before wave 3.
 
 # Issues {#sec-issues}
@@ -115,6 +115,8 @@ Each treatment names its actions with dates, the trigger that says the risk is m
 | R-13 | Schedule every cut-over on a weekend outside month-end [@cloudmig-assumptions] | A cut-over date within the last five working days of a month | 1 × 3 = 3 |
 
 R-06 follows the handbook, which accepts an exercised export and a named alternative as evidence of portability [@cloudmig-handbook-18-2-4].
+
+R-04 is the only open risk whose residual impact stays at 5. The head of claims operations decides on accepting it in writing by 12 March 2027, with the results of the wave 2 rehearsal in hand. Without that signature, wave 2 does not start.
 
 # Monitoring and Review {#sec-monitoring_and_review}
 

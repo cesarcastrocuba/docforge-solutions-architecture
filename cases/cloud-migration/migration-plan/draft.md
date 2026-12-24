@@ -121,7 +121,7 @@ A wave starts only when its entry criteria hold, and it is accepted only when it
 | Wave | Window | Entry criteria | Exit criteria (acceptance) | Decision date |
 | :--- | :--- | :--- | :--- | :--- |
 | 1 Pilot: nightly batch | Weekend of 2027-01-23 | Landing zone confirmed (A-01); private link live (D-01); Azure contract terms and register entry in place (D-03); security baseline passed (R-11); rehearsal passed | 20 consecutive nightly runs with outputs identical to AWS; alerts seen on the group toolset; rollback rehearsed | 2027-02-26 |
-| 2 Core: database, documents, API | Weekend of 2027-03-20 | Wave 1 accepted; bulk document copy complete and in sync; schema checked against the target (A-03); load test p95 no worse than AWS; rehearsal passed inside 4 hours | Four-week parallel run with daily claims totals matching; no lost or altered claim; p95 on Azure no worse than AWS; owners' signatures | 2027-04-23 |
+| 2 Core: database, documents, API | Weekend of 2027-03-20 | Wave 1 accepted; bulk document copy complete and in sync; schema checked against the target (A-03); load test p95 no worse than AWS; rehearsal passed inside 4 hours, with the API replay equal on both platforms; residual of R-04 accepted in writing by 2027-03-12 | Four-week parallel run with daily claims totals matching; no lost or altered claim; p95 on Azure no worse than AWS; owners' signatures | 2027-04-23 |
 | 3 Front end and retirement | Weekend of 2027-05-22 | Wave 2 accepted; every reader of the reporting server has a replacement (R-03); group reporting checked at one month-end | Front end serves handlers and the portal from Azure for four weeks; reporting server switched off with no complaint for one month-end | 2027-06-25 |
 
 
@@ -185,13 +185,14 @@ After acceptance the plan no longer promises a rollback: a defect found later is
 
 # Validation and Acceptance {#sec-validation_and_acceptance}
 
-Each wave is rehearsed once in a test environment with a copy of production data before its window. Acceptance needs the checks of the wave to pass, the claims totals to match every day between the database in Azure and the copy that reverse replication keeps on AWS, and the owner of each workload to sign the acceptance record [@cloudmig-handbook-18-1-4]. The handbook warns against skipping the parallel run to protect a date; if a check fails, this plan moves the date [@cloudmig-handbook-18-1-4].
+Each wave is rehearsed once in a test environment with a copy of production data before its window. Acceptance needs the checks of the wave to pass, the claims totals to match every day between the database in Azure and the copy that reverse replication keeps on AWS, and the owner of each workload to sign the acceptance record [@cloudmig-handbook-18-1-4]. The daily totals prove that replication loses nothing. They cannot prove that the claims service calculates correctly on Azure, because the AWS copy receives what Azure wrote. The wave 2 rehearsal covers that: one recorded working day of API requests, writes included, is replayed on both platforms from the same database snapshot [@cloudmig-assumptions]. A calculation that this day does not contain stays unproven, so the claims product owner chooses a day with payments and reserve changes. The handbook warns against skipping the parallel run to protect a date; if a check fails, this plan moves the date [@cloudmig-handbook-18-1-4].
 
 | Check | When | Pass condition |
 | :--- | :--- | :--- |
 | Claims totals by status and month | Every day of the parallel run | Equal on both platforms |
 | API p95 response time | Load test before wave 2; daily during the parallel run | No worse than on AWS |
 | Batch outputs | Every night in wave 1 | Byte-for-byte equal |
+| API replay | Wave 2 rehearsal, by 5 March 2027 | Same answers and same resulting claims on both platforms, except generated identifiers and times |
 | Document links | After the final sync | Every claim's documents resolve |
 | Security baseline | Before each wave | Group baseline checks pass (R-11) |
 
