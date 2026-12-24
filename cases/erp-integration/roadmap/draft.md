@@ -141,7 +141,7 @@ Both partners exchange shipment updates through the iPaaS, each flow with its ow
 
 ## P3 Online Orders {#sec-plateau-p3}
 
-The order service, its outbox and the ERP adapter run in production with real orders from about 200 invited customers, for four weeks from 26 April, and reconciliation compares each store order with the ERP every night. Five engineers share the on-call rota, because the store is open at any hour. The exit export is exercised in the same weeks. The plateau closes on 28 May, a week after the parallel period, so that its last differences are explained first. The build starts in the first quarter, beside P1 and P2; the go/no-go of 16 April decides when the first live order may enter.
+The order service, its outbox and the ERP adapter run in production with real orders from about 200 invited customers, for four weeks from 26 April, and reconciliation compares each store order with the ERP every night. Five engineers share the on-call rota, because the store is open at any hour. The exit export is exercised in the same weeks. The plateau closes on 28 May, a week after the parallel period, so that its last differences are explained first. The build starts in the first quarter, beside P1 and P2, and includes reconciliation and monitoring, because both must be proved by 9 April; the go/no-go of 16 April decides when the first live order may enter.
 
 ## P4 Target {#sec-plateau-p4}
 
@@ -163,7 +163,7 @@ The tables below come from `data/work_packages.csv`: the packages in start order
 
 | Dependency | Needed by | Owner | If late |
 | :--- | :--- | :--- | :--- |
-| Rate limit from the ERP team | WP-05, WP-06 | ERP team lead | P3 waits; P2 continues |
+| Rate limit from the ERP team | WP-05, WP-06, WP-09 | ERP team lead | P3 waits; P2 continues |
 | New export sections from the ERP team | WP-04, WP-07 | ERP team lead | The March change window is the reserve; after it, P2 and P3 move |
 | Partner test endpoints | WP-04 | Integration team lead | That partner's flow waits; the other goes live |
 | Review conditions closed (AR-01, AR-02, AR-08, AR-09) | WP-08 | Order team lead, finance director | P3 and P4 move; nothing goes live with an open condition |

@@ -83,6 +83,11 @@ assumptions:
     used_in: [case, migration-plan, roadmap, arch-contract, deck]
     why: "The export is a supported interface; reading the ERP's database is not."
     status: proposed
+  - id: stock-source
+    value: "the nightly export already carries the stock per product with the product and price lists; the store's availability bands use the last export less the store orders that the export does not yet hold, so the figure is up to a day old; the adapter stores the invoice status from the ERP's confirmation, and reconciliation compares it with the export"
+    used_in: [case, migration-plan]
+    why: "The handbook says that the store shows bands, not where the stock figure comes from; a status copied from the export would be compared with itself."
+    status: proposed
   - id: programme-budget
     value: "the board approved the store and the programme's budget in September 2026; the plan asks for no more"
     used_in: [case, deck]

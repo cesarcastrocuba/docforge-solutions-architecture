@@ -58,7 +58,7 @@ integration platform as a service (iPaaS), used today for payroll and banking fi
 | ERP interfaces | A nightly flat-file export over SFTP; a vendor message adapter, unused so far |
 | Partners | Shipment updates sent and received by e-mail |
 | Integration platform | Licensed iPaaS, used for payroll and banking files |
-| Reference data | Product and price lists exported nightly from the ERP |
+| Reference data | Product, price and stock lists exported nightly from the ERP *(assumed)* |
 
 Known limits, from the ERP team *(assumed)*: the vendor adapter takes about 20
 orders a minute before the ERP's response times degrade, because each order posts its
@@ -148,7 +148,8 @@ invoices; reference data reaches the store daily.
 
 Every assumption is listed in `assumptions.yaml`. Three shape the design most:
 
-- Customers accept availability bands instead of exact stock figures online.
+- Customers accept availability bands instead of exact stock figures online. The bands come
+  from the last nightly export, less the store orders that the export does not yet hold.
 - The ERP team can add two sections to the nightly export by the end of February: one line
   per store order, and the dispatch list for the carriers.
 - The business accepts daily freshness for reference data *(handbook A.6)*.

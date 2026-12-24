@@ -70,7 +70,7 @@ view: {as_of: today, level: 3}
 
 @fig-target shows the target. Orders are accepted into the order service's store and published through an outbox, so the store stays available when the ERP is down. The ERP adapter is the only component that calls the ERP; it applies the rate limit agreed with the ERP team. It writes the store's order identifier as the ERP's external document number. The ERP refuses a number it already holds, and the adapter treats that answer as success, so a repeated delivery leaves one order. An order that the ERP rejects, for example because the customer's credit is exhausted, is marked with the reason and goes to the order desk as an exception. The adapter then takes the next order, so one bad order cannot close the only door to the ERP. The desk clears the cause with the customer or finance and releases the order, and the adapter submits it again under the same identifier. If the cause cannot be cleared, the desk cancels the order in the order service and tells the customer. It never keys the order into the ERP, because a keyed order carries no store identifier and reconciliation would not find it.
 
-The iPaaS handles partner connectivity and mapping, with mappings kept in version control and promoted through environments. The dispatch list leaves with the nightly export and reaches the carriers before the morning collection; their status messages come back through the partner flows. Those for store orders go to the order service, where the customer sees them. Those for orders the desk keyed, which are all of them until the store opens, go to a status list on the iPaaS that the desk reads instead of its mailbox. The figure leaves out this return path and the daily load of the store's reference data from the same export. Reconciliation reads the same export, because the ERP's database is not a supported interface. The ERP team adds one line per store order to it: the order identifier, the amount and the invoice status. Orders keyed by the desk have no store identifier and stay out of that section.
+The iPaaS handles partner connectivity and mapping, with mappings kept in version control and promoted through environments. The dispatch list leaves with the nightly export and reaches the carriers before the morning collection; their status messages come back through the partner flows. Those for store orders go to the order service, where the customer sees them. Those for orders the desk keyed, which are all of them until the store opens, go to a status list on the iPaaS that the desk reads instead of its mailbox. The figure leaves out this return path and the daily load of the store's reference data (products, prices and stock) from the same export. The store works out its availability bands from the stock per product in the last export, less the store orders that the export does not yet hold. The figure is up to a day old and does not show what the desk has sold in the meantime. Reconciliation reads the same export, because the ERP's database is not a supported interface. The ERP team adds one line per store order to it: the order identifier, the amount and the invoice status. Orders keyed by the desk have no store identifier and stay out of that section.
 
 ```diagram
 type: deployment
@@ -145,7 +145,7 @@ For four weeks, from 26 April to 21 May 2027, the online store takes real orders
 | Check | How | When | Pass condition |
 | :--- | :--- | :--- | :--- |
 | Orders | Nightly reconciliation: each accepted order against its line in the ERP's export, by identifier and amount | Every night | Every difference explained and owned by the next morning |
-| Invoices | Same job: the invoice status on the same line | Every night | Same |
+| Invoices | Same job: the invoice status on the same line against the status that the adapter stored from the ERP's confirmation | Every night | Same |
 | Outbox age | Alert at 15 minutes | Continuously | No alert left unanswered |
 | Adapter rate | Measured per minute | Continuously | Never above 20 orders in any minute |
 | Confirmations | Store receives the ERP's confirmation | Every order | Within one hour in ERP working hours |
@@ -174,7 +174,7 @@ Order submission goes live after the parallel period: on 1 June 2027 the online 
 
 The store keeps accepting orders during a rollback, because orders wait in the order store's outbox. Rolling back means pausing the ERP adapter, fixing the cause and draining the backlog within the rate limit. No order is re-entered by hand.
 
-The pause has a cost the desk must know: while the adapter is stopped, stock in the ERP does not move, so the store widens its availability bands and confirmations wait. After four working hours, the head of customer service tells the customers affected.
+The pause has a cost the desk must know: while the adapter is stopped, the ERP does not know the waiting orders, so the desk can sell the same stock. The store widens its availability bands, and confirmations wait. After four working hours, the head of customer service tells the customers affected.
 
 | Wave | What is rolled back | How | Data effect |
 | :--- | :--- | :--- | :--- |
