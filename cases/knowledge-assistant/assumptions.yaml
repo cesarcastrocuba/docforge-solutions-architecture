@@ -34,6 +34,16 @@ assumptions:
     used_in: [tech-eval, adr, threat-model, readiness, deck]
     why: "Every result is invented to illustrate the method of Sections 19.4 and 19.6."
     status: proposed
+  - id: expert-time-saved
+    value: "20 minutes of expert time per desk question; an expert day of 7.5 hours, so EUR 60 an hour; the pilot's 180 users ask in proportion to the 660 staff, about 1,145 desk questions a month; a third fewer is about 380, worth about EUR 7,600 a month against at most EUR 6,600 of run budget and review; break-even at 330"
+    used_in: [case, tech-eval, deck]
+    why: "The brief asks that the assistant cost less than the expert time it saves."
+    status: proposed
+  - id: escalation-test
+    value: "30 questions on coverage, authority and regulation: all escalated when worded plainly, 28 of 30 when reworded; twenty dry-run answers traced to their document version"
+    used_in: [case, readiness, deck]
+    why: "The threat model keeps T-11 at medium because rules catch known patterns only."
+    status: proposed
   - id: provider-terms
     value: "enterprise terms of the managed model: no training on inputs, no retention beyond the request, processing in an EU region"
     used_in: [tech-eval, adr, data-architecture, threat-model]

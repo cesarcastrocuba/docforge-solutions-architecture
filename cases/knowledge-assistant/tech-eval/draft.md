@@ -83,6 +83,12 @@ All results are illustrative [@kb-assumptions]. With 300 questions, the 95% conf
 
 The self-hosted cost is two reserved GPU nodes, about EUR 13,000 a month, spread over a pilot's volume; hybrid routing needs one node for the confidential share. Neither falls to the managed model's cost before the full rollout. The unit costs above exclude the desks' review time, which is the same for every option. Eight expert days a month at EUR 450 a day are EUR 3,600, or about EUR 1.09 for each of the 3,300 resolved questions. With it, the managed model's full cost per resolved question in the pilot is about EUR 1.13, nearly all of it people [@kb-assumptions].
 
+## Cost against the expert time saved {#sec-time_saved}
+
+Most questions put to the assistant would never have reached a desk, so the saving is counted only on those that would. The pilot's 180 users are 27% of the 660 handlers and underwriters, so about 1,145 of the desks' 4,200 questions a month are theirs, if they ask as often as the others. The target is a third fewer, about 380. At 20 minutes of an expert's time each, and EUR 60 an hour (EUR 450 for a day of 7.5 hours), that is about EUR 7,600 a month. The cost is at most EUR 6,600: the whole run budget of EUR 3,000 and the EUR 3,600 of review [@kb-assumptions].
+
+The margin is narrow. The pilot breaks even at 330 questions fewer a month, 29% instead of a third. The pilot therefore counts the questions its teams still send to the desks, and the desks time a sample of them, so that the review after three months works with measured figures.
+
 ## Why each option scored as it did {#sec-score_rationale}
 
 | Criterion | Managed | Self-hosted | Hybrid |

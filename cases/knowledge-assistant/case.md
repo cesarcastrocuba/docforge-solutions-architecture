@@ -79,6 +79,7 @@ A better prompt gives none of the four; the architecture has to *(handbook 19.9,
 | No leakage | Documents shown to a user without permission | Zero *(handbook 19.9)* |
 | Fewer expert questions | Questions to the two desks in pilot teams | A third fewer after three months *(assumed)* |
 | Known cost | Cost per resolved question, measured | Within the pilot budget *(handbook 19.9; budget assumed)* |
+| Worth its cost | Expert time saved in the pilot teams against run and review cost | Saving above cost after three months: about EUR 7,600 against at most EUR 6,600 a month *(assumed)* |
 
 ## 6. Scope
 
@@ -191,7 +192,7 @@ Open questions for the steering committee:
    claim, an underwriting decision outside the asker's authority or a regulatory
    interpretation goes to the right desk with the conversation attached.
 5. **Launch small, on evidence.** The readiness review checks the golden set,
-   the permission tests, the fallback and the DPIA. The pilot starts with the
+   the permission tests, the escalation rules, the fallback and the DPIA. The pilot starts with the
    desks' own experts and widens to 180 users in the two countries whose works
    councils have been consulted.
 
@@ -215,6 +216,7 @@ answer, the document is dropped. The desks' experts started on 7 December.
 Their review of the first week read 120 answers. It found 116 grounded and no leak, but
 one answer told a handler that a claim was covered. The question had asked about "this
 customer's burst pipe" without the word *claim*, and the escalation rule missed it. The
+readiness review had warned of this: its test had caught 28 of 30 reworded questions. The
 launch plan allows more users only if no answer is presented as a decision, so the 180
 pilot users waited from 14 to 17 December. In those three days the rule was corrected and
 twelve questions of that kind joined the golden set, which now holds 462 *(assumed)*.

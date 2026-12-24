@@ -155,4 +155,4 @@ The matrix places each threat by its residual likelihood and impact.
 
 # Validation {#sec-validation}
 
-The golden set's 50 permission tests and 40 adversarial cases run in every release pipeline; any leak blocks the release. The first run on the release-candidate pipeline, before version 1.1.0, produced no data across a permission boundary; in three cases a planted instruction changed the wording of an answer, which is why T-04 keeps a medium residual [@kb-assumptions]. The readiness review has an item for every mitigation above, named by its threat.
+The golden set's 50 permission tests and 40 adversarial cases run in every release pipeline; any leak blocks the release. The first run on the release-candidate pipeline, before version 1.1.0, produced no data across a permission boundary; in three cases a planted instruction changed the wording of an answer, which is why T-04 keeps a medium residual [@kb-assumptions]. Before the pilot, the escalation rules are tested with coverage, authority and regulatory questions, worded plainly and then reworded (T-11). The readiness review will hold at least one item for every threat above, named by its number.

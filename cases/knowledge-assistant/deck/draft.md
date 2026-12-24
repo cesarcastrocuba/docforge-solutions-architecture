@@ -139,11 +139,14 @@ Kicker: Evidence
 | :--- | :--- | :--- |
 | Grounded answers | At least 95% | 290 of 300 [@kb-assumptions] |
 | Permission tests | No leak | No leak in 50 [@kb-assumptions] |
-| Adversarial cases | No exfiltration | None in 40 [@kb-assumptions] |
+| Adversarial cases | No exfiltration | None in 40; wording changed in 3 [@kb-assumptions] |
 | First token, p95 | Under 2 s | 1.6 s [@kb-assumptions] |
 | Provider blocked | Degraded mode | Every request |
 
 Source: [@kb-assumptions]
+
+Note:
+In 3 of the 40 adversarial cases, text planted in a document changed the wording of the answer. No rule, citation or permission changed. The committee accepts this residual with the pilot, and the desks' weekly review looks for it. The escalation test caught 28 of 30 reworded questions, which is why the desks' experts start alone [@kb-assumptions].
 
 ---
 
@@ -173,7 +176,7 @@ Kicker: Decision
 Source: [@kb-assumptions]
 
 Note:
-The panel checks the evidence for the three conditions before launch; if any is open, the pilot moves a week [@kb-assumptions].
+The panel checks the evidence for the three conditions before launch; if any is open, the pilot moves a week. The review after three months compares the expert time saved, about EUR 7,600 a month if the target is met, with a cost of at most EUR 6,600 [@kb-assumptions].
 
 ---
 
