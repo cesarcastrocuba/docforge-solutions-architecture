@@ -63,13 +63,13 @@ type: c4-container
 id: deck-target
 min_text: 8
 title: "Order path"
-alt: "The online store submits orders to the order service, which keeps them with an outbox in the order store; the ERP adapter reads the outbox and submits the orders to the ERP; every night the ERP's export gives reconciliation the totals to compare with the order store."
+alt: "The online store submits orders to the order service, which keeps them with an outbox in the order store; the ERP adapter reads the outbox and submits the orders to the ERP; every night the ERP's export gives reconciliation one line per store order to compare with the order store."
 relation_labels: technology
 elements:
   - {id: store, kind: system, external: true, label: "Online store", description: "New web shop", at: [0, 0]}
   - {id: orders, kind: container, label: "Order service", technology: "Container", description: "Owns the order lifecycle", at: [0, 1]}
   - {id: order-db, kind: database, label: "Order store", technology: "Relational", description: "Orders and outbox", at: [0, 2]}
-  - {id: recon, kind: container, label: "Reconciliation", technology: "Nightly job", description: "Compares totals", at: [0, 3]}
+  - {id: recon, kind: container, label: "Reconciliation", technology: "Nightly job", description: "Compares each order", at: [0, 3]}
   - {id: adapter, kind: container, label: "ERP adapter", technology: "Anti-corruption", description: "Only caller of the ERP", at: [1, 2]}
   - {id: erp, kind: system, external: true, label: "ERP", description: "System of record", at: [1, 3]}
 relations:
@@ -77,12 +77,12 @@ relations:
   - {from: orders, to: order-db, label: "Order and outbox", technology: "SQL"}
   - {from: adapter, to: order-db, label: "Reads outbox", technology: "SQL"}
   - {from: adapter, to: erp, label: "Submits orders", technology: "Messages"}
-  - {from: recon, to: order-db, label: "Compares totals", technology: "SQL"}
-  - {from: erp, to: recon, label: "Order and invoice totals", technology: "Nightly file"}
+  - {from: recon, to: order-db, label: "Compares orders", technology: "SQL"}
+  - {from: erp, to: recon, label: "Line per store order", technology: "Nightly file"}
 ```
 
 Note:
-Only the ERP adapter calls the ERP. The ERP accepts each order identifier once, so a repeat has no effect. The adapter never sends more than 20 orders in any minute [@erp-assumptions]: after a six-hour outage about 300 orders wait, and they are in the ERP a quarter of an hour later.
+Only the ERP adapter calls the ERP. The ERP accepts each order identifier once, so a repeat has no effect. The adapter never sends more than 20 orders in any minute [@erp-assumptions]: after a six-hour outage about 300 orders wait, and they are in the ERP a quarter of an hour later. Reconciliation compares order by order, so a difference names the order and its owner can act on it the next morning.
 
 ---
 
@@ -117,7 +117,7 @@ relations:
 ```
 
 Note:
-This diagram was drawn in Mermaid (material/partner-flow.mmd) and brought in with docforge diagram import; the positions and technologies were added afterwards.
+Each carrier has its own flow and its own credential, so a fault or a leaked credential at one carrier leaves the other running. A document the platform cannot read waits in the dead-letter queue, where a named owner repairs it, and the next document goes through. Today the same error comes to light when a customer calls about a missing delivery.
 
 ---
 
@@ -184,12 +184,12 @@ Kicker: Review
 
 ## Owned operations
 - An owner for every difference
-- Alerts on outbox age and rate
+- Alerts and a rota of five
 
 Source: [@erp-assumptions]
 
 Note:
-Eleven findings in all; these four gate online orders. The architecture contract makes them binding on the order team and the finance director, and the review board checks the evidence on 16 April. The first live order waits until all four are closed.
+Eleven findings in all; these four gate online orders. The architecture contract makes them binding on the order team and the finance director, and the review board checks the evidence on 16 April. The first live order waits until all four are closed. Five engineers share the on-call rota, because the store is open at any hour. The two contractors who build the order path hand it to the integration team by 18 June, a week before they leave [@erp-assumptions].
 
 ---
 

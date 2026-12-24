@@ -1,6 +1,6 @@
 id,name,strategy,wave,depends_on,complexity,owner,target
 WL-01,ERP inventory and invoicing,retain,1,,low,ERP team,System of record for at least three more years
-WL-02,Nightly flat-file export,retain,1,,low,ERP team,"Reference data; order and invoice totals; dispatch list for the partner flows"
+WL-02,Nightly flat-file export,retain,1,,low,ERP team,"Reference data; one line per store order; dispatch list for the partner flows"
 WL-03,Vendor message adapter,retain,1,,medium,ERP team,Called only by the ERP adapter
 WL-04,Partner credentials,replatform,2,,low,Infrastructure team,Managed secret store with one identity per partner flow
 WL-05,Partner shipment exchange,repurchase,2,WL-04,medium,Integration team,iPaaS flows with mappings in version control

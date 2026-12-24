@@ -29,7 +29,8 @@ vendor message adapter *(handbook A.6)*.
 
 IT has twelve people: an ERP team of four, an integration team of three, and the
 rest in infrastructure and support *(assumed)*. For this programme one integration
-engineer and two contractors form the order team *(assumed)*. The company already licenses an
+engineer and two contractors form the order team; the contractors leave when the
+programme ends *(assumed)*. The company already licenses an
 integration platform as a service (iPaaS), used today for payroll and banking files
 *(handbook A.6)*.
 
@@ -86,7 +87,7 @@ order?*
 | Always open | Store availability for taking orders, including during ERP outages | Orders accepted during every ERP outage |
 | No re-keying | Online orders keyed by hand | None after cut-over; the desk handles exceptions only |
 | ERP protected | Order rate into the vendor adapter, including while draining a backlog | At or below the agreed 20 orders in any minute |
-| One ledger | Order and invoice totals differing between the order store and the ERP | Every difference owned and closed within one working day *(assumed)* |
+| One ledger | Store orders whose amount or invoice status differs between the order store and the ERP | Every difference owned and closed within one working day *(assumed)* |
 | Partner reach | Shipment updates exchanged by e-mail | None for the two partners |
 | Exit | Mappings and interface definitions exportable from the iPaaS | Exported and checked once before cut-over |
 
@@ -107,7 +108,7 @@ parallel period, then the target, from January to June 2027.
 | Role | Interest | Decision rights |
 | --- | --- | --- |
 | Managing director (sponsor) | The store live before the maintenance season | Approves scope and budget (A) |
-| Finance director | The ERP as the only ledger; reconciled totals | Approves the reconciliation rules (A) |
+| Finance director | The ERP as the only ledger; every store order reconciled | Approves the reconciliation rules (A) |
 | Head of customer service | The order desk moves to exceptions; customers get confirmations | Accepts cut-over for the business (A) |
 | Head of IT | One plan that a team of twelve can carry | Approves the plan, the roadmap and the contract for IT (A) |
 | ERP team lead | The ERP's limits respected; no unsupported change to it | Agrees the rate limit; consulted on the adapter (C) |
@@ -147,7 +148,7 @@ invoices; reference data reaches the store daily.
 Every assumption is listed in `assumptions.yaml`. Three shape the design most:
 
 - Customers accept availability bands instead of exact stock figures online.
-- The ERP team can add two sections to the nightly export: order and invoice totals,
+- The ERP team can add two sections to the nightly export: one line per store order,
   and the dispatch list for the carriers.
 - The business accepts daily freshness for reference data *(handbook A.6)*.
 
@@ -199,11 +200,14 @@ first wave; a go/no-go before cut-over.
    through environments, and a dead-letter path for malformed documents. Each
    partner flow has its own identity.
 4. **Reconcile every night.** A reconciliation job compares the order store with the
-   order and invoice totals in the ERP's nightly export, and every difference gets an
-   owner. It does not connect to the ERP, whose database no outside program may read.
+   ERP's nightly export, which carries one line per store order: its identifier, amount
+   and invoice status. Totals would mix in the orders the desk keys, and would not say
+   which order is missing. Every difference names an order and gets an owner. The job
+   does not connect to the ERP, whose database no outside program may read.
 5. **Move in four plateaus.** Foundations (rate limit, iPaaS pipeline), partner
    flows, online orders in a parallel period, then the target, where the order
-   desk handles exceptions only.
+   desk handles exceptions only. A rota of five engineers answers the order path's
+   alerts, and the contractors hand their part to the integration team before they leave.
 
 ## Trade-offs accepted
 
@@ -241,6 +245,12 @@ orders a minute, and an adapter that sent 300 orders in a few seconds and then w
 quarter of an hour would have met it. The signed version, of 11 December, limits every
 single minute and allows one order at a time. The agreed number did not change; how it
 is measured did.
+
+The first test night of the reconciliation, on 7 April 2027, found the difference
+planted for it. It also reported eleven that were not real: orders the ERP had confirmed
+after it wrote the export. The job now reads the time at which the export was written
+and leaves later orders for the next night. A second test night reported the planted
+difference alone, and the evidence was ready for the go/no-go of 16 April *(assumed)*.
 
 ## Views
 

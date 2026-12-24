@@ -113,7 +113,7 @@ flows:
 | ERP access | People through the ERP screens | One adapter within a rate limit | Rate limit agreed with the ERP team |
 | Partners | E-mail | iPaaS flows | Mappings, credentials and dead-letter path |
 | Control | None between systems | Nightly reconciliation | Reconciliation job with an owner per difference |
-| Operations | Nobody watches the flow of orders | Alerts on outbox age and adapter rate | Monitoring and an on-call rota |
+| Operations | Nobody watches the flow of orders | Alerts on outbox age and adapter rate | Monitoring and an on-call rota of five engineers |
 | Exit | Not considered | Mappings exportable, adapter outside the iPaaS | Exit export exercised |
 | People | The desk keys every order | The desk handles exceptions | New desk procedures and training |
 
@@ -140,11 +140,11 @@ Both partners exchange shipment updates through the iPaaS, each flow with its ow
 
 ## P3 Online Orders {#sec-plateau-p3}
 
-The order service, its outbox and the ERP adapter run in production with real orders from about 200 invited customers, for four weeks from 26 April, and reconciliation compares totals every night. The exit export is exercised in the same weeks. The plateau closes on 28 May, a week after the parallel period, so that its last differences are explained first. The build starts in the first quarter, beside P1 and P2; the go/no-go of 16 April decides when the first live order may enter.
+The order service, its outbox and the ERP adapter run in production with real orders from about 200 invited customers, for four weeks from 26 April, and reconciliation compares each store order with the ERP every night. Five engineers share the on-call rota, because the store is open at any hour. The exit export is exercised in the same weeks. The plateau closes on 28 May, a week after the parallel period, so that its last differences are explained first. The build starts in the first quarter, beside P1 and P2; the go/no-go of 16 April decides when the first live order may enter.
 
 ## P4 Target {#sec-plateau-p4}
 
-On 1 June 2027 the store is announced to every customer. From the second week the order desk handles exceptions only, and the plateau is accepted on 25 June.
+On 1 June 2027 the store is announced to every customer. From the second week the order desk handles exceptions only. The two contractors of the order team leave when the plateau is accepted, on 25 June, so they hand the order path to the integration team by 18 June [@erp-assumptions].
 
 The desk's freed time is not removed as headcount in this roadmap: the head of customer service plans to use it on the orders that still arrive by phone and on customer follow-up. Any change to the desk's size is a separate decision.
 
@@ -166,6 +166,7 @@ The tables below come from `data/work_packages.csv`: the packages in start order
 | Partner test endpoints | WP-04 | Integration team lead | That partner's flow waits; the other goes live |
 | Review conditions closed (AR-01, AR-02, AR-08, AR-09) | WP-08 | Order team lead, finance director | P3 and P4 move; nothing goes live with an open condition |
 | Customer communication ready | WP-12 | Head of customer service | Go-live waits a week |
+| Contractors available until the handover | WP-13 | Order team lead | The handover moves forward; P4 is not accepted without it |
 
 # Governance {#sec-governance}
 

@@ -69,13 +69,13 @@ view: {as_of: today, level: 3}
 
 @fig-target shows the target. Orders are accepted into the order service's store and published through an outbox, so the store stays available when the ERP is down. The ERP adapter is the only component that calls the ERP; it applies the rate limit agreed with the ERP team. It writes the store's order identifier as the ERP's external document number. The ERP refuses a number it already holds, and the adapter treats that answer as success, so a repeated delivery leaves one order. An order that the ERP rejects, for example because the customer's credit is exhausted, is marked with the reason and goes to the order desk as an exception. The adapter then takes the next order, so one bad order cannot close the only door to the ERP.
 
-The iPaaS handles partner connectivity and mapping, with mappings kept in version control and promoted through environments. The dispatch list leaves with the nightly export and reaches the carriers before the morning collection; their status messages go through the partner flows to the order service, where the customer sees them (the figure leaves this return path out). Reconciliation reads the order and invoice totals in the same export, because the ERP's database is not a supported interface.
+The iPaaS handles partner connectivity and mapping, with mappings kept in version control and promoted through environments. The dispatch list leaves with the nightly export and reaches the carriers before the morning collection; their status messages go through the partner flows to the order service, where the customer sees them (the figure leaves this return path out). Reconciliation reads the same export, because the ERP's database is not a supported interface. The ERP team adds one line per store order to it: the order identifier, the amount and the invoice status. Orders keyed by the desk have no store identifier and stay out of that section.
 
 ```diagram
 type: deployment
 id: fig-target
 title: "Order integration target"
-alt: "In the target, the online store submits orders to the order service, which keeps orders and outbox rows in the order store; the ERP adapter reads the outbox and submits orders through the vendor adapter; the ERP writes the nightly export; reconciliation compares its totals with the order store; the iPaaS partner flows read the dispatch list from the export, and exchange shipment updates with both partners, using credentials from a managed store."
+alt: "In the target, the online store submits orders to the order service, which keeps orders and outbox rows in the order store; the ERP adapter reads the outbox and submits orders through the vendor adapter; the ERP writes the nightly export; reconciliation compares its line per store order with the order store; the iPaaS partner flows read the dispatch list from the export, and exchange shipment updates with both partners, using credentials from a managed store."
 orientation: landscape
 spacing: compact
 key: right
@@ -125,15 +125,16 @@ Dates are the plan; criteria decide. The four conditions of the architecture rev
 | :--- | :--- | :--- | :--- |
 | 1 Foundations | Programme approved; ERP team available in its change window | Rate limit signed by the ERP team (DEL-01); one mapping promoted from test to production (DEL-02); the two payroll mappings in version control | 2027-02-26 |
 | 2 Partner flows | Wave 1 accepted; partners' test endpoints available | Each partner exchanges shipment updates in production for two weeks with no e-mail; dead-letter path tested with a malformed document; one identity per flow (DEL-03) | 2027-04-09 |
-| 3 Online orders | For the build: rate limit proposed by the ERP team. For live orders: waves 1 and 2 accepted; review conditions AR-01, AR-02, AR-08 and AR-09 closed; go/no-go on 2027-04-16 | Four weeks of parallel period with every reconciliation difference explained; six-hour outage drill passed in production-like test; head of customer service signs | 2027-06-25 |
+| 3 Online orders | For the build: rate limit proposed by the ERP team. For live orders: waves 1 and 2 accepted; review conditions AR-01, AR-02, AR-08 and AR-09 closed; on-call rota staffed; go/no-go on 2027-04-16 | Four weeks of parallel period with every reconciliation difference explained; six-hour outage drill passed in production-like test; contractors' handover complete (DEL-07); head of customer service signs | 2027-06-25 |
 
 # Dependencies {#sec-dependencies}
 
 - Partner flows depend on the managed credentials store: each partner flow has its own identity.
 - Order submission depends on the vendor message adapter and on the rate limit agreed for it.
-- Reconciliation depends on order submission: it compares order and invoice totals between the two systems.
+- Reconciliation depends on order submission: it compares each store order, its amount and its invoice status, between the two systems.
 - The ERP team's monthly change window fixes when the vendor adapter's configuration can change; wave dates are set around it.
 - Each partner must provide a test endpoint and a named contact for its flow before wave 2 starts.
+- Live orders depend on the on-call rota (@sec-on_call), because the store takes orders at any hour.
 
 # Parallel Period {#sec-parallel_period}
 
@@ -141,12 +142,18 @@ For four weeks, from 26 April to 21 May 2027, the online store takes real orders
 
 | Check | How | When | Pass condition |
 | :--- | :--- | :--- | :--- |
-| Order totals | Nightly reconciliation: order store against the totals in the ERP's export, by count and value | Every night | Every difference explained and owned by the next morning |
-| Invoice totals | Same job, invoices raised against orders accepted | Every night | Same |
+| Orders | Nightly reconciliation: each accepted order against its line in the ERP's export, by identifier and amount | Every night | Every difference explained and owned by the next morning |
+| Invoices | Same job: the invoice status on the same line | Every night | Same |
 | Outbox age | Alert at 15 minutes | Continuously | No alert left unanswered |
 | Adapter rate | Measured per minute | Continuously | Never above 20 orders in any minute |
 | Confirmations | Store receives the ERP's confirmation | Every order | Within one hour in ERP working hours |
 | Rejected orders | Orders the ERP refuses, sent to the order desk with the reason | Every order | With the desk within one working hour |
+
+The job lists an order that still waits in the outbox, or is with the order desk, as waiting and not as a difference. The desk's own orders do not enter the comparison, so a difference always names one store order.
+
+## On-call {#sec-on_call}
+
+The outbox keeps orders safe when nobody answers, but a stopped adapter delays every confirmation. From the first live order on 26 April, five engineers answer the alerts on outbox age and adapter rate, one week in five each: the three of the integration team, one of whom leads the order team, and two from infrastructure. The order team lead owns the rota, and the two contractors are its second line until they leave on 25 June [@erp-assumptions]. The runbook lets the on-call engineer pause and restart the adapter, and says when to wait for the ERP.
 
 # Cutover {#sec-cutover}
 
@@ -192,7 +199,7 @@ Tests cover duplicate delivery to the adapter, an ERP outage of several hours fo
 
 # Decommissioning {#sec-decommissioning}
 
-Nothing in the ERP is retired. The nightly export stays in use for reference data, whose daily freshness has been accepted by the business [@erp-handbook-a6], and now carries the totals and the dispatch list too. What ends is e-mail and manual keying. The e-mail mailboxes used for shipment updates are kept read-only for one year, then closed. The order desk's manual keying of store orders ends in week 2 after go-live; the desk keeps the exceptions the reconciliation raises and the channels that are not online.
+Nothing in the ERP is retired. The nightly export stays in use for reference data, whose daily freshness has been accepted by the business [@erp-handbook-a6], and now carries the store's order lines and the dispatch list too. What ends is e-mail and manual keying. The e-mail mailboxes used for shipment updates are kept read-only for one year, then closed. The order desk's manual keying of store orders ends in week 2 after go-live; the desk keeps the exceptions the reconciliation raises and the channels that are not online.
 
 # Risks {#sec-risks}
 
@@ -203,7 +210,8 @@ Nothing in the ERP is retired. The nightly export stays in use for reference dat
 | Stock figures are approximate while orders wait | Medium | The store shows availability bands; the ERP's confirmation is final |
 | An ERP outage builds a backlog | High | Drain within the agreed rate limit, tested before cut-over |
 | A partner is late with its test endpoint | Medium | Partner flows are independent; one can go live without the other |
-| Reconciliation differences nobody owns | High | Ownership table signed before wave 3 (AR-08) |
+| Reconciliation differences nobody owns | High | Ownership table signed before live orders start (AR-08) |
+| The two contractors leave, and with them most of what is known about the order path | High | Every change reviewed by the order team lead, who stays; handover to the integration team by 18 June, proved by a release and an outage drill run without the contractors (DEL-07) |
 
 # Communication {#sec-communication}
 

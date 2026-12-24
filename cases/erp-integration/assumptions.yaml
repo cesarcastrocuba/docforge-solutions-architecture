@@ -1,5 +1,5 @@
 # Figures the handbook does not give. Each one is illustrative and needs the
-# author's approval before a document uses it (status: approved -> approved).
+# author's approval before a document uses it (status: proposed -> approved).
 case: erp-integration
 assumptions:
   - id: wave-dates
@@ -79,7 +79,7 @@ assumptions:
     why: "Thresholds for the contract's measures."
     status: approved
   - id: export-content
-    value: "the nightly export gains order and invoice totals and the carriers' dispatch list; carriers collect the next morning"
+    value: "the nightly export gains one line per store order (order identifier, amount, invoice status) and the carriers' dispatch list; carriers collect the next morning; an order that waits in the outbox or is with the order desk is listed as waiting, not as a difference"
     used_in: [case, migration-plan, roadmap, deck]
     why: "The export is a supported interface; reading the ERP's database is not."
     status: proposed
@@ -92,4 +92,14 @@ assumptions:
     value: "an order the ERP rejects goes to the order desk within one working hour and does not hold up the orders behind it; the invited customers are told two weeks before the parallel period"
     used_in: [case, migration-plan, arch-contract]
     why: "The adapter sends one order at a time, so a rejected order needs a way out of the queue."
+    status: proposed
+  - id: on-call-and-handover
+    value: "an on-call rota of five from 2027-04-26: the three integration engineers, one of whom leads the order team, and two infrastructure engineers, one week in five each; the order team lead owns it, then the integration team lead; the two contractors are the second line until they leave on 2027-06-25; handover to the integration team by 2027-06-18"
+    used_in: [case, migration-plan, roadmap, arch-contract, deck]
+    why: "A store open at any hour needs someone to answer its alerts, and two of the three people who build the order path are temporary."
+    status: proposed
+  - id: reconciliation-test-night
+    value: "first test night on 2027-04-07: the planted difference found, with eleven false ones from orders confirmed after the export was written; the job then uses the export's time"
+    used_in: [case]
+    why: "Shows a test changing the design after the documents were written."
     status: proposed

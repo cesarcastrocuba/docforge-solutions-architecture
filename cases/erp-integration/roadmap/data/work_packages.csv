@@ -7,7 +7,8 @@ WP-05,Order service and outbox,P3 Online orders,2027-Q1,2027-Q2,WP-01,Order team
 WP-06,ERP adapter with anti-corruption layer,P3 Online orders,2027-Q1,2027-Q2,WP-01,Order team
 WP-07,Nightly reconciliation,P3 Online orders,2027-Q2,2027-Q2,WP-06,Finance systems
 WP-08,Parallel period with invited customers,P3 Online orders,2027-Q2,2027-Q2,WP-04;WP-05;WP-07;WP-09,Integration architecture
-WP-09,Outbox and adapter monitoring,P3 Online orders,2027-Q2,2027-Q2,WP-06,Order team
+WP-09,Outbox and adapter monitoring with on-call rota,P3 Online orders,2027-Q2,2027-Q2,WP-06,Order team
 WP-10,Order desk moves to exceptions,P4 Target,2027-Q2,2027-Q2,WP-12,Customer service
 WP-11,Exit export exercise,P3 Online orders,2027-Q2,2027-Q2,WP-04,Integration team
 WP-12,Store announced to every customer,P4 Target,2027-Q2,2027-Q2,WP-08;WP-11,Customer service
+WP-13,Order path handed over to the integration team,P4 Target,2027-Q2,2027-Q2,WP-12,Order team
