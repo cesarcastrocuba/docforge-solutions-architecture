@@ -9,7 +9,7 @@ options:
 scale: "1-5"
 recommendation: "Partitioned event stream"
 language: en
-date: "2026-12-03"
+date: "2026-02-27"
 data:
   scores: "data/scores.csv"
 document_control:
@@ -20,14 +20,14 @@ document_control:
     - "Streaming platform team"
     - "Alerting team"
   approvers:
-    - "Head of platform engineering"
+    - "CTO"
   history:
     - version: "1.0.0"
-      date: "2026-12-03"
+      date: "2026-02-20"
       author: "Principal architect"
       changes: "First approved version"
     - version: "1.1.0"
-      date: "2026-12-05"
+      date: "2026-02-27"
       author: "Principal architect"
       changes: "Audience and current platform; rationale per score; proof-of-concept evidence; weighting sensitivity table; decision and next steps"
 ---
@@ -36,7 +36,7 @@ document_control:
 
 Millions of devices emit measurements; consumers need near-real-time alerting and historical replay [@telemetry-handbook-a3]. Traffic arrives in bursts, for example when a region's devices reconnect after a network outage. The question is how measurements enter the platform: the choice decides how bursts are absorbed, whether a device's measurements stay in order, and whether history can be replayed.
 
-The evaluation is written for the CTO, who decides, and for the data platform team, who will run the result. It compares architectural styles, not products; the low-level design places the chosen style on one cloud as an illustration. The current platform is the first option: it is synchronous ingestion into a relational database, and last winter's reconnect burst stopped its alerts for two hours [@telemetry-assumptions].
+The evaluation is written for the CTO, who decides, and for the data platform team, who will run the result. It compares architectural styles, not products; the low-level design places the chosen style on one cloud as an illustration. The current platform is the first option: it is synchronous ingestion into a relational database, and the reconnect burst of February 2025 stopped its alerts for two hours [@telemetry-assumptions].
 
 <!-- standards -->
 
@@ -53,7 +53,7 @@ The weights and scores are a judgement for this example, following the handbook'
 - **Burst absorption (25%, performance efficiency):** whether a surge of measurements is buffered rather than refused or slowed for everyone.
 - **Per-device ordering (20%, functional suitability):** whether one device's measurements reach a consumer in the order they were produced.
 - **Replay and backfill (20%, functional suitability):** whether a projection can be rebuilt and a new consumer backfilled from the same facts.
-- **Operational effort (20%, maintainability):** the work to run, scale and monitor the option.
+- **Operational effort (20%, maintainability):** the work to run, scale and monitor the option. It weighs no more than replay because effort can be bought with staff, and a missing replay cannot.
 - **Consistency for readers (15%, functional suitability):** how soon a reader sees a measurement after it is accepted.
 
 # Scoring Matrix {#sec-scoring_matrix}
@@ -64,7 +64,7 @@ The weights and scores are a judgement for this example, following the handbook'
 
 | Criterion | Synchronous ingestion | Message queue | Partitioned event stream |
 | :--- | :--- | :--- | :--- |
-| Burst absorption | 1: a burst is refused, and device retries make it worse, as last winter showed | 4: the queue buffers the burst; workers drain it | 5: the log buffers the burst for days; consumers catch up |
+| Burst absorption | 1: a burst is refused, and device retries make it worse, as February 2025 showed | 4: the queue buffers the burst; workers drain it | 5: the log buffers the burst for days; consumers catch up |
 | Per-device ordering | 4: one request at a time per device, unless a device retries | 2: competing consumers process a device's messages in any order | 5: one partition per device key keeps order |
 | Replay and backfill | 1: nothing to replay | 1: a message is gone once consumed | 5: consumers re-read within retention; the archive covers the rest |
 | Operational effort | 5: the team runs it today | 4: a managed queue, little to run | 2: partitions, rebalancing, consumer lag and retention to watch |
@@ -76,24 +76,26 @@ The scores rest on a two-week proof of concept that replayed one day of recorded
 
 | Test | Message queue | Partitioned event stream |
 | :--- | :--- | :--- |
-| Reconnect burst of 600,000 measurements in one minute | Absorbed; drained in 4 minutes | Absorbed; drained in 3 minutes |
+| Reconnect burst: 600,000 measurements a second for one minute, three times normal | Absorbed; drained 4 minutes after the burst | Absorbed; drained 3 minutes after the burst |
 | Order of one device's measurements at the consumer | Out of order for about 2% of devices | In order |
-| Rebuild of the alert state from one day of history | Not possible | 25 minutes for one day |
+| Rebuild of one partition's alert state from one day of history, 67.5 million measurements | Not possible | 2 hours 20 minutes, at 8,000 a second |
 | Engineer time to operate during the two weeks | About half a day | About three days, mostly partition tuning |
+
+The proof of concept used recorded traffic from single devices. It did not test a partition that receives many times its share, which is the first risk in @sec-risks.
 
 # Sensitivity Analysis {#sec-sensitivity_analysis}
 
-The stream leads because of burst absorption, ordering and replay. It would lose its lead only if operational effort weighed far more than replay, which would mean giving up the historical replay that consumers need [@telemetry-handbook-a3]. Synchronous ingestion wins on effort and consistency but cannot replay and fails the burst case, so no reasonable weighting makes it the answer at this volume.
+The stream leads because of burst absorption, ordering and replay. In the table, when one weight changes, the others keep their proportions.
 
 | Weighting | Synchronous | Queue | Stream |
 | :--- | ---: | ---: | ---: |
 | Base weights | 3.00 | 2.85 | 4.10 |
 | Equal weights | 3.20 | 2.80 | 4.00 |
-| Operational effort doubled to 40% | 3.45 | 3.15 | 3.60 |
-| Replay given no weight at all | 3.55 | 3.30 | 3.85 |
-| Operational effort at 60% | 4.02 | 3.42 | 3.04 |
+| Operational effort doubled to 40% | 3.50 | 3.14 | 3.58 |
+| Replay given no weight at all | 3.50 | 3.31 | 3.88 |
+| Operational effort at 60% | 4.00 | 3.43 | 3.05 |
 
-The stream stays first unless operational effort carries about 60% of the weight, which would mean choosing what is easiest to run over whether alerts arrive during a burst. Even with replay given no weight, burst absorption and ordering keep the stream ahead.
+The result depends on one judgement. At about 41%, twice its weight here, operational effort puts synchronous ingestion first, because the team already runs it. That option refuses bursts and cannot replay, and consumers need the replay [@telemetry-handbook-a3], so the evaluation treats a score of 1 on either as a reason to reject, whatever the total. The queue never comes first. With replay given no weight, burst absorption and ordering still keep the stream ahead.
 
 # Recommendation {#sec-recommendation}
 
@@ -103,10 +105,10 @@ Adopt a **partitioned event stream**, keyed by device identifier for per-device 
 
 | Risk | Mitigation |
 | :--- | :--- |
-| A few devices dominate traffic and overload one partition | Per-device rate limits at ingestion; skew monitoring per partition; load tests of hot partitions [@telemetry-handbook-a3] |
+| A few devices, or a gateway that sends for many sensors, dominate traffic and overload one partition | Per-device rate limits at ingestion; skew monitoring per partition; load tests of hot partitions [@telemetry-handbook-a3] |
 | Retention shorter than a backfill needs | Raw archive as the backfill path beyond retention |
 | Incompatible schema change breaks consumers | Schema registry with backward-compatibility checks |
-| Operational effort exceeds the team | Managed control plane for the stream; runbooks for rebalancing |
+| Operational effort exceeds the team | A managed stream service, which runs the brokers, their storage and patches; runbooks for what stays with the team: partitions, consumer rebalancing, lag and retention |
 | Eventual consistency surprises readers | Alerts carry the measurement's time; the customer applications show it |
 | The team lacks stream experience | Training before build; the proof of concept's engineers join the platform team's on-call |
 

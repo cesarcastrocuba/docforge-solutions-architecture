@@ -8,7 +8,7 @@ source:
 ---
 # Streaming telemetry platform
 
-This is the brief the client hands to the solutions architect. Requirements marked
+This is the brief the client hands to the solutions architect in January 2026. Requirements marked
 *(handbook A.3)* come from the source case; figures marked *(assumed)* are
 illustrative and listed in `assumptions.yaml`.
 
@@ -28,7 +28,7 @@ people; a data platform team of seven runs ingestion and storage *(assumed)*.
 ## 2. Business context and drivers
 
 - **The current platform cannot keep up.** It ingests through a synchronous API
-  into a relational database. After a regional network outage last winter, devices
+  into a relational database. After a regional network outage in February 2025, devices
   reconnecting at once overloaded it for two hours, and alerts stopped
   *(assumed)*.
 - **Alerts are the product.** Customers pay for alerts that arrive in time to act;
@@ -37,7 +37,7 @@ people; a data platform team of seven runs ingestion and storage *(assumed)*.
 - **Analysts need history and replays.** New analytics, such as equipment-failure
   prediction, need years of measurements and the ability to feed a new consumer
   from history *(handbook A.3)*.
-- **Growth.** Two retail contracts signed this year will add about 600,000 devices
+- **Growth.** Two retail contracts signed in 2025 will add about 600,000 devices
   over eighteen months *(assumed)*.
 
 ## 3. Current state
@@ -148,8 +148,25 @@ Open questions:
 | Data architecture | Head of data platform, data protection officer | Which data is held, by whom, for how long |
 | Technology evaluation | CTO | Partitioned streams, a queue or synchronous ingestion |
 | Low-level design | Data platform team | How the alerting processor consumes, replays and survives poison messages |
-| Postmortem | CTO, head of customer operations | What the first incident taught, and what changed |
-| Stakeholder deck | Board | Approve the platform and its staffing |
+
+Two more documents came after the platform went live, when its first incident had
+to be explained and paid for:
+
+| Document | Audience | Decision it supports |
+| --- | --- | --- |
+| Postmortem | CTO, head of customer operations | What the first incident taught, and what changes |
+| Stakeholder deck | Board | Fund the incident's fixes and keep the extra engineer through 2027 |
+
+| Document or event | Date |
+| --- | --- |
+| Technology evaluation approved by the CTO | 27 February 2026 |
+| Data architecture and low-level design, first versions | 13 and 20 March 2026 |
+| Build; first devices moved | April to August 2026; September 2026 |
+| Whole fleet on the stream | End of October 2026 |
+| Hot-partition incident | 24 November 2026 |
+| Postmortem | 3 December 2026 |
+| Data architecture and low-level design updated | 10 December 2026 |
+| Board meeting | 11 December 2026 |
 
 ## How the documents answer the brief
 
@@ -162,8 +179,8 @@ Open questions:
    store, and the history loader feeds the analytical store and a raw archive.
 3. **Make replay safe.** Every measurement carries a device sequence number, and
    the alerting processor's rules are pure functions of the measurement and the
-   stored state, so re-reading a partition rebuilds the same state. Notifications
-   are not sent again during a replay.
+   stored state, so reading a partition again into an empty copy of the store
+   rebuilds the same state. Notifications are not sent again during a replay.
 4. **Bound retention and keep a way back.** The stream keeps 7 days; older
    history comes from the raw archive (2 years), the backfill path. The
    analytical store keeps 5 years and the hot store 90 days of alerts
@@ -177,22 +194,34 @@ Open questions:
 - Event streams keep order within a partition, not across the stream, and the
   partition key decides ordering, parallelism and hotspot risk.
 - The stream is the hardest option to operate; the effort is accepted and
-  staffed, with a managed control plane.
+  staffed. A managed service runs the brokers; partitions, consumer lag and
+  retention stay with the team.
 - The device's customer link stays only in the device registry; the analytical
   store sees a pseudonymous device identifier.
 
 ## The risk that happened
 
-The technology evaluation named partition skew from a few noisy devices as its
-first risk, and the postmortem shows it happening. After a firmware update,
-gateways that send for many sensors under one device identifier resent their
-buffered measurements at once. All that traffic landed on a few partitions, and
-alerts for one customer site arrived late for about an hour and a half. Nothing
-was lost: the stream held the backlog in order, and a replay confirmed the
-rebuilt state. The lag alert watched the consumer group's average, so it never
-fired; lag is now alerted per partition, ingestion limits each identifier, and a
-hot-partition load test joins the release checks. The incident is invented for
-the example.
+The brief asked whether gateways need their own partitioning key. The technology
+evaluation answered by naming partition skew as its first risk, with three
+mitigations: a rate limit per device, monitoring per partition and a load test of a
+hot partition. None of the three was given an owner, and the platform went live
+without them.
+
+On 24 November 2026 a firmware update reset the point up to which a gateway had sent
+its measurements. One gateway, in a distribution centre, relays 1,200 sensors under
+one identifier *(assumed)*; it resent its whole 24-hour buffer at once. All of it
+landed on one partition of 256. Every device on that partition shared the delay:
+7,800 devices of several hundred customers, with alerts late for an hour and a half
+and 27 minutes late at worst *(assumed)*. Nothing was lost, and a replay confirmed
+the state.
+
+The lag alert watched the consumer group's average, so it never fired. Lag is now
+alerted per partition and ingestion limits each identifier. Four fixes were still
+open when the board met: a new key for gateways, a hot-partition test in the release
+checks, firmware released in rings, and firmware that keeps its send position across an
+update. The lesson the client drew is about the
+evaluation, not about streams: a mitigation in a risk table does nothing until it is
+a piece of work with an owner and a date.
 
 ## Views
 
@@ -201,7 +230,8 @@ the example.
 | C4 level 2: containers | Ingestion, the stream, the two consumers and their stores | Stakeholder deck |
 | C4 level 3: components | Inside the alerting processor | Low-level design |
 | Data flow | Ingestion, stream, consumer groups, stores and archive | Data architecture |
-| Runtime | Replay of one partition | Low-level design |
+| Runtime | A rebuild into a new projection | Low-level design |
+| Runtime | A gateway moves to its new partition key | Low-level design |
 | Deployment | Placement on Google Cloud (illustration) | Low-level design |
 
 ## Tech stack of the design
@@ -212,7 +242,8 @@ Google Cloud, region europe-west1, as one illustration.
 | Concern | Role | On Google Cloud (illustration) |
 | --- | --- | --- |
 | Entry | Load balancing in front of ingestion | Cloud Load Balancing |
-| Compute | Ingestion, the stream, the alerting processor, the history loader | GKE |
+| Compute | Ingestion, the alerting processor, the history loader | GKE |
+| Measurement stream | Durable log, partitioned by device | Managed Service for Apache Kafka |
 | Hot store | Device state and alerts | Bigtable |
 | Analytical store | History for analysts | BigQuery |
 | Raw archive | Backfill beyond stream retention | Cloud Storage |

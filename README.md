@@ -19,15 +19,15 @@ it as the Architecture examples.
 | [Resilient checkout](cases/checkout/case.md) | Take payment from an external provider without losing an acknowledged order or charging twice | SAD with two ADRs, threat model, interface specification, readiness review, deck |
 | [Cloud-to-cloud migration](cases/cloud-migration/case.md) | Move a claims service from AWS to Azure workload by workload, with the exit plan DORA requires | Migration plan, ADR, TCO, risk register, deck |
 | [Legacy ERP integration](cases/erp-integration/case.md) | Connect an online store and two partners to an ERP that cannot take their load directly | Migration plan, roadmap, architecture review, architecture contract, deck |
-| [Multi-region SaaS resilience](cases/multi-region-saas/case.md) | Meet recovery objectives per capability while every tenant's data stays in its home region | Reference architecture, BCDR plan, risk register, TCO, deck |
+| [Multi-region SaaS resilience](cases/multi-region-saas/case.md) | Meet recovery objectives per capability while every tenant's data stays in its home jurisdiction | Reference architecture, BCDR plan, risk register, TCO, deck |
 | [Multi-tenant SaaS](cases/multi-tenant-saas/case.md) | Serve about 800 tenants at a measurable margin while about twenty regulated ones keep their own data | Architecture vision, principles, capability map, application portfolio, RFC, deck |
 | [Streaming telemetry](cases/telemetry/case.md) | Alert in near real time and keep a replayable history for millions of devices | Technology evaluation, data architecture, low-level design, postmortem, deck |
 | [Enterprise knowledge assistant](cases/knowledge-assistant/case.md) | Give claims handlers and underwriters cited answers from two merged estates of documents, only from what each may read, with experts deciding coverage and regulation | Technology evaluation, ADR, data architecture, threat model, readiness review, deck |
 
-Each `case.md` tells its case in the same order: the problem, what the design
-must meet, the solution step by step, the trade-offs accepted, the views (which
-C4 levels and other diagrams, and where they are), the tech stack of the
-design, and the documents.
+Each `case.md` is the client's brief, followed by the answer: the solution step by
+step, the trade-offs accepted, what happened next, the views (which C4 levels and
+other diagrams, and where they are) and the tech stack of the design. The documents
+are listed in the brief, each with its reader and the decision it supports.
 
 ## Standards
 
@@ -58,10 +58,15 @@ reads the same way in every case.
 
 ## Sources and figures
 
-The cases are derived from Appendix A and chapter 18 of the *Solutions
-Architecture Handbook* by Franz César Castro Cuba, release v6.0.3, under
-CC BY-SA 4.0. Each `case.md` names the sections it comes from, and every
-document cites them.
+The cases are derived from Appendix A and chapters 18 and 19 of the *Solutions
+Architecture Handbook* by Franz César Castro Cuba, under CC BY-SA 4.0. Six cases
+were written from release v6.0.3 and the knowledge assistant from v6.2.0; the
+citations keep pointing to those releases. Each `case.md` names the sections it
+comes from, and every document cites them.
+
+The dates inside a case belong to its story: a brief, the documents in the order
+an architect would write them, and in most cases what happened next. They are not
+the dates on which this repository changed.
 
 The handbook gives the method, not every number. A figure it does not give is
 listed in the case's `assumptions.yaml`, with why it was chosen and where it is

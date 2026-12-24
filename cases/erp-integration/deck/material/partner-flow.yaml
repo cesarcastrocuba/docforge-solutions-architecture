@@ -23,7 +23,7 @@ elements:
 relations:
   - from: export
     to: flows
-    label: Reference data
+    label: Dispatch list
   - from: flows
     to: partner-a
     label: Shipment updates

@@ -9,7 +9,7 @@ scenarios:
   - "Warm standby"
   - "Active-active"
 language: en
-date: "2026-12-03"
+date: "2026-03-20"
 data:
   costs: "data/costs.csv"
   benefits: "data/benefits.csv"
@@ -21,14 +21,14 @@ document_control:
     - "Finance business partner"
     - "Head of reliability engineering"
   approvers:
-    - "Chief technology officer"
+    - "Chief executive officer"
   history:
     - version: "1.0.0"
-      date: "2026-12-03"
+      date: "2026-03-06"
       author: "Principal architect"
       changes: "First approved version"
     - version: "1.1.0"
-      date: "2026-12-05"
+      date: "2026-03-20"
       author: "Principal architect"
       changes: "Headline comparison; cost categories with reasons; how the avoided outage cost is built; sensitivity table; break-even; budget asked"
 ---
@@ -42,8 +42,11 @@ The EU records service needs a regional recovery strategy. Two are compared over
 | Five-year cost | EUR 750,000 | EUR 1,700,000 | EUR 950,000 |
 | Five-year cost, discounted at 8% | EUR 606,550 | EUR 1,395,541 | EUR 788,991 |
 | Avoided outage cost, five years | EUR 750,000 | EUR 925,000 | EUR 175,000 |
+| Avoided outage cost, discounted at 8% | EUR 598,906 | EUR 738,651 | EUR 139,745 |
 
-Active-active spends about EUR 950,000 more to avoid about EUR 175,000 more of outage cost [@mrsaas-assumptions]. It would pay only if a regional EU outage were expected more than once a year, against the once in four years this model assumes.
+Active-active spends about EUR 950,000 more to avoid about EUR 175,000 more of outage cost [@mrsaas-assumptions]. It would pay only if a regional EU outage were expected about 1.4 times a year, against the once in four years this model assumes.
+
+The warm standby does not quite pay for itself either: discounted, it costs about EUR 8,000 more than the outage cost it avoids. The reason to buy it is the objective of one hour, which tenants require in their contracts and which backup and restore cannot meet.
 
 Every amount in this document is illustrative. The handbook compares recovery strategies by relative cost only: backup and restore is the cheapest, warm standby medium, active-active the highest [@mrsaas-handbook-12-4-2].
 
@@ -55,7 +58,7 @@ Every amount in this document is illustrative. The handbook compares recovery st
 - **Out of scope:** the EU primary region, the UK region and the control plane, which are the same in both scenarios.
 - **Benefit:** the outage cost each strategy avoids, estimated from the recovery time and data loss it allows.
 - The amounts, the horizon and the discount rate are illustrative and listed in the case's assumptions.
-- A third strategy, backup and restore for EU records, is the baseline against which outage cost is avoided. It is not a candidate: it restores in about six hours and misses the EU records objective of one hour, which tenants' contracts will carry.
+- A third strategy, backup and restore for EU records, is the baseline against which outage cost is avoided. It is not a candidate: it restores in about six hours and misses the EU records objective of one hour, which tenants' contracts will carry. Keeping only the baseline would save EUR 606,550 and lose the contracts that require the objective.
 
 # Cost Model {#sec-cost_model}
 
@@ -102,7 +105,7 @@ Neither figure counts a lost tenant. One large regulated tenant leaving after an
 | Outages twice as frequent (one every two years) | Active-active's extra benefit doubles to EUR 350,000; still far below its extra cost |
 | Cost per hour down doubles | Extra benefit about EUR 300,000; warm standby still preferred |
 | Active-active engineering 50% higher | Extra cost about EUR 1.1 million |
-| More than one regional outage a year | Active-active's extra benefit exceeds its extra cost |
+| About 1.4 regional outages a year | Break-even: active-active avoids EUR 140,000 more per outage and costs EUR 190,000 more a year |
 | A tenant tier contracts for RPO near zero | The question changes from cost to obligation; repeat the comparison for that tier only |
 
 - If tenants require a recovery point near zero, the avoided outage cost of active-active rises and the comparison has to be repeated.
@@ -113,7 +116,7 @@ Neither figure counts a lost tenant. One large regulated tenant leaving after an
 
 Adopt the warm standby for the EU records service. Revisit active-active when a tenant tier requires a shorter recovery point, or when a drill shows that the warm standby misses its recovery objective.
 
-The budget the board approves is the warm standby's: EUR 60,000 to build and about EUR 138,000 a year to run, drills included [@mrsaas-assumptions]. The drill results in the BCDR plan are the evidence that the money buys the objective.
+The budget for the board meeting of 26 March 2026 is the warm standby's: EUR 60,000 to build and EUR 138,000 a year to run, drills included [@mrsaas-assumptions]. The first failover drill, planned for September, has to show that the money buys the objective.
 
 # Annexes {#sec-annexes}
 

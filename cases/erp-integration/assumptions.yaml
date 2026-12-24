@@ -1,5 +1,5 @@
 # Figures the handbook does not give. Each one is illustrative and needs the
-# author's approval before a document uses it (status: approved -> approved).
+# author's approval before a document uses it (status: proposed -> approved).
 case: erp-integration
 assumptions:
   - id: wave-dates
@@ -8,17 +8,17 @@ assumptions:
     why: "The handbook gives no schedule; the plan needs one to show gates."
     status: approved
   - id: erp-rate-limit
-    value: "20 orders per second into the vendor adapter"
-    used_in: [migration-plan, arch-review, arch-contract]
+    value: "20 orders in any minute into the vendor adapter, one at a time; each order takes two to three seconds of stock, price and credit checks"
+    used_in: [case, migration-plan, arch-review, arch-contract]
     why: "The handbook says a rate limit is agreed with the ERP team, not its value."
     status: approved
   - id: parallel-period
-    value: "four weeks of parallel reconciliation before cut-over"
+    value: "four weeks of parallel reconciliation, 2027-04-26 to 2027-05-21, with real orders from about 200 invited customers; the store is announced to every customer on 2027-06-01"
     used_in: [migration-plan, roadmap]
     why: "The handbook requires a parallel period, not its length."
     status: approved
   - id: outage-drill
-    value: "an ERP outage of six hours in the drain test"
+    value: "an ERP outage of six hours in the drain test: about 300 orders at 50 an hour, drained in about 15 minutes"
     used_in: [migration-plan, arch-review]
     why: "The handbook says several hours."
     status: approved
@@ -38,13 +38,13 @@ assumptions:
     why: "The findings follow the handbook's trade-offs; their ratings are a judgement for the example."
     status: approved
   - id: document-dates
-    value: "dates and versions in document control"
-    used_in: [migration-plan, roadmap, arch-review, arch-contract]
-    why: "The handbook gives no dates; the examples use 2026-12 dates."
+    value: "brief October 2026; review verdict 2026-12-02, report updated 2026-12-05; migration plan and roadmap 2026-12-05; board 2026-12-09; contract drafted 2026-12-04, changed 2026-12-09, signed 2026-12-11"
+    used_in: [case, migration-plan, roadmap, arch-review, arch-contract, deck]
+    why: "The handbook gives no dates."
     status: approved
   # Case brief (2026-12-05): the fictitious client and its context. Approved by the owner on 2026-12-05.
   - id: client-profile
-    value: "Kestrel Industrial Supply: B2B distributor, about 9,000 business customers, two warehouses, about EUR 180 million revenue, about 1,100 order lines a day, an order desk of fourteen, IT of twelve (ERP four, integration three)"
+    value: "Kestrel Industrial Supply: B2B distributor, about 9,000 business customers, two warehouses, about EUR 180 million revenue, about 400 orders and 1,100 order lines a day, an order desk of fourteen, IT of twelve (ERP four, integration three); an order team of one integration engineer, who leads it, and two contractors; the iPaaS owner sits in the infrastructure team"
     used_in: [case]
     why: "The handbook gives the scenario, not the company."
     status: approved
@@ -74,7 +74,47 @@ assumptions:
     why: "Makes the approved January-to-June waves operable."
     status: approved
   - id: contract-thresholds
-    value: "outbox age alert at 15 minutes, incident at one hour; dead-letter documents escalated after one working day; dispensation DSP-01 for the payroll mappings until 2027-02-28"
+    value: "outbox age alert at 15 minutes, incident at one hour; dead-letter documents escalated after one working day; dispensation DSP-01 for the payroll mappings until 2027-02-26"
     used_in: [arch-contract, arch-review]
     why: "Thresholds for the contract's measures."
     status: approved
+  - id: export-content
+    value: "the nightly export gains one line per store order (order identifier, amount, invoice status) and the carriers' dispatch list; carriers collect the next morning; both sections are due by 2027-02-26, with the March change window in reserve; an order that waits in the outbox or is with the order desk is listed as waiting, and counts as a difference after one working day"
+    used_in: [case, migration-plan, roadmap, arch-contract, deck]
+    why: "The export is a supported interface; reading the ERP's database is not."
+    status: proposed
+  - id: stock-source
+    value: "the nightly export already carries the stock per product with the product and price lists; the store's availability bands use the last export less the store orders that the export does not yet hold, so the figure is up to a day old; the adapter stores the invoice status from the ERP's confirmation, and reconciliation compares it with the export"
+    used_in: [case, migration-plan]
+    why: "The handbook says that the store shows bands, not where the stock figure comes from; a status copied from the export would be compared with itself."
+    status: proposed
+  - id: programme-budget
+    value: "the board approved the store and the programme's budget in September 2026; the plan asks for no more"
+    used_in: [case, deck]
+    why: "A board that approves a plan asks what it costs; the handbook gives no cost."
+    status: proposed
+  - id: carrier-status
+    value: "carrier status messages for store orders go to the order service; those for orders keyed by the desk go to a status list on the integration platform that the desk reads"
+    used_in: [case, migration-plan, roadmap]
+    why: "Partner flows start before the store, so the first status messages concern orders the order service does not hold."
+    status: proposed
+  - id: idempotency-key
+    value: "the store's order identifier is written as the ERP's external document number, which the ERP accepts once"
+    used_in: [case, migration-plan, arch-review, arch-contract]
+    why: "Makes the handbook's idempotent write possible without a record of our own."
+    status: proposed
+  - id: rejected-orders
+    value: "an order the ERP rejects goes to the order desk within one working hour and does not hold up the orders behind it; the desk clears the cause and releases the order, which the adapter submits again under the same identifier, or cancels it with the customer; the invited customers are told two weeks before the parallel period"
+    used_in: [case, migration-plan, arch-contract]
+    why: "The adapter sends one order at a time, so a rejected order needs a way out of the queue."
+    status: proposed
+  - id: on-call-and-handover
+    value: "an on-call rota of five from 2027-04-26: the three integration engineers, one of whom leads the order team, and two infrastructure engineers, one week in five each; the order team lead owns it, then the integration team lead; the two contractors are the second line until they leave on 2027-06-25; handover to the integration team by 2027-06-18"
+    used_in: [case, migration-plan, roadmap, arch-contract, deck]
+    why: "A store open at any hour needs someone to answer its alerts, and two of the three people who build the order path are temporary."
+    status: proposed
+  - id: reconciliation-test-night
+    value: "first test night on 2027-04-07: the planted difference found, with eleven false ones from orders confirmed after the export was written; the job then uses the export's time"
+    used_in: [case]
+    why: "Shows a test changing the design after the documents were written."
+    status: proposed

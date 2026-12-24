@@ -35,7 +35,7 @@ document_control:
 
 The panel recommends **go with conditions** for the pilot on 7 December 2026. What the design exists for holds: no document crossed a permission boundary in the 50 permission tests or the 40 adversarial cases, 290 of 300 answerable questions were grounded, first token stays under 2 seconds at four times the expected pilot peak, and the degraded mode answered every request with the provider blocked [@kb-assumptions]. The gates are the handbook's: 95% of reviewed answers are grounded, and p95 first token is under two seconds [@kb-handbook-19-9]. The statuses in this review are illustrative [@kb-assumptions].
 
-Three conditions must close before the first user signs in: the DPIA approval (SE-06), the compliance escalation rota (OE-03) and the intranet connector's permission check failing closed (SE-09). The panel checks their evidence on 4 December; if any is open, the pilot moves a week.
+Three conditions must close before the first user signs in: the group CIO's decision on the DPIA (SE-06), the compliance escalation rota (OE-03) and the intranet connector's permission check failing closed (SE-09). The panel checks their evidence on 4 December; if any is open, the pilot moves a week.
 
 <!-- standards -->
 
@@ -47,7 +47,7 @@ The rule was agreed before the review, so the result cannot bend it:
 - **Go with conditions** if every `high` item is `met` or has a dated condition that closes before launch, and no `medium` item is `not-met` without an owner and a date.
 - **Go** if every `high` and `medium` item is `met`.
 
-Any leak in the permission tests is a no-go whatever else holds; security architecture and the data protection officer can each veto on their items.
+Any leak in the permission tests is a no-go whatever else holds. Security architecture can veto on its items. The data protection officer advises and does not approve: if the group CIO decides against that advice, the reasons are recorded with the DPIA.
 
 # Scope and Service Description {#sec-scope_and_service}
 
@@ -62,8 +62,8 @@ The checklist follows the handbook's worked example: the golden set with answera
 | Pillar | What the panel examined |
 | :--- | :--- |
 | Operational excellence | Dashboard, release manifest, escalation queues, review sample, runbooks, training |
-| Security | Permission and adversarial tests, source check and its failure mode, permission feeds, redaction, provider terms, DPIA, works councils, applicability assessment, output links |
-| Reliability | Release gate, degraded mode, deletion path, exit model |
+| Security | Permission and adversarial tests, source check and its failure mode, permission feeds, redaction, provider terms, DPIA, works councils, applicability assessment, output links, tracing of an answer to its source, escalation of reworded questions |
+| Reliability | Release gate, wording versions, degraded mode, deletion path, exit model |
 | Performance efficiency | First token at peak; cost of the permission check |
 | Cost optimization | Cost per resolved question, its reporting and the abuse limits |
 | Sustainability | The exit model's environment between runs |
@@ -74,13 +74,13 @@ Statuses are `met`, `partial`, `not-met` or `n/a`; risks are `high`, `medium` or
 
 <!-- readiness-summary -->
 
-Security carries the most weight and the most open work. Every control of the threat model has an item here, named by its threat, and all but one pass; the intranet connector must treat a missing answer as a denial before launch. What else remains is organisational: a DPIA approval meeting, and two repositories whose owners have not yet enabled their permission feed, which costs freshness, not confidentiality, because the source check runs before the prompt. Reliability is complete. Operational excellence depends on people: the compliance queue must be staffed before a question about regulatory interpretation can be escalated.
+Security carries the most weight and the most open work. Every threat of the threat model has at least one item here, named by its number, and four of those items are not fully met. The intranet connector must treat a missing answer as a denial before launch (SE-09). In three adversarial cases a planted instruction changed the wording of an answer (SE-15); the threat model accepted that residual, and the desks' weekly review looks for it. The escalation rule caught 28 of 30 reworded questions (SE-17); the two it missed got the general rule, marked as guidance, instead of a desk. No test can list every wording, so the desks' own experts use the assistant first, and the pilot widens only if their review finds no answer presented as a decision. The fourth is the permission feed of two repositories (SE-04). It costs freshness, not confidentiality, because the source check runs before the prompt. What else remains is the group CIO's decision on the DPIA. Reliability is complete, including the error that started this programme: all 24 golden-set questions on wording versions gave the wording in force on the policy's date, or the candidates side by side when no date was given (RE-05). Operational excellence depends on people: the compliance queue must be staffed before a question about regulatory interpretation can be escalated.
 
 # Open Items and Conditions {#sec-open_items}
 
 <!-- readiness-open-items -->
 
-The three high-risk partial items are conditions of launch. The wrong-answer runbook (OE-05) closes in the first pilot week, the permission feeds (SE-04) by the end of January, and the per-team cost split (CO-02) after the first month.
+The three high-risk partial items are conditions of launch. The wrong-answer runbook (OE-05) and the desks' review of escalations (SE-17) close in the first pilot week, the permission feeds (SE-04) by the end of January, the effect of planted instructions (SE-15) is reviewed with the pilot's results in March, and the per-team cost split (CO-02) after the first month.
 
 # Rollback and Launch Plan {#sec-rollback}
 
@@ -88,7 +88,7 @@ The three high-risk partial items are conditions of launch. The wrong-answer run
 | :--- | :--- | :--- |
 | Desk experts only | 7 December 2026 | Access group removed; the assistant stops answering |
 | 180 pilot users in two countries | 14 December 2026, if the desks' first-week review finds no leak and no answer presented as a decision | Same |
-| Review with the steering committee | March 2027, after three months | Not applicable |
+| Review with the steering committee, including the expert time saved against the cost | March 2027, after three months | Not applicable |
 
 A rollback removes access; it deletes nothing, so conversations stay for their 30 days as evidence. The kill switch turns every answer into a retrieval-only list of permitted documents within minutes, which is also the degraded mode when the provider fails [@kb-handbook-19-6].
 
@@ -96,7 +96,7 @@ A rollback removes access; it deletes nothing, so conversations stay for their 3
 
 | Role | Decision |
 | :--- | :--- |
-| Group CIO | Go with conditions |
+| Group CIO | Go with conditions; SE-06 to decide on 2026-12-03 |
 | Security architecture | Go with conditions; SE-09 owned by the knowledge platform team |
-| Data protection officer | Go with conditions; veto held until SE-06 closes |
+| Data protection officer | Advice given in writing: the processing is acceptable with the measures in the DPIA; no launch before SE-06 closes |
 | Heads of claims and underwriting | Go with conditions; OE-03 owned with the chief compliance officer |

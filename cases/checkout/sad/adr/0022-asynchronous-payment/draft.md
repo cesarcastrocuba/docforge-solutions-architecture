@@ -3,7 +3,7 @@ title: "Authorize payment asynchronously after acknowledging the order"
 doc_type: "adr"
 adr_id: 22
 status: "accepted"
-date: "2026-12-05"
+date: "2026-03-06"
 decision_makers:
   - "Checkout architecture"
   - "Product owner, checkout"
@@ -29,6 +29,7 @@ The forces:
 - **Latency budget.** Two seconds at p99 leaves no room for a dependency whose own p95 is about one second on a good day [@checkout-assumptions].
 - **Unknown outcomes.** A timed-out authorization may or may not have charged the customer. Whatever the design, that case must be resolved by asking the provider, not by trying again.
 - **Compensation.** Stock is reserved before payment; a declined or failed payment must release it, and a failure after authorization must void or refund. This logic has to live somewhere visible.
+- **Strong customer authentication.** European rules require the customer to authenticate a card payment they start [@checkout-sca-rts]. An authorization that runs after the customer has left cannot ask for it.
 - **Product experience.** Taking payment after the acknowledgment means a customer can see "payment pending". That is a product decision, not only a technical one.
 
 <!-- standards -->
@@ -56,9 +57,12 @@ Chosen option: "Asynchronous workflow orchestrated by the Order service", becaus
 
 The decision rests on a product assumption: customers accept a short "payment pending" state. Product management and customer service agreed to it at the design review; the wording shown to customers is theirs.
 
+It rests on a second assumption, confirmed by the provider: the hosted fields run 3-D Secure before the order is placed, and the token carries the result, so the later authorization needs no customer. An authorization that the issuing bank refuses for missing authentication counts as a decline.
+
 ## Consequences {#sec-consequences}
 
 - Good, because customer latency no longer depends on the provider; the acknowledgment budget holds during provider degradation.
+- Good, because Payments can hold back authorizations while the provider fails; inside a request, a customer would be waiting.
 - Good, because every state transition has one owner, the order workflow, with durable state, so a restart resumes every order where it was.
 - Good, because an unknown outcome has a defined path: PAYMENT_PENDING, then reconciliation, never a blind retry.
 - Bad, because customers see PAYMENT_PENDING and the product must explain it.
@@ -73,12 +77,12 @@ The readiness review runs these tests before go-live, and invariants are validat
 | Test | Pass condition |
 | :--- | :--- |
 | Provider timeout after a successful charge | The order stays PAYMENT_PENDING; reconciliation finds the charge; no second attempt |
-| Provider latency raised tenfold at peak rate | p99 acknowledgment stays within 2 seconds |
+| Provider latency raised tenfold at peak rate | p99 acknowledgment stays within 2 seconds; the circuit breaker opens |
 | Payment declined | Stock is released; the order is REJECTED; the customer is told |
 | Failure after authorization | The authorization is voided as a new action; no distributed rollback |
-| Delayed provider callback after reconciliation resolved the order | The callback is recorded and changes nothing |
+| Authorization answer that arrives after reconciliation resolved the order (the handbook's delayed callback; this provider sends none) | The answer is recorded and changes nothing |
 
-In production, the reconciliation backlog is monitored: 99% of pending orders should be resolved within one hour [@checkout-assumptions].
+In production, the reconciliation backlog is monitored: 99% of unknown payments should be resolved within one hour, and an order still pending after four hours goes to manual review [@checkout-assumptions].
 
 This decision is reversed if the product stops accepting a pending payment state, for example because a channel requires an immediate final answer.
 
@@ -105,7 +109,7 @@ This decision is reversed if the product stops accepting a pending payment state
 
 ## Asynchronous choreography between the services
 
-- Good, because no central component; each service reacts to the events it cares about.
+- Good, because it needs no central component; each service reacts to the events it cares about.
 - Good, because it has the same latency benefit as the orchestrated workflow.
 - Bad, because compensation logic would be spread across Inventory, Payments and the Order service, and no one place could say where an order is stuck.
 - Bad, because adding a step later (for example a fraud check) means changing several services' subscriptions.

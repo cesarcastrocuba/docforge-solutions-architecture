@@ -1,5 +1,5 @@
 # Figures the handbook does not give. Each one is illustrative and needs the
-# author's approval before a document uses it (status: approved -> approved).
+# author's approval before a document uses it (status: proposed -> approved).
 case: multi-tenant-saas
 assumptions:
   - id: tiers
@@ -38,7 +38,7 @@ assumptions:
     why: "The handbook orders rings from internal to regulated; the stamp counts follow from the tenant mix and the stamp size."
     status: approved
   - id: capability-heat
-    value: "capability maturity scores (1-5) and owners"
+    value: "capability maturity scores (1-5) for what runs today, with parents as the rounded average of their children, and owners"
     used_in: [capability-map, deck]
     why: "A judgement for the example."
     status: approved
@@ -48,9 +48,9 @@ assumptions:
     why: "The handbook gives no estate; costs are in a typical range for a company of this size."
     status: approved
   - id: document-dates
-    value: "dates and versions in document control"
-    used_in: [arch-vision, principles, capability-map, app-portfolio, rfc, deck]
-    why: "The handbook gives no dates; the examples use 2026-12 dates."
+    value: "brief October 2026; principles, capability map and portfolio approved 2026-12-05; vision to the board 2026-12-05, approved 2026-12-15; RFC created 2026-12-03, decided 2026-12-17"
+    used_in: [case, arch-vision, principles, capability-map, app-portfolio, rfc, deck]
+    why: "The handbook gives no dates."
     status: approved
   # Case brief (2026-12-05): the fictitious client and its context. Approved by the owner on 2026-12-05.
   - id: client-profile
@@ -69,12 +69,37 @@ assumptions:
     why: "Measurable objectives for the brief."
     status: approved
   - id: vision-investment
-    value: "three phases in 2027 (Q1-Q2, Q2-Q3, Q3-Q4); about 9,000 engineering hours, about EUR 1.0 million; lost regulated deals worth about EUR 1.2 million ARR together"
+    value: "three phases in 2027 (Q1-Q2, Q2-Q3, Q3-Q4): foundations, stamps, split and recovery; about 9,000 engineering hours, about EUR 1.0 million; lost regulated deals worth about EUR 1.2 million ARR together"
     used_in: [arch-vision, deck]
     why: "The investment and value the board weighs."
     status: approved
   - id: governance-details
-    value: "waivers W-01 (pinned release, until 2027-03-31) and W-02 (templates from the control plane, until 2027-02-28); capability targets; portfolio savings about EUR 60,000 and 18,000 a year; portfolio re-scored every six months"
+    value: "waivers W-01 (no limit per tenant, until 2027-06-30) and W-02 (four contracts with an unmeasured restore time, until 2027-12-31); the pooled database as a gap against P-02 until 2027-06-30; capability targets; portfolio savings about EUR 60,000 and 18,000 a year; portfolio re-scored every six months"
     used_in: [principles, capability-map, app-portfolio]
     why: "Governance examples for the case."
     status: approved
+  - id: pooled-split
+    value: "about 780 pooled tenants split over four stamps of about 195; about 585 move in batches of 5, 20 and 50; source rows kept 14 days; backups kept 35 days"
+    used_in: [case, arch-vision, rfc, deck]
+    why: "Follows from the tenant mix and the tested stamp size; the current database holds more than three times that size."
+    status: proposed
+  - id: rfc-outcome
+    value: "the RFC is accepted on 2026-12-17; the head of platform decides when a stamp is full, up to 200 tenants"
+    used_in: [case]
+    why: "Closes an open question of the brief."
+    status: proposed
+  - id: replay-result
+    value: "the replay of a week of sampled queries, in February 2027, finds one nightly job of the Usage Meter that reads every tenant in one query; it is changed to run tenant by tenant, and the policies go live in March 2027"
+    used_in: [case]
+    why: "Shows the first step of the rollout changing something."
+    status: proposed
+  - id: next-stamp
+    value: "a stamp is created from code in about ten working days; the next pooled stamp is ordered when fewer than 20 places are left; the next regulated stamp when a regulated contract enters negotiation, and the contract allows 20 working days for onboarding; a full regulated stamp costs about EUR 90,000 a year, EUR 30,000 for what its tenants share and EUR 6,000 for each of ten database servers; an average regulated tenant pays about EUR 500,000 a year (a third of EUR 31 million over 20 tenants)"
+    used_in: [case, arch-vision, rfc]
+    why: "Two regulated stamps of ten are full with today's twenty tenants, and winning regulated deals is a goal."
+    status: proposed
+  - id: key-retention
+    value: "deleted keys stay recoverable for 90 days in the key vault of the regulated stamps"
+    used_in: [rfc]
+    why: "The retention that the provider recommends for keys of its managed PostgreSQL."
+    status: proposed

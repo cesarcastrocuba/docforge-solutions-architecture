@@ -33,6 +33,11 @@ sources:
     publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
     date: "2026-12-05"
     url: "https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.0.3/manuscript/appendices/appendix-f-security-requirements-baseline.qmd"
+  - id: checkout-sca-rts
+    title: "Commission Delegated Regulation (EU) 2018/389: regulatory technical standards for strong customer authentication"
+    publisher: "European Union"
+    date: "2018-03-13"
+    url: "https://eur-lex.europa.eu/eli/reg_del/2018/389/oj"
   - id: checkout-assumptions
     title: "Checkout case: illustrative assumptions (cases/checkout/assumptions.yaml)"
     publisher: "DocForge solutions architecture examples"
@@ -73,6 +78,16 @@ sources:
       - "Backup and restore: hours RTO, hours RPO"
       - "Active-active: near zero RTO and RPO"
       - "Backups that have never been restored are unverified recovery plans"
+  - id: mrsaas-aws-backup-copy
+    title: "AWS Backup Developer Guide: Copying continuous backups"
+    publisher: "Amazon Web Services"
+    date: "2026-11-27"
+    url: "https://docs.aws.amazon.com/aws-backup/latest/devguide/point-in-time-recovery-copying.html"
+  - id: mrsaas-postgres-logical
+    title: "PostgreSQL 17 Documentation, Section 29.7: Logical replication, restrictions"
+    publisher: "PostgreSQL Global Development Group"
+    date: "2026-11-27"
+    url: "https://www.postgresql.org/docs/17/logical-replication-restrictions.html"
   - id: telemetry-assumptions
     title: "Telemetry case: illustrative assumptions (cases/telemetry/assumptions.yaml)"
     publisher: "DocForge solutions architecture examples"
@@ -143,10 +158,25 @@ sources:
     title: "Multi-region SaaS case: illustrative assumptions (cases/multi-region-saas/assumptions.yaml)"
     publisher: "DocForge solutions architecture examples"
     date: "2026-12-03"
+  - id: mtsaas-azure-cmk
+    title: "Azure Database for PostgreSQL: Data encryption at rest, customer-managed key requirements"
+    publisher: "Microsoft"
+    date: "2026-12-04"
+    url: "https://learn.microsoft.com/en-us/azure/postgresql/security/security-data-encryption"
   - id: mtsaas-assumptions
     title: "Multi-tenant SaaS case: illustrative assumptions (cases/multi-tenant-saas/assumptions.yaml)"
     publisher: "DocForge solutions architecture examples"
     date: "2026-12-05"
+  - id: cloudmig-data-act
+    title: "Regulation (EU) 2023/2854 (Data Act): switching between data processing services, Articles 23 to 31 and 34"
+    publisher: "European Union"
+    date: "2023-12-13"
+    url: "https://eur-lex.europa.eu/eli/reg/2023/2854/oj"
+  - id: cloudmig-dora
+    title: "Regulation (EU) 2022/2554 (DORA): ICT third-party risk, Articles 28 to 30"
+    publisher: "European Union"
+    date: "2022-12-14"
+    url: "https://eur-lex.europa.eu/eli/reg/2022/2554/oj"
   - id: cloudmig-assumptions
     title: "Cloud migration case: illustrative assumptions (cases/cloud-migration/assumptions.yaml)"
     publisher: "DocForge solutions architecture examples"

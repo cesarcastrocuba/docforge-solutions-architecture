@@ -3,8 +3,8 @@ title: "Production Readiness Review: Checkout Platform 1.0"
 subtitle: "Launch review against the verification plan of the reference design"
 doc_type: "readiness"
 service: "Checkout platform 1.0"
-review_date: "2026-12-02"
-launch_date: "2026-12-21"
+review_date: "2026-10-01"
+launch_date: "2026-10-19"
 decision: "go-with-conditions"
 reviewers:
   - "Checkout architecture"
@@ -12,7 +12,7 @@ reviewers:
   - "Security engineering"
   - "Platform team lead"
 language: "en"
-date: "2026-12-02"
+date: "2026-10-02"
 data:
   checklist: "data/checklist.csv"
 document_control:
@@ -26,20 +26,20 @@ document_control:
     - "Head of engineering"
   history:
     - version: "1.0.0"
-      date: "2026-12-02"
+      date: "2026-10-01"
       author: "Checkout architecture"
-      changes: "Launch review of release 1.0"
+      changes: "Results of the review meeting"
     - version: "1.1.0"
-      date: "2026-12-05"
+      date: "2026-10-02"
       author: "Checkout architecture"
-      changes: "Rollback, capacity, data protection, support and conformance items; go/no-go rule; launch plan"
+      changes: "Launch plan with dates; conditions with owners; sign-off"
 ---
 
 # Summary and Decision {#sec-summary_and_decision}
 
 The panel recommends **go with conditions**. The invariants the design exists for hold: no committed event was lost across relay crash points, duplicates and reordering left business outcomes stable, a broker outage at peak rate left every acknowledged order processed, and a provider timeout after a successful charge ended without a second charge. The statuses in this review are illustrative [@checkout-assumptions].
 
-Four conditions must close before traffic moves: the reconciliation on-call rotation (OE-02), production key rotation (SE-02), the production-sized load test (PE-01) and the regional failover drill (RE-05). The panel meets again on 2026-12-20 to check their evidence; if any is still open, the launch moves to the next window.
+Five conditions must close before traffic moves: the reconciliation on-call rotation (OE-02), the certificate rotation in production (SE-02), the customer-managed key for database backups (SE-04), the one-hour load test (PE-01) and the regional failover drill (RE-05). The panel meets again on 2026-10-16 to check their evidence. If any is still open, the launch moves a week; the last start that still reaches 100% before Black Friday week is 2026-11-02.
 
 <!-- standards -->
 
@@ -78,32 +78,32 @@ Statuses are `met`, `partial`, `not-met` or `n/a`; risks are `high`, `medium` or
 
 <!-- readiness-summary -->
 
-Reliability is the strongest pillar: every invariant test passed, including a broker outage at peak rate and a zonal database failover, and only the regional failover drill remains. Security carries the most open work: production key rotation, backup encryption (threat T-09) and the data protection assessment. Operational excellence depends on people more than on code: the reconciliation rotation must be staffed before launch.
+Reliability is the strongest pillar: every invariant test passed, including a broker outage at peak rate and a zonal database failover, and only the regional failover drill remains. Security carries the most open work: certificate rotation in production, the backup key (threat T-09) and the data protection assessment. The backup key cannot wait until after launch: the managed database takes a customer-managed key only when a server is created, so changing it later means restoring live orders onto a new server. Operational excellence depends on people more than on code: the reconciliation rotation must be staffed before launch.
 
 # Open Items and Conditions {#sec-open_items}
 
 <!-- readiness-open-items -->
 
-The high-risk open items are conditions of launch; the low and medium ones may close after launch with their owners and dates.
+The high-risk open items are conditions of launch. The two medium ones, the remaining runbooks and the data protection assessment, close in the same fortnight but do not block; the low ones close by the end of November.
 
 # Rollback and Launch Plan {#sec-rollback}
 
 | Step | When | Rollback |
 | :--- | :--- | :--- |
-| Internal orders only | Launch day | Turn the flag off; staff orders return to the suite |
-| 5% of customers | Launch day plus 2 | Flag off; in-flight orders finish on the new platform |
-| 50% of customers | Launch day plus 7 | Same |
-| 100% of customers | Launch day plus 14, if no error budget was spent | Same, until the suite's contract ends |
+| Internal orders only | Launch day, 19 October 2026 | Turn the flag off; staff orders return to the suite |
+| 5% of customers | Launch day plus 2, 21 October | Flag off; in-flight orders finish on the new platform |
+| 50% of customers | Launch day plus 7, 26 October | Same |
+| 100% of customers | Launch day plus 14, 2 November, if no error budget was spent | Same, until the suite's contract ends in July 2027 |
 
 A rollback stops new orders reaching the platform; it never moves orders back. Orders already acknowledged finish their workflow on the new platform, which keeps running until its backlog is empty. Each step needs the previous one to have held p99 acknowledgment within 2 seconds and no duplicate charge in the provider's records [@checkout-handbook-a1].
 
 # Sign-off {#sec-sign_off}
 
-The panel signs the decision once each high-risk condition has evidence attached. The review is repeated before the first peak season and whenever ADR-021 or ADR-022 is revisited.
+The panel signs the decision once each high-risk condition has evidence attached. The review is repeated each year before Black Friday week and whenever ADR-021 or ADR-022 is revisited.
 
 | Role | Decision |
 | :--- | :--- |
 | Head of engineering | Go with conditions |
-| Security engineering | Go with conditions; veto held until SE-02 closes |
+| Security engineering | Go with conditions; veto held until SE-02 and SE-04 close |
 | Payments team lead | Go with conditions; OE-02 owned |
 | Platform team lead | Go with conditions; RE-05 owned |

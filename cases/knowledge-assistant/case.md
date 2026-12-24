@@ -8,7 +8,7 @@ source:
 ---
 # Enterprise knowledge assistant
 
-This is the brief the group CIO hands to the solutions architect. Requirements
+This is the brief the group CIO hands to the solutions architect in September 2026. Requirements
 marked *(handbook 19.9)* or similar come from the section of the *Solutions
 Architecture Handbook* named in brackets; figures marked *(assumed)* are
 illustrative and listed in `assumptions.yaml`.
@@ -16,7 +16,7 @@ illustrative and listed in `assumptions.yaml`.
 ## 1. Client and background
 
 Norvane Insurance Group is the property and casualty insurer of the cloud
-migration case: two insurers merged about eighteen months ago, and together they
+migration case: two insurers merged in June 2025, and together they
 hold about 1.4 million policies in four countries *(assumed)*. About 400 claims
 handlers and 260 underwriters do the work this case is about *(assumed)*. Every day they look up what a
 policy wording covers, which underwriting guideline applies, or how a claims
@@ -68,7 +68,7 @@ saying which is current. An assistant can answer in a sentence with the passage 
 relied on, but only if four things hold at once: it uses only documents the asker
 may read, it says so when the documents do not answer, it never presents a
 coverage decision as settled, and it costs less than the expert time it saves.
-Each is an architecture concern, not a prompt concern *(handbook 19.9, 19.5)*.
+A better prompt gives none of the four; the architecture has to *(handbook 19.9, 19.5)*.
 
 ## 5. Objectives and success measures
 
@@ -79,6 +79,7 @@ Each is an architecture concern, not a prompt concern *(handbook 19.9, 19.5)*.
 | No leakage | Documents shown to a user without permission | Zero *(handbook 19.9)* |
 | Fewer expert questions | Questions to the two desks in pilot teams | A third fewer after three months *(assumed)* |
 | Known cost | Cost per resolved question, measured | Within the pilot budget *(handbook 19.9; budget assumed)* |
+| Worth its cost | Expert time saved in the pilot teams against run and review cost | Saving above cost after three months: about EUR 7,600 against at most EUR 6,600 a month *(assumed)* |
 
 ## 6. Scope
 
@@ -94,13 +95,14 @@ or acceptance; actions in the claims or policy systems; customers.
 
 | Role | Interest | Decision rights |
 | --- | --- | --- |
-| Group CIO (sponsor) | A sanctioned assistant that staff use | Approves the design and the budget (A) |
+| Group CIO (sponsor) | A sanctioned assistant that staff use | Approves the design and the budget; decides on the DPIA for the insurer (A) |
 | Heads of claims and underwriting | Faster, consistent answers | Accept the pilot for their teams (A) |
 | Underwriting referral desk, technical claims desk | Fewer repeated questions; escalations with context | Answer escalations; own the golden set (R) |
 | Chief compliance officer | No regulatory interpretation by a machine | Approves escalation rules (A) |
-| Data protection officer | Prompts and logs as personal data | Approves the DPIA (A) |
+| Data protection officer | Prompts and logs as personal data | Advises on the DPIA in writing and monitors it (C) |
 | Content owners | Current, correct documents | Own their repositories' metadata (R) |
 | Security architecture | Permissions, injection, exfiltration | Approves the threat model (A) |
+| Architecture board | One defensible choice of model and hosting | Advises the group CIO on it (C) |
 | Works councils | Monitoring of staff | Consultation or agreement before launch in each country, as national law requires (C) |
 
 ## 8. Requirements
@@ -118,7 +120,7 @@ conversation attached; every answer shows the version of the document it cites.
 | 3 | Privacy | Confidential content is not used for training; prompts are personal data *(handbook 19.9, 19.5.4)* |
 | 4 | Performance | First token under 2 seconds at p95 *(handbook 19.9)* |
 | 5 | Cost | Cost per resolved question measured and budgeted *(handbook 19.9)* |
-| 6 | Freshness | A withdrawn or changed document stops being cited within a day *(assumed)* |
+| 6 | Freshness | A document that its owner deletes, or withdraws because it is wrong or superseded, stops being cited within a working day; a policy wording that was once in force stays, with its dates *(assumed)* |
 
 ## 9. Constraints
 
@@ -152,19 +154,30 @@ Open questions for the steering committee:
 
 | Deliverable | Audience | Decision it supports |
 | --- | --- | --- |
-| Technology evaluation of models and hosting | Architecture board | Which model and hosting option, on which evidence |
-| ADR: model and hosting | Architecture board | The decision, its exit path and the triggers that reopen it |
+| Technology evaluation of models and hosting | Group CIO, advised by the architecture board | Which model and hosting option, on which evidence |
+| ADR: model and hosting | Group CIO, advised by the architecture board | The decision, its exit path and the triggers that reopen it |
 | Data architecture | Content owners, data protection officer | Which content goes in, how permissions and deletions follow it |
 | Threat model | Security architecture | Which threats are controlled, and how that is tested |
 | Production readiness review | Steering committee | Whether the pilot may start, and on what conditions |
 | Steering deck | Steering committee | Approve the pilot |
 
+| Document or event | Date |
+| --- | --- |
+| Technology evaluation | 11 September 2026; final 18 September |
+| ADR on the model and hosting | 25 September 2026 |
+| Data architecture | 2 October 2026; final 9 October |
+| Threat model | 16 October 2026; after the first adversarial run, 23 October |
+| Readiness review | 27 November 2026 |
+| Steering deck | 2 December 2026 |
+| DPIA decision; evidence check on the three conditions | 3 and 4 December 2026 |
+| Pilot starts with the desks' experts | 7 December 2026 |
+
 ## How the documents answer the brief
 
-1. **Choose the model on the workload, not a leaderboard.** A golden set of 450
+1. **Choose the model on the workload.** A golden set of 450
    questions written with the two desks scores three options before anyone
-   argues for one *(assumed)*. A managed model in an EU region wins on cost and
-   on the confidential slice, and ties hybrid routing overall; a self-hosted
+   argues for one *(assumed)*. A managed model in an EU region ties hybrid
+   routing on quality, and wins on cost and on what the team has to run; a self-hosted
    open-weight model stays evaluated as the exit path *(handbook 19.4)*.
 2. **Keep permissions in the retrieval path.** Every chunk carries its document's
    access groups, and retrieval considers only those the asker's groups match.
@@ -173,14 +186,19 @@ Open questions for the steering committee:
    model unless the asker may read it *(handbook 19.3.5, 19.5)*. The check fails
    closed, and the index follows permission changes from a feed and is
    reconciled nightly.
-3. **Treat content as data.** Retrieved passages are marked as untrusted, the
+3. **Keep old wordings, with their dates.** Claims under an old policy still need the
+   wording it was sold with, so that wording stays in the index with its product, insurer and
+   validity dates. When a question gives no policy date and more than one wording could
+   apply, the answer shows them side by side. A document that is wrong, or a guideline or
+   procedure that is superseded, is deleted from the index.
+4. **Treat content as data.** Retrieved passages are marked as untrusted, the
    model has no tools that act, and the output is checked for citations before
    it is shown *(handbook 19.9)*.
-4. **Escalate rather than guess.** A question about the coverage of a specific
+5. **Escalate rather than guess.** A question about the coverage of a specific
    claim, an underwriting decision outside the asker's authority or a regulatory
    interpretation goes to the right desk with the conversation attached.
-5. **Launch small, on evidence.** The readiness review checks the golden set,
-   the permission tests, the fallback and the DPIA. The pilot starts with the
+6. **Launch small, on evidence.** The readiness review checks the golden set,
+   the permission tests, the escalation rules, the fallback and the DPIA. The pilot starts with the
    desks' own experts and widens to 180 users in the two countries whose works
    councils have been consulted.
 
@@ -194,6 +212,29 @@ Open questions for the steering committee:
 - Refusing when the documents do not answer frustrates users who want a guess;
   the refusal offers the desk instead.
 
+## What happened next
+
+The three conditions closed in time. On 3 December the group CIO approved the DPIA on
+the data protection officer's written advice, and on 4 December the compliance rota was
+published and the intranet connector passed its test: when the permission check does not
+answer, the document is dropped. The desks' experts started on 7 December.
+
+Their review of the first week read 120 answers. It found 116 grounded and no leak, but
+one answer told a handler that a claim was covered. The question had asked about "this
+customer's burst pipe" without the word *claim*, and the escalation rule missed it. The
+readiness review had warned of this: its test had caught 28 of 30 reworded questions. The
+launch plan allows more users only if no answer is presented as a decision, so the 180
+pilot users waited from 14 to 17 December. In those three days the rule was corrected and
+twelve questions of that kind joined the golden set, which now holds 462 *(assumed)*.
+
+## Views
+
+| View | Diagram | Where |
+| --- | --- | --- |
+| C4 level 2: containers | The answer service, the index and what they call | Stakeholder deck |
+| Data flow | How documents, permissions and questions move | Data architecture |
+| Data flow with trust boundaries | What reaches the model, and from where | Threat model |
+
 ## Tech stack of the design
 
 | Concern | Choice |
@@ -201,7 +242,7 @@ Open questions for the steering committee:
 | Model | Managed model service of the group's cloud provider, EU region, enterprise terms |
 | Exit and fallback | Self-hosted open-weight model, evaluated each quarter; retrieval-only answers |
 | Retrieval | Hybrid keyword and vector index with access-group filters and a reranker |
-| Identity | The group's identity provider; group claims propagated to retrieval |
+| Identity | The group's identity provider; the asker's groups are read from its directory and passed to retrieval |
 | Orchestration | A stateless service in the group's managed containers, with a workload identity |
 | Evaluation | Golden set in the pipeline; sampled review of production answers by the desks |
 

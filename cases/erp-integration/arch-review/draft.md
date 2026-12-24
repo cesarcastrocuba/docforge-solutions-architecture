@@ -11,7 +11,7 @@ reviewers:
 scope: "Order service, ERP adapter, reconciliation and iPaaS partner flows"
 method: "atam"
 language: "en"
-date: "2026-12-02"
+date: "2026-12-05"
 diagram_style: "outline"
 data:
   findings: "data/findings.csv"
@@ -40,7 +40,7 @@ document_control:
 
 The design keeps the ERP's limits away from the customer: orders are accepted into the order service's store and published through an outbox, and a single ERP adapter is the only component allowed to call the ERP [@erp-handbook-a6]. The review found two critical issues, both in the adapter: a drain after an ERP outage can exceed the agreed rate limit, and a redelivered order could be written twice. Neither changes the architecture, but both must close before cut-over. Severities, owners and due dates are a judgement for this example [@erp-assumptions].
 
-**Verdict: approved with conditions.** The board approves the design for build. Wave 3, online orders, may not start until AR-01, AR-02, AR-08 and AR-09 are closed with the evidence the action plan names. Eleven findings in all: two critical, four high, four medium, one low.
+**Verdict: approved with conditions.** The board approves the design for build. Wave 3 may be built, but may not take a live order until AR-01, AR-02, AR-08 and AR-09 are closed with the evidence the action plan names. Eleven findings in all: two critical, four high, four medium, one low.
 
 | Question the sponsor asked | Answer |
 | :--- | :--- |
@@ -58,12 +58,12 @@ The review followed the SEI Architecture Tradeoff Analysis Method (ATAM). Qualit
 | Step | Date | Participants |
 | :--- | :--- | :--- |
 | Presentation of business drivers | 2026-11-24 | Managing director, finance director, head of customer service |
-| Presentation of the architecture | 2026-11-24 | Solutions architect, integration team lead |
+| Presentation of the architecture | 2026-11-24 | Solutions architect, order team lead, integration team lead |
 | Utility tree and scenario ranking | 2026-11-25 | Board with the ERP team lead and the iPaaS owner |
 | Analysis of the high-importance scenarios | 2026-11-26 to 2026-11-27 | Board, solutions architect, order team |
 | Findings and verdict | 2026-12-02 | Board |
 
-Evidence the board read: the migration plan's target and transition views, the canonical order contract, the adapter's configuration, the iPaaS tenant's mapping list, and the ERP team's written rate limit.
+Evidence the board read: the working draft of the migration plan with its target and transition views, the canonical order contract, the adapter's design note and the log of its proof of concept, the iPaaS tenant's mapping list, and the ERP team's note on the load its vendor adapter can take.
 
 The board walked the scenarios below against the migration plan's target view. @fig-adapter-focus shows the part of the estate around the ERP adapter. Findings are recorded in @tbl-review-findings and counted in @tbl-review-summary.
 
@@ -107,9 +107,10 @@ Each scenario is ranked by its importance to the business and by how hard it is 
 | :--- | :--- | :--- | :--- | :--- |
 | UT-01 | Reliability | The ERP is down for several hours | Orders wait in the outbox, then drain | Drain within the agreed rate limit |
 | UT-02 | Reliability | The adapter receives an order twice | The ERP holds one order | One ERP order per order identifier |
-| UT-05 | Maintainability | A partner changes its document format | The mapping changes in test first | No direct edit in production |
 | UT-03 | Reliability | A partner sends a malformed document | It goes to the dead-letter path | An owner is alerted |
 | UT-04 | Security | A partner credential leaks | Only that partner's flow is exposed | One flow revoked, the other runs |
+| UT-05 | Maintainability | A partner changes its document format | The mapping changes in test first | No direct edit in production |
+| UT-06 | Portability | The company leaves the iPaaS | Mappings and interfaces are exported and rebuilt elsewhere | One mapping rebuilt on another tool |
 | UT-07 | Performance | Three times today's order peak | The order service acknowledges | Within two seconds, ERP not involved |
 | UT-08 | Reliability | The outbox stops draining | On-call is alerted | Within 5 minutes of 15 minutes' age |
 | UT-09 | Functional suitability | The nightly reconciliation finds a difference | It is assigned | Owner named the next morning |
@@ -118,11 +119,15 @@ Each scenario is ranked by its importance to the business and by how hard it is 
 
 What the analysis found per scenario:
 
-- **UT-01**: the adapter reads the outbox as fast as it can after an outage. The rate limit is enforced per request in steady state but not as a ceiling on the drain, so a six-hour backlog would be sent as one burst, far above the agreed 20 per second (AR-01) [@erp-assumptions]. The backlog is small today, but the store's volume is expected to grow, and a burst at any size is what the ERP team warned against.
-- **UT-02**: the outbox relay delivers at least once. The adapter checks for an existing order only in its own log, so a crash between the ERP write and the log write would repeat the order (AR-02).
-- **UT-04**: one iPaaS connection credential serves both partners (AR-04).
+- **UT-01**: in the proof of concept the adapter read the outbox as fast as it could after a pause. The limit is written in the design as an average, not as a ceiling on the drain. A six-hour outage in the working day holds back about 300 orders. Sent at once, they are fifteen minutes of the ERP's work arriving in seconds (AR-01) [@erp-assumptions]; within the limit, they drain in about fifteen minutes and nobody notices.
+- **UT-02**: the outbox relay delivers at least once. The design checks for an existing order only in the adapter's own log, so a crash between the ERP write and the log write would repeat the order (AR-02). The ERP can refuse a repeated external document number, and the design should use that.
+- **UT-03**: a malformed document leaves the main flow, but nobody is told and nobody is named to repair it. A shipment update could wait there unseen (AR-05).
+- **UT-04**: the design gives both partner flows one iPaaS connection credential (AR-04).
 - **UT-05**: two of the existing payroll mappings were edited directly in production last quarter; the same tenant would hold the partner mappings (AR-03).
-- **UT-08** and **UT-09**: no alert exists on outbox age, and the reconciliation report has no named reader (AR-08, AR-09).
+- **UT-06**: ranked low, so the board only asked for the evidence. Nobody has exported a mapping yet (AR-07), and nobody has priced the platform at three years' volume (AR-10).
+- **UT-07**: the acknowledgment never touches the ERP, so the target is plausible, but no load test shows it (AR-11).
+- **UT-08**: the design has no alert on outbox age (AR-09).
+- **UT-09**: the design names no reader for the reconciliation report (AR-08).
 
 # Findings {#sec-findings}
 
@@ -151,19 +156,19 @@ The summary counts findings by severity and status.
 
 - **Load that reaches the ERP** threatens *One system of record*: the drain rate after an outage and a redelivered order both land on the ERP.
 - **Platform-specific mappings** threaten *Exit*: every partner added deepens the lock-in, and the exit plan has not been exercised.
-- **Shared partner access** threatens *Partner reach*: one credential serves both partner flows.
+- **Shared partner access** threatens *Partner reach*: revoking one leaked credential would stop both partner flows.
 - **Unowned operations** threaten *One system of record*: differences and backlogs that nobody watches turn into a second, silent ledger.
 
 # Sensitivity Points and Trade-offs {#sec-sensitivity_points_and_trade_offs}
 
-- **Sensitivity point**: the adapter's drain rate. Raising it shortens the backlog after an outage but risks the ERP's stability.
+- **Sensitivity point**: the adapter's drain rate. Raising it shortens the backlog after an outage but risks the ERP's stability. At 20 a minute the longest outage of last year drains in a quarter of an hour, so there is no reason to raise it.
 - **Trade-off**: the iPaaS reduces delivery time for partner connectivity, but mappings become platform-specific and per-transaction pricing grows with volume [@erp-handbook-a6].
 - **Trade-off**: stock shown in the store is approximate while orders wait; the business accepts availability bands in exchange for an always-open store.
 
 # Recommendations {#sec-recommendations}
 
 1. Cap the adapter's drain rate in configuration and test a long ERP outage before cut-over.
-2. Write idempotently to the ERP using the order identifier.
+2. Write the order identifier as the ERP's external document number, and treat a duplicate answer as success.
 3. Keep mappings in version control and promote them through environments.
 4. Give each partner flow its own identity.
 5. Exercise the exit plan once before go-live.
@@ -171,28 +176,32 @@ The summary counts findings by severity and status.
 7. Alert on outbox age and on the adapter's rate.
 8. Model the iPaaS cost at three years' volume.
 9. Load test order acknowledgment without the ERP.
+10. Alert on every dead-lettered partner document, and name who repairs it.
+
+The eleventh finding, AR-06, needs no action beyond the availability bands already in the design: the business has accepted it.
 
 # Action Plan {#sec-action_plan}
 
-| Action | Owner | Due | Status |
-| :--- | :--- | :--- | :--- |
-| Cap and test the drain rate | Order team | 2027-03-31 | Open |
-| Idempotent ERP writes | Order team | 2027-03-31 | In progress |
-| Mapping promotion pipeline | Integration team | 2027-02-28 | Open |
-| One identity per partner flow | Platform team | 2027-02-28 | Open |
-| Export mappings and interfaces | Integration architecture | 2027-06-25 | Open |
-| Reconciliation ownership | Finance director | 2027-03-15 | Open |
-| Outbox and rate alerts | Order team | 2027-03-15 | Open |
-| iPaaS cost model | Integration architecture | 2027-04-30 | Open |
-| Acknowledgment load test | Order team | 2027-04-15 | Open |
+| Finding | Action | Owner | Due | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| AR-01 | Cap and test the drain rate | Order team | 2027-04-09 | Open |
+| AR-02 | Idempotent ERP writes | Order team | 2027-04-09 | Open |
+| AR-03 | Mapping promotion pipeline | Integration team | 2027-02-26 | Open |
+| AR-04 | One identity per partner flow | Infrastructure team | 2027-03-15 | Open |
+| AR-05 | Dead-letter alert and named owner | Integration team | 2027-03-15 | Open |
+| AR-07 | Export mappings and interfaces | Integration team | 2027-05-21 | Open |
+| AR-08 | Reconciliation ownership | Finance director | 2027-03-15 | Open |
+| AR-09 | Outbox and rate alerts | Order team | 2027-04-09 | Open |
+| AR-10 | iPaaS cost model | Integration architecture | 2027-04-30 | Open |
+| AR-11 | Acknowledgment load test | Order team | 2027-04-09 | Open |
 
 : Actions agreed in the review {#tbl-actions}
 
-An action closes with evidence, not a status change: a test report for AR-01, AR-02 and AR-11; a merged pipeline and one promoted mapping for AR-03; the identity list for AR-04; an alert fired in test for AR-09; a signed ownership table for AR-08.
+An action closes with evidence, not a status change: a test report for AR-01, AR-02 and AR-11; a merged pipeline and one promoted mapping for AR-03; the identity list for AR-04; a malformed test document that alerts its owner for AR-05; an alert fired in test for AR-09; a signed ownership table for AR-08.
 
 # Follow-up {#sec-follow_up}
 
-The board meets again on 2027-04-16, before the go/no-go for online orders, to check the evidence for the four conditions. If a condition is open, wave 3 moves, not the condition. The architecture contract carries the conditions as commitments of the integration team and the iPaaS owner.
+The board meets again on 2027-04-16, before the go/no-go for online orders, to check the evidence for the four conditions. If a condition is open, the first live order waits for it. The architecture contract carries the conditions as commitments of the order team and the finance director, who sign it.
 
 # Annexes {#sec-annexes}
 

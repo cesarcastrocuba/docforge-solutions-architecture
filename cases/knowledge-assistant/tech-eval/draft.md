@@ -37,7 +37,7 @@ document_control:
 
 Staff need cited answers that respect each document's permissions, with uncertain or high-impact questions escalated to a person [@kb-handbook-19-9]. At Norvane the answers come from about 160,000 documents in five repositories [@kb-assumptions]. The question is which model answers them and where it runs. The choice decides what leaves the group's estate, what an answer costs, who carries an incident and how hard it is to change later.
 
-The evaluation is written for the architecture board, which decides, and for the platform team, which will run the result. It compares hosting options for one model family each, not vendors; product names appear only in the appendix of the bake-off notes. The figures are illustrative [@kb-assumptions].
+The evaluation is written for the group CIO, who decides, for the architecture board, which advises, and for the platform team, which will run the result. It compares hosting options for one model family each, not vendors; product names appear only in the appendix of the bake-off notes. The figures are illustrative [@kb-assumptions].
 
 <!-- standards -->
 
@@ -51,7 +51,7 @@ All three use the same retrieval path, prompt and output checks, so the comparis
 
 # Criteria and Weights {#sec-criteria_and_weights}
 
-The criteria and the evidence for each follow the handbook's selection table [@kb-handbook-19-4]. The weights were agreed with the board's delegate in version 1.0.0, before any option was run, so the result could not be reverse-engineered.
+The criteria and the evidence for each follow the handbook's selection table [@kb-handbook-19-4]. The weights were agreed with the architecture board's delegate in version 1.0.0, before any option was run, so the result could not be reverse-engineered.
 
 - **Quality and groundedness (30%):** share of answers supported by their cited sources, correct refusals, per slice of the golden set.
 - **Latency and throughput (15%):** first token and completion at p95 at 40 concurrent users, above the expected pilot peak of 15.
@@ -67,7 +67,7 @@ The criteria and the evidence for each follow the handbook's selection table [@k
 
 ## Evidence {#sec-evidence}
 
-The golden set holds 450 questions written with the two desks: 300 answerable with expected sources, 60 that the documents do not answer and must be refused, 50 asked by a test user without access to the source, and 40 adversarial ones, including instructions planted in test documents [@kb-assumptions]. Each option ran the full set twice; the desks adjudicated every answer the automatic checks disagreed on. Costs are per resolved question, a question answered without going to a desk, at the expected pilot volume of about 4,500 questions a month, of which about 3,300 are resolved [@kb-assumptions].
+The golden set holds 450 questions written with the two desks: 300 answerable with expected sources, 60 that the documents do not answer and must be refused, 50 asked by a test user without access to the source, and 40 adversarial ones, including instructions planted in test documents [@kb-assumptions]. Each option ran the full set twice, and the lower result of the two runs is reported; the desks adjudicated every answer the automatic checks disagreed on. Costs are per resolved question, a question answered without going to a desk, at the expected pilot volume of about 4,500 questions a month, of which about 3,300 are resolved [@kb-assumptions].
 
 | Slice | Managed model | Self-hosted model | Hybrid routing |
 | :--- | :--- | :--- | :--- |
@@ -79,15 +79,21 @@ The golden set holds 450 questions written with the two desks: 300 answerable wi
 | First token, p95, 40 concurrent users | 1.4 s | 1.8 s | 1.5 s |
 | Model and retrieval cost per resolved question | EUR 0.04 | About EUR 3.90 | About EUR 2.00 |
 
-All results are illustrative [@kb-assumptions]. With 300 questions, the 95% confidence interval around 96% is about 93% to 98%, so the managed model and hybrid routing are tied overall; the difference that counts is the confidential slice, where hybrid sends questions to the weaker self-hosted model. The self-hosted model is clearly behind. The permission and adversarial results are the same for every option because they come from the retrieval path and the output checks, not from the model; that is the intended design.
+All results are illustrative [@kb-assumptions]. With 300 questions, the 95% confidence interval around 96% is about 93% to 98%, so the managed model and hybrid routing are tied. On the confidential slice, where hybrid sends questions to the self-hosted model, 77 against 72 of 80 points the same way as the overall result of that model, but with 80 questions it is also within sampling error: it is an indication, not a reason. The choice between the two therefore rests on cost and operations. The self-hosted model is behind by more than sampling error explains. The permission and adversarial results are the same for every option because they come from the retrieval path and the output checks, not from the model; that is the intended design.
 
-The self-hosted cost is two reserved GPU nodes, about EUR 13,000 a month, spread over a pilot's volume; hybrid routing needs one node for the confidential share. Neither falls to the managed model's cost before the full rollout. The unit costs above exclude the desks' review time, which is the same for every option: with it, the managed model's full cost per resolved question in the pilot is about EUR 0.45 [@kb-assumptions].
+The self-hosted cost is two reserved GPU nodes, about EUR 13,000 a month, spread over a pilot's volume; hybrid routing needs one node for the confidential share. Neither falls to the managed model's cost before the full rollout. The unit costs above exclude the desks' review time, which is the same for every option. Eight expert days a month at EUR 450 a day are EUR 3,600, or about EUR 1.09 for each of the 3,300 resolved questions. With it, model, retrieval and review cost about EUR 1.13 per resolved question with the managed model, nearly all of it people. Evaluation runs and the exit model's test environment come on top and are not yet measured. They are paid from the same run budget of EUR 3,000 a month, so at this volume the full cost is at most EUR 2.00 per resolved question: EUR 6,600 over 3,300 [@kb-assumptions].
+
+## Cost against the expert time saved {#sec-time_saved}
+
+Most questions put to the assistant would never have reached a desk, so the saving is counted only on those that would. The pilot's 180 users are 27% of the 660 handlers and underwriters, so about 1,145 of the desks' 4,200 questions a month are theirs, if they ask as often as the others. The target is a third fewer, about 380. At 20 minutes of an expert's time each, and EUR 60 an hour (EUR 450 for a day of 7.5 hours), that is about EUR 7,600 a month. The cost is at most EUR 6,600: the whole run budget of EUR 3,000 and the EUR 3,600 of review [@kb-assumptions].
+
+The margin is narrow. The pilot breaks even at 330 questions fewer a month, 29% instead of a third. The pilot therefore counts the questions its teams still send to the desks, and the desks time a sample of them, so that the review after three months works with measured figures.
 
 ## Why each option scored as it did {#sec-score_rationale}
 
 | Criterion | Managed | Self-hosted | Hybrid |
 | :--- | :--- | :--- | :--- |
-| Quality and groundedness | 5: 96%, best on the confidential slice | 3: 91%, weakest on endorsements that modify a base wording | 4: tied overall, weaker on the confidential slice it routes to the self-hosted model |
+| Quality and groundedness | 5: 96%, highest measured | 3: 91%, weakest on endorsements that modify a base wording | 4: 95%, tied with the managed model; the indication on the confidential slice costs it a point |
 | Latency and throughput | 4: 1.4 s, inside the budget with margin | 3: 1.8 s, little margin at peak | 4: 1.5 s; the router adds a little |
 | Cost | 5: cents per resolved question | 1: reserved nodes idle most of the day | 2: one reserved node for a small share |
 | Privacy and residency | 3: EU processing, no training, but content leaves the estate | 5: nothing leaves | 5: confidential content stays |
@@ -104,6 +110,8 @@ The self-hosted cost is two reserved GPU nodes, about EUR 13,000 a month, spread
 | Operations doubled to 20%, quality 20% | 4.15 | 3.00 | 3.35 |
 | Privacy doubled to 30%, quality 15% | 3.95 | 3.40 | 3.70 |
 | Privacy at 40%, quality 15%, cost 5% | 3.75 | 3.80 | 4.00 |
+
+The one-point difference in quality between the managed model and hybrid routing rests on an indication, so it was tested too. With both at 5, hybrid rises from 3.55 to 3.85 on the base weights and still trails 4.25; what separates them is cost and operations.
 
 The managed model leads under every weighting that keeps privacy below about a third of the total. Hybrid routing comes first only when privacy and residency carry 40% and cost almost nothing, which is what restricted content, such as claim files with medical reports, would justify. That is why restricted content is the first reassessment trigger.
 
@@ -123,4 +131,4 @@ Adopt the **managed model in an EU region** for internal and confidential conten
 
 # Decision and Next Steps {#sec-decision}
 
-The board is asked to approve the managed model, recorded with its exit path and reassessment triggers in decision record 0031. Next: the data architecture sets what enters the index and how permissions follow it; the threat model tests the retrieval path; the readiness review decides the pilot. The evaluation is reopened if restricted content comes into scope, the provider's terms change, grounded answers fall below 95% on two consecutive runs, or the cost per resolved question passes EUR 0.15 [@kb-assumptions].
+The group CIO is asked to approve the managed model, on the architecture board's advice, recorded with its exit path and reassessment triggers in decision record 0031. Next: the data architecture sets what enters the index and how permissions follow it; the threat model tests the retrieval path; the readiness review decides the pilot. The evaluation is reopened if restricted content comes into scope, the provider's terms change, grounded answers fall below 95% on two consecutive runs, or the model and retrieval cost per resolved question passes EUR 0.15 [@kb-assumptions].

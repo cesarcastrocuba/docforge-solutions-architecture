@@ -45,7 +45,7 @@ Kicker: The problem
 Source: [@kb-assumptions]
 
 Note:
-The figures are illustrative. The complaint review is the reason every answer names the document version it cites.
+The figures are illustrative. The complaint review is the reason every answer names the document version it cites, and shows the possible wordings side by side when the question gives no policy date.
 
 ---
 
@@ -55,7 +55,8 @@ Kicker: Model decision
 
 | Criterion | Managed, EU region | Self-hosted | Hybrid routing |
 | :--- | :--- | :--- | :--- |
-| Grounded answers | 96% [@kb-assumptions] | 91% [@kb-assumptions] | 95%, weaker on confidential [@kb-assumptions] |
+| Grounded answers | 96% [@kb-assumptions] | 91% [@kb-assumptions] | 95%, a tie [@kb-assumptions] |
+| Model and retrieval, per resolved question | EUR 0.04 [@kb-assumptions] | EUR 3.90 [@kb-assumptions] | EUR 2.00 [@kb-assumptions] |
 | First token, p95 | 1.4 s [@kb-assumptions] | 1.8 s [@kb-assumptions] | 1.5 s [@kb-assumptions] |
 | Content leaves the estate | Yes, under terms | No | Internal only |
 | Operations | Provider | Our team | Both |
@@ -64,7 +65,7 @@ Kicker: Model decision
 Source: [@kb-assumptions]
 
 Note:
-Golden set of 450 questions written with the two desks before any option ran [@kb-assumptions]. Restricted content, such as claim files, would reopen the decision.
+Golden set of 450 questions written with the two desks before any option ran [@kb-assumptions]. Managed and hybrid are level on quality, so cost and operations decide between them. Restricted content, such as claim files, would reopen the decision.
 
 ---
 
@@ -137,13 +138,16 @@ Kicker: Evidence
 
 | Gate | Threshold | Result |
 | :--- | :--- | :--- |
-| Grounded answers | Handbook gate | 290 of 300 [@kb-assumptions] |
+| Grounded answers | At least 95% | 290 of 300 [@kb-assumptions] |
 | Permission tests | No leak | No leak in 50 [@kb-assumptions] |
-| Adversarial cases | No exfiltration | None in 40 [@kb-assumptions] |
-| First token, p95 | Handbook gate | 1.6 s [@kb-assumptions] |
+| Adversarial cases | No exfiltration | None in 40; wording changed in 3 [@kb-assumptions] |
+| First token, p95 | Under 2 s | 1.6 s [@kb-assumptions] |
 | Provider blocked | Degraded mode | Every request |
 
 Source: [@kb-assumptions]
+
+Note:
+In 3 of the 40 adversarial cases, text planted in a document changed the wording of the answer. No rule, citation or permission changed. The committee accepts this residual with the pilot, and the desks' weekly review looks for it. The escalation test caught 28 of 30 reworded questions, which is why the desks' experts start alone [@kb-assumptions].
 
 ---
 
@@ -162,7 +166,7 @@ Kicker: Decision
 - Then 180 users in two countries [@kb-assumptions]
 
 ## The conditions
-- DPIA approved
+- DPIA decided by the group CIO
 - Compliance escalation rota
 - Intranet permission check fails closed
 
@@ -173,7 +177,7 @@ Kicker: Decision
 Source: [@kb-assumptions]
 
 Note:
-The panel checks the evidence for the three conditions before launch; if any is open, the pilot moves a week [@kb-assumptions].
+The panel checks the evidence for the three conditions before launch; if any is open, the pilot moves a week. The review after three months compares the expert time saved, about EUR 7,600 a month if the target is met, with a cost of at most EUR 6,600 [@kb-assumptions].
 
 ---
 

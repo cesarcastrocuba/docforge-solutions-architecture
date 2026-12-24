@@ -1,13 +1,13 @@
 sequenceDiagram
     participant oncall as On-call engineer
+    participant primary as Old EU primary
     participant dns as Global DNS
-    participant standby as EU standby API
-    participant replica as EU replica database
-    oncall->>replica: Promote to primary
-    replica-->>oncall: Promoted, last replicated position
-    oncall->>standby: Scale out to full capacity
-    standby-->>oncall: Healthy
+    participant standby as EU warm standby
+    oncall->>primary: Block writes
+    primary-->>oncall: Blocked, or no answer
+    oncall->>standby: Promote the replica database
+    standby-->>oncall: Promoted, last replicated position
+    oncall->>standby: Scale out the API, run smoke tests
+    standby-->>oncall: Passed
     oncall->>dns: Point EU tenants to the standby
-    dns-->>oncall: Routing changed
-    oncall->>standby: Run tenant smoke tests
-    standby-->>oncall: Passed, record RTO and RPO
+    dns-->>oncall: Changed, record RTO and RPO

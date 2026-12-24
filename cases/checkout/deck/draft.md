@@ -5,7 +5,7 @@ author: "Checkout architecture"
 doc_type: "presentation"
 language: "en"
 template: "modern"
-date: "2026-12-05"
+date: "2026-10-06"
 topic: "Resilient checkout with external payment"
 variants: [full, condensed]
 ---
@@ -22,7 +22,7 @@ Three parts: what the checkout must guarantee, the two decisions that make it po
 
 <!-- layout: cards -->
 Kicker: Why now
-# Last Black Friday cost us refunds, complaints and lost orders
+# Black Friday 2025 cost us refunds, complaints and lost orders
 
 ## What happened
 - Provider degraded for 40 minutes [@checkout-assumptions]
@@ -42,7 +42,7 @@ Kicker: Why now
 Source: [@checkout-assumptions]
 
 Note:
-The incident figures are illustrative assumptions of the case (see assumptions.yaml), sized to show the failure modes the handbook describes. The commerce suite's contract also ends in eighteen months, so the new checkout must be proven before a peak season, not during one.
+The incident figures are illustrative assumptions of the case (see assumptions.yaml), sized to show the failure modes the handbook describes. The commerce suite's contract also ends in July 2027, so this Black Friday week is the only one left to prove the new checkout while the suite can still take the traffic back.
 
 ---
 
@@ -138,7 +138,7 @@ Kicker: Outbox decision
 Source: [@checkout-handbook-a5]
 
 Note:
-Commit-then-publish is how the suite works today, and it is how order events were lost at the last peak. The outbox is reviewed after a period of production telemetry, or when outbox age keeps exceeding its objective; then change data capture is reconsidered.
+Commit-then-publish is how the suite works today, and it is how order events were lost at the last peak. The outbox is reviewed after 90 days of production telemetry, or when outbox age keeps exceeding its objective; then change data capture is reconsidered.
 
 ---
 
@@ -177,14 +177,14 @@ Kicker: Readiness
 
 ## Conditions
 - Reconciliation on-call rotation
-- Key rotation in production
-- Production-sized load test
+- Certificate rotation, backup key
+- One-hour load test at peak
 - Regional failover drill
 
 Source: [@checkout-assumptions]
 
 Note:
-Statuses are illustrative for the example. The go/no-go rule was agreed before the review: any high-risk item open at launch without evidence is a no-go. Each condition has an owner and a date; the panel checks them on 2026-12-20 [@checkout-assumptions]. Launch is staged behind a feature flag: internal orders, then 5%, 50% and 100% of customers over 14 days [@checkout-assumptions].
+Statuses are illustrative for the example. The go/no-go rule was agreed before the review: any high-risk item open at launch without evidence is a no-go. Each condition has an owner and a date; the panel checks them on 16 October [@checkout-assumptions]. Launch on 19 October is staged behind a feature flag: internal orders, then 5%, 50% and 100% of customers over 14 days [@checkout-assumptions].
 
 ---
 
@@ -207,7 +207,7 @@ Kicker: Decision
 Source: [@checkout-assumptions]
 
 Note:
-These are the decisions that belong to leadership, not to the engineering teams. Without the pending state, ADR-022 is reversed and the acknowledgment target cannot hold during provider trouble. Without the rotation, condition OE-02 stays open and the launch moves to the next window.
+These are the decisions that belong to leadership, not to the engineering teams. Without the pending state, ADR-022 is reversed and the acknowledgment target cannot hold during provider trouble. Without the rotation, condition OE-02 stays open and the launch moves a week.
 
 ---
 

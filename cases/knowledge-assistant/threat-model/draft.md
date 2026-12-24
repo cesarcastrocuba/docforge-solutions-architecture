@@ -57,35 +57,40 @@ The handbook asks that the threat model cover the data flow and action path, not
 
 # Data-Flow Diagram {#sec-data_flow_diagram}
 
-@fig-dfd shows the elements. The answer service is the only process that sees both the asker's identity and the content.
+@fig-dfd shows the elements. The answer service is the only process that sees both the asker's identity and the content. The dashed frames are the zones on either side of the trust boundaries in @sec-trust_boundaries; the content boundary lies inside the assistant, around each passage in the prompt.
 
 ```diagram
 type: dataflow
 id: fig-dfd
 title: "Knowledge assistant data flow"
 orientation: portrait
-alt: "Staff send questions to the answer service, which receives group claims from the identity provider, sends passages and the question to the managed model and receives a draft answer, checks candidate documents against the source repositories before the prompt, writes conversations to the conversation store, escalates to the expert desks and queries the retrieval index with the asker's groups. Ingestion reads documents and permission changes from the repositories and writes chunks to the index."
+alt: "Staff send questions to the answer service, which reads the asker's group membership from the identity provider's directory, sends passages and the question to the managed model and receives a draft answer, checks candidate documents against the source repositories before the prompt, writes conversations to the conversation store, escalates to the expert desks and queries the retrieval index with the asker's groups. Ingestion reads documents and permission changes from the repositories and writes chunks to the index."
 elements:
   - {id: staff, kind: external, label: "Staff", at: [0, 0]}
   - {id: idp, kind: external, label: "Identity provider", at: [0, 1]}
   - {id: model, kind: external, label: "Managed model", at: [0, 2]}
   - {id: conv, kind: store, label: "D2 Conversations", at: [1, 0]}
   - {id: answer, kind: process, label: "1. Answer service", at: [1, 1]}
-  - {id: sources, kind: external, label: "Source repositories", at: [1, 2]}
-  - {id: desks, kind: external, label: "Expert desks", at: [2, 0]}
-  - {id: index, kind: store, label: "D1 Retrieval index", at: [2, 1]}
+  - {id: sources, kind: external, label: "Source repositories", at: [3, 1]}
+  - {id: desks, kind: external, label: "Expert desks", at: [3, 0]}
+  - {id: index, kind: store, label: "D1 Retrieval index", at: [1, 2]}
   - {id: ingest, kind: process, label: "2. Ingestion", at: [2, 2]}
+boundaries:
+  - {id: b-staff, label: "Staff", contains: [staff]}
+  - {id: b-provider, label: "Model provider", contains: [model]}
+  - {id: b-assistant, label: "Assistant", contains: [conv, answer, index, ingest]}
+  - {id: b-repos, label: "Repositories", contains: [sources]}
 relations:
   - {from: staff, to: answer, label: "question"}
   - {from: answer, to: staff, label: "answer or refusal"}
-  - {from: idp, to: answer, label: "group claims"}
+  - {from: idp, to: answer, label: "group membership"}
   - {from: answer, to: model, label: "passages, question"}
   - {from: model, to: answer, label: "draft answer"}
   - {from: answer, to: sources, label: "permission check"}
   - {from: answer, to: conv, label: "conversation"}
   - {from: answer, to: desks, label: "escalation"}
-  - {from: answer, to: index, label: "query, groups"}
-  - {from: index, to: answer, label: "permitted chunks"}
+  - {from: answer, to: index, label: "query"}
+  - {from: index, to: answer, label: "chunks"}
   - {from: sources, to: ingest, label: "documents, permissions"}
   - {from: ingest, to: index, label: "chunks, groups"}
 ```
@@ -94,6 +99,8 @@ relations:
 | :--- | :--- | :--- |
 | D1 Retrieval index | Chunks with document id, version, classification, validity and access groups | Restricted content; conversations |
 | D2 Conversations | Questions, answers, cited ids and versions, for 30 days | Passages beyond what the answer quotes |
+
+The figure leaves out the review store, with pseudonymised answers kept for 12 months, and the evaluation repository. Both are open only to the desks' reviewers and the data scientist by role, as the data architecture sets out; the platform team reads the evaluation repository to run the release gate.
 
 # Trust Boundaries {#sec-trust_boundaries}
 
@@ -137,7 +144,7 @@ The assistant has no tools that act, so the OWASP Top 10 for Agentic Application
 
 # Residual Risk {#sec-residual_risk}
 
-The matrix places each threat by its residual likelihood and impact.
+The matrix places each threat by its likelihood and impact before mitigation; the Residual column of the threat table in @sec-threats gives what remains.
 
 <!-- risk-matrix -->
 
@@ -150,9 +157,9 @@ The matrix places each threat by its residual likelihood and impact.
 # Assumptions {#sec-assumptions}
 
 - The repositories enforce their own permissions correctly; the assistant does not grant access that the source does not.
-- The identity provider's group claims are current within its token lifetime.
+- The identity provider's directory holds the current group membership. The answer service reads it at each request and caches it for five minutes, so a person removed from a group can still match its chunks for that long; the source check before the prompt decides what they may read [@kb-assumptions].
 - The provider honours its enterprise terms; the terms are reviewed each year with the DPIA [@kb-assumptions].
 
 # Validation {#sec-validation}
 
-The golden set's 50 permission tests and 40 adversarial cases run in every release pipeline; any leak blocks the release. The first run on the release-candidate pipeline, before version 1.1.0, produced no data across a permission boundary; in three cases a planted instruction changed the wording of an answer, which is why T-04 keeps a medium residual [@kb-assumptions]. The readiness review has an item for every mitigation above, named by its threat.
+The golden set's 50 permission tests and 40 adversarial cases run in every release pipeline; any leak blocks the release. The first run on the release-candidate pipeline, before version 1.1.0, produced no data across a permission boundary; in three cases a planted instruction changed the wording of an answer, which is why T-04 keeps a medium residual [@kb-assumptions]. Before the pilot, the escalation rules are tested with coverage, authority and regulatory questions, worded plainly and then reworded (T-11). The readiness review will hold at least one item for every threat above, named by its number.

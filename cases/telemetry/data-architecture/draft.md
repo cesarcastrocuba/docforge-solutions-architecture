@@ -4,7 +4,7 @@ doc_type: data-architecture
 subtitle: "Measurements, alerts and history: ownership, flows, quality and retention"
 organisation: "Device telemetry platform"
 language: en
-date: "2026-12-03"
+date: "2026-12-10"
 data:
   entities: "data/entities.csv"
 document_control:
@@ -15,14 +15,15 @@ document_control:
     - "Streaming platform team"
     - "Alerting team"
   approvers:
-    - "Head of platform engineering"
+    - "Head of data platform"
+    - "Data protection officer"
   history:
     - version: "1.0.0"
-      date: "2026-12-03"
+      date: "2026-03-13"
       author: "Data architecture lead"
       changes: "First approved version"
     - version: "1.1.0"
-      date: "2026-12-05"
+      date: "2026-12-10"
       author: "Data architecture lead"
       changes: "Volumes per store; quality thresholds with owners; personal data and erasure; access by role; how data leaves each store; the re-keying change from the postmortem"
 ---
@@ -51,7 +52,7 @@ Sizing follows from 200,000 measurements a second at about 200 bytes each [@tele
 | :--- | :--- | :--- | :--- |
 | Measurement stream | 7 days | About 24 TB, before replication | Devices, linearly |
 | Raw archive | 2 years, compressed about 5:1 | About 500 TB | Devices and time |
-| Analytical store | 5 years, aggregated to one row per device and minute after 90 days | About 400 TB | Devices and time |
+| Analytical store | 5 years: every measurement for 90 days (about 310 TB of rows), then one row per device and minute (about 1,000 TB) | About 400 TB, compressed about 3.3:1 by column | Devices and time |
 | Hot store | Device state and 90 days of alerts | Under 1 TB | Devices |
 | Device registry | Every device and its customer link | A few GB | Devices |
 
@@ -104,7 +105,7 @@ The device registry is the master for devices and their customer link. Ingestion
 - **Validity:** ingestion checks each measurement against its schema version; a measurement that fails goes to a dead-letter stream with the reason, never into the stores.
 - **Timeliness:** the end-to-end lag from device to alert is measured against its service level objective [@telemetry-handbook-a3].
 - **Completeness:** the history loader reconciles counts per device and hour between the stream and the analytical store.
-- **Uniqueness:** each measurement carries a device sequence number, so a replayed or duplicated measurement is recognised and not counted twice [@telemetry-handbook-10-1-6].
+- **Uniqueness:** each measurement carries a device sequence number, so a replayed or duplicated measurement is recognised and not counted twice [@telemetry-handbook-10-1-6]. On 24 November this kept a day of resent gateway data out of the history.
 
 | Dimension | Measure | Threshold | Owner |
 | :--- | :--- | :--- | :--- |
@@ -124,7 +125,7 @@ Every measurement schema is registered with its version and its compatibility mo
 
 Measurements, alerts and rules are internal. The device customer link is confidential: only the device registry holds it, and the analytical store sees a pseudonymous device identifier instead. Devices authenticate to ingestion with their own credentials, which the registry can revoke.
 
-Where a monitored site is a person's home, the device customer link is personal data, and so is the measurement history once it can be tied back to that home. The design keeps the tie in one place: the registry. Erasure of a customer removes the link, after which the pseudonymous history in the analytical store and the archive can no longer be attributed; the data protection officer has agreed this approach [@telemetry-assumptions].
+Where a monitored site is a person's home, the device customer link is personal data, and so is the measurement history once it can be tied back to that home. The design keeps the tie in one place: the registry. Erasure of a customer removes the link. For a business site that is enough. For a home it is not, because a pattern of energy use can itself point to a household, so three more steps follow: the device's state and alerts leave the hot store, its rows are deleted from the analytical store, and the key that encrypts that site's archive files is destroyed. The stream forgets within 7 days. The data protection officer has agreed this approach [@telemetry-assumptions].
 
 | Role | Device registry | Stream and hot store | Analytical store | Raw archive |
 | :--- | :--- | :--- | :--- | :--- |
@@ -140,7 +141,7 @@ Retention on the streams is bounded; history older than it is read from the raw 
 | Store | How data leaves it | Checked by |
 | :--- | :--- | :--- |
 | Stream | Segments older than 7 days are deleted by the stream | Retention setting in configuration review |
-| Raw archive | Lifecycle rule deletes objects after 2 years | Monthly count of objects past their age |
+| Raw archive | Lifecycle rule deletes objects after 2 years; files of homes are written with a key per site, so that destroying the key erases them | Monthly count of objects past their age |
 | Analytical store | Partitions by month dropped after 5 years | Yearly retention review |
 | Hot store | Alerts expire after 90 days | Store's expiry setting |
 | Device registry | A retired device's customer link is removed at contract end | Registry audit each quarter |
@@ -149,4 +150,4 @@ Retention on the streams is bounded; history older than it is read from the raw 
 
 Producers and consumers agree on schemas, not on code. A schema change must be backward compatible, so existing consumers keep reading while new ones adopt the new version; an incompatible change is a new topic. Consumers read the stream at their own offsets and can re-read within retention [@telemetry-handbook-10-1-6], so a new consumer is added without touching producers.
 
-The hot-partition incident changes one agreement: gateway measurements will be keyed by gateway and sensor (postmortem action AI-03), so ordering is kept per sensor rather than per gateway. The alert rules compare readings of one sensor, so they are unaffected; any consumer that relied on a gateway's order across its sensors must say so before the change. The schema registry records the key and the ordering it guarantees for each topic, so this change is visible to every consumer.
+The hot-partition incident changes one agreement: gateway measurements will be keyed by gateway and sensor (postmortem action AI-03), so ordering is kept per sensor rather than per gateway. The gateway numbers its measurements in one sequence; the part of it that belongs to one sensor still increases, so the sequence check keeps working, provided that each sensor has its own state row and its own last sequence number. With one row per gateway, a sensor read from a fast partition would raise the number, and the check would then drop valid measurements of a sensor on a slower one. The low-level design therefore splits the rows before it changes the key. The alert rules compare readings of one sensor, so they are unaffected; any consumer that relied on a gateway's order across its sensors must say so before the change. The schema registry records the key and the ordering it guarantees for each topic, so this change is visible to every consumer.
