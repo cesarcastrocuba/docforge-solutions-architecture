@@ -176,14 +176,16 @@ Open questions:
 3. **Share capacity fairly.** Quotas per tier apply at the entry point and on
    reports, and heavy exports run on a separate worker pool.
 4. **Run tenants as a product.** A control plane onboards, changes tier and
-   offboards tenants as a resumable workflow. A regulated tenant's keys are destroyed
-   at the end; a pooled tenant's rows are deleted, and its data is gone when the last
-   backup that holds them expires. The application plane serves existing
+   offboards tenants as a resumable workflow. A regulated tenant's database and
+   keys are destroyed at the end; a pooled tenant's rows are deleted, and its data is
+   gone when the last backup that holds them expires. The application plane serves existing
    tenants when the control plane is down.
 5. **Scale by stamps, release by rings.** Each deployment stamp is a
    fault-isolation cell sized to a tested maximum: a pooled stamp is load-tested
    to 250 tenants and filled to 200, a regulated stamp holds up to 10. Today's single
-   database holds all 800, so its 780 pooled tenants are split over four stamps. Every
+   database holds all 800, so its 780 pooled tenants are split over four stamps and the
+   20 regulated ones move to two. Those two are full on the first day: the third is
+   ordered when the next regulated contract enters negotiation, in the region it names. Every
    tenant runs the same release, rolled out ring by ring from internal tenants to
    the regulated stamps.
 

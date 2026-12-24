@@ -104,6 +104,8 @@ Pooled stamps run in Azure West Europe; a regulated stamp runs in the region its
 
 Today's single database holds about 780 pooled tenants, more than three times the tested maximum of a stamp. The target therefore has four pooled stamps of about 195 tenants each: the current deployment becomes the first, and about 585 tenants move to three new ones.
 
+These counts place the tenants of today and leave little room. Four pooled stamps have about 20 free places, and two regulated stamps have none. The fifth pooled stamp is ordered when fewer than 20 places are left. The third regulated stamp is ordered when the next regulated contract enters negotiation, in the region that contract names. It costs about EUR 90,000 a year, against about EUR 500,000 a year from an average regulated tenant [@mtsaas-assumptions].
+
 # Value Proposition and KPIs {#sec-value_proposition_and_kpis}
 
 | KPI | Baseline | Target | Verification |
@@ -121,6 +123,7 @@ The verification column follows the handbook's list [@mtsaas-handbook-a7].
 | :--- | :--- |
 | A pooled query or job runs without tenant scope | Row-level policies that fail closed; cross-tenant tests through the API, event consumers, the search index and exports |
 | Regulated stamps add fleet operations | Same release and automation as pooled stamps; the Regulated tier's price covers the extra stamps |
+| A regulated deal is signed and no stamp has a place for it | The next stamp is ordered when negotiation starts and takes ten working days; the contract allows twenty |
 | Control-plane outage blocks tenants | Application plane caches tenant context; outage test under traffic |
 | Row-level policies slow the pooled database | Load test of a pooled stamp before the policies enforce; index on the tenant column of every table |
 | Moving a tenant loses or exposes data | One tested tool moves a tenant; the source is kept until the tenant's data is verified; regulated tenants move one by one, pooled ones in batches of growing size |
@@ -137,7 +140,7 @@ The change runs in three phases, each one leaving the product in a state it can 
 | 2 Stamps | 2027 Q2–Q3 | The tool that moves one tenant; the first regulated stamp in North Europe, then the second; per-tenant keys; the first new pooled stamp | Every regulated tenant on a regulated stamp; first regulated restore drill passed; new pooled tenants start on the new stamp |
 | 3 Split, recovery and margin | 2027 Q3–Q4 | The other two pooled stamps, with 585 tenants moved in batches; single-tenant restore with the same tool; metering of requests, storage and job minutes; offboarding with deletion evidence | No stamp above 200 tenants; quarterly pooled restore within objective; cost per tier reported |
 
-The investment is about 9,000 engineering hours over the year, about EUR 1.0 million, mostly from the platform team and two product teams [@mtsaas-assumptions]. Against it, the regulated deals lost last year were worth about EUR 1.2 million of annual recurring revenue together, and every Standard tenant onboarded without an operator saves about two days of work [@mtsaas-assumptions].
+The plan ends with four pooled and two regulated stamps for the tenants of today; stamps for new tenants follow the rule above and are paid from their revenue. The investment is about 9,000 engineering hours over the year, about EUR 1.0 million, mostly from the platform team and two product teams [@mtsaas-assumptions]. Against it, the regulated deals lost last year were worth about EUR 1.2 million of annual recurring revenue together, and every Standard tenant onboarded without an operator saves about two days of work [@mtsaas-assumptions].
 
 # Decision Requested {#sec-decision_requested}
 

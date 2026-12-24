@@ -42,13 +42,13 @@ The map is written for the CTO and the head of platform, who decide where the pr
 | 4 Quantitatively managed | Measured against an objective and reported |
 | 5 Optimizing | Improved from its measures without being asked |
 
-A score describes what runs today, not what the design will deliver. A level 1 capability takes the average of its children, rounded.
+A score describes what runs today, not what the design will deliver. A top-level capability takes the average of its children, rounded.
 
 <!-- standards -->
 
 # Capability Map {#sec-capability_map}
 
-@fig-capability-map shows the four level 1 capabilities with their children, coloured by maturity.
+@fig-capability-map shows the four top-level capabilities with their children, coloured by maturity.
 
 <!-- capability-map -->
 
@@ -60,7 +60,7 @@ A score describes what runs today, not what the design will deliver. A level 1 c
 
 Case work is the most mature column: it is the product customers buy, and it has had most of the investment. Reporting and export is its weakest part, because large reports run on the same capacity as the case API.
 
-The other three columns stand at level 1. In tenant lifecycle, onboarding is a set of scripts, and tier change, offboarding and crypto-shredding have never been designed end to end; the handbook asks for onboarding as a resumable workflow and offboarding with deletion evidence [@mtsaas-handbook-11-7]. 
+The other three columns stand at maturity 1. In tenant lifecycle, onboarding is a set of scripts, and tier change, offboarding and crypto-shredding have never been designed end to end; the handbook asks for onboarding as a resumable workflow and offboarding with deletion evidence [@mtsaas-handbook-11-7]. 
 Tenant isolation is the finding that surprised the owners. The code filters every query by tenant, which is documented and works, so tenant context stands at 2; nothing tests it end to end. There are no limits per tenant, and there is one region, so fair capacity and data residency stand at 1.
 
 In service operations, a restore rewinds every tenant in the pooled database, and a release reaches all tenants at once, so single-tenant restore and ring rollout stand at 1.
@@ -85,7 +85,7 @@ Targets above 3 are set only where the brief names a measurable objective; elsew
 
 # Application Mapping {#sec-application_mapping}
 
-The applications named in the map are assessed in the application portfolio. Five capabilities at level 1 or 2 depend on applications that the portfolio marks for migration: reporting, onboarding, ring rollout, single-tenant restore and usage metering.
+The applications named in the map are assessed in the application portfolio. Six capabilities with a maturity of 1 or 2 depend on applications that the portfolio marks for migration: reporting and export, onboarding, tier change, ring rollout, single-tenant restore and usage metering. Onboarding and tier change share one application, the Onboarding Workflow, so five migrations raise all six.
 
 # Recommendations {#sec-recommendations}
 

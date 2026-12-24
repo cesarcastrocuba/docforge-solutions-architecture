@@ -88,3 +88,13 @@ assumptions:
     used_in: [case]
     why: "Closes an open question of the brief."
     status: proposed
+  - id: next-stamp
+    value: "a stamp is created from code in about ten working days; the next pooled stamp is ordered when fewer than 20 places are left; the next regulated stamp when a regulated contract enters negotiation, and the contract allows 20 working days for onboarding; a regulated stamp costs about EUR 90,000 a year; an average regulated tenant pays about EUR 500,000 a year (a third of EUR 31 million over 20 tenants)"
+    used_in: [case, arch-vision, rfc]
+    why: "Two regulated stamps of ten are full with today's twenty tenants, and winning regulated deals is a goal."
+    status: proposed
+  - id: key-retention
+    value: "deleted keys stay recoverable for 90 days in the key vault of the regulated stamps"
+    used_in: [rfc]
+    why: "The retention that the provider recommends for keys of its managed PostgreSQL."
+    status: proposed

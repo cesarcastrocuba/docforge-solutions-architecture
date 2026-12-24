@@ -158,6 +158,11 @@ sources:
     title: "Multi-region SaaS case: illustrative assumptions (cases/multi-region-saas/assumptions.yaml)"
     publisher: "DocForge solutions architecture examples"
     date: "2026-12-03"
+  - id: mtsaas-azure-cmk
+    title: "Azure Database for PostgreSQL: Data encryption at rest, customer-managed key requirements"
+    publisher: "Microsoft"
+    date: "2026-12-04"
+    url: "https://learn.microsoft.com/en-us/azure/postgresql/security/security-data-encryption"
   - id: mtsaas-assumptions
     title: "Multi-tenant SaaS case: illustrative assumptions (cases/multi-tenant-saas/assumptions.yaml)"
     publisher: "DocForge solutions architecture examples"
