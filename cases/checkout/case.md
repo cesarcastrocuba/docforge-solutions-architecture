@@ -258,7 +258,7 @@ review before go-live.
 The trade-offs accepted: customers can see `PAYMENT_PENDING`; reconciliation
 becomes an operated process with its own backlog and on-call owner; and the loss
 of a whole cloud region can lose the last minutes of acknowledged orders, because
-the copy in the second region is asynchronous.
+the copies in the second region are asynchronous.
 
 The documents also close two of the brief's open questions: an order unresolved
 after four hours goes to a manual review run by the Payments team, and an outbox
@@ -308,7 +308,7 @@ that the customer has nothing to do.
 | Concern | Choice in the illustration | Decided in |
 | --- | --- | --- |
 | Compute | Azure Kubernetes Service | SAD, section 7 |
-| Order data | Azure Database for PostgreSQL, zone-redundant standby and a read replica in a second region | SAD, section 7 |
+| Order data | Azure Database for PostgreSQL, one server per service, each with a zone-redundant standby and a read replica in a second region | SAD, section 7 |
 | Events | Azure Service Bus (premium), fed by the transactional outbox | ADR-021, SAD section 7 |
 | Ingress and egress | Application gateway in; NAT gateway out to the provider's allow-list | SAD, section 7 |
 | Payment | External provider through PAYMENT-AUTH-v1, mutual TLS | Interface specification |

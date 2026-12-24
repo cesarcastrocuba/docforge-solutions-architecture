@@ -373,23 +373,23 @@ type: deployment
 id: fig-deployment
 title: "Deployment on Azure (illustration)"
 orientation: landscape
-alt: "Customers reach an Azure region where an application gateway forwards to the checkout services on Azure Kubernetes Service; the services use Azure Database for PostgreSQL and Azure Service Bus; Payments leaves through a NAT gateway to the payment provider; a read replica of the order database sits in a second region."
+alt: "Customers reach an Azure region where an application gateway forwards to the checkout services on Azure Kubernetes Service; the services keep their state in one Azure Database for PostgreSQL server each and use Azure Service Bus; Payments leaves through a NAT gateway to the payment provider; a read replica of every database sits in a second region."
 relation_labels: technology
 icon_theme: azure
 elements:
   - {id: gateway, kind: container, label: "Application gateway", technology: "Application Gateway with WAF", description: "TLS and WAF at the edge", icon: azure/application-gateways, at: [0, 0]}
   - {id: services, kind: container, label: "Checkout services", technology: "Azure Kubernetes Service", description: "API, order, inventory, payments, notification", icon: azure/aks, at: [0, 1]}
-  - {id: db, kind: database, label: "Order database", technology: "Azure Database for PostgreSQL", icon: azure/azure-database-postgresql-server, at: [0, 2]}
+  - {id: db, kind: database, label: "Service databases", technology: "Azure Database for PostgreSQL", description: "One server per service", icon: azure/azure-database-postgresql-server, at: [0, 2]}
   - {id: broker, kind: queue, label: "Event broker", technology: "Azure Service Bus", icon: azure/service-bus, at: [1, 1]}
   - {id: nat, kind: container, label: "Egress", technology: "NAT gateway", description: "Fixed egress addresses", icon: azure/nat, at: [1, 2]}
   - {id: provider, kind: system, external: true, label: "Payment provider", description: "Allows known addresses only", at: [1, 3]}
-  - {id: replica, kind: database, label: "Order replica", technology: "Azure Database for PostgreSQL", icon: azure/azure-database-postgresql-server, at: [0, 3]}
+  - {id: replica, kind: database, label: "Replicas", technology: "Azure Database for PostgreSQL", description: "One per database", icon: azure/azure-database-postgresql-server, at: [0, 3]}
 nodes:
   - {id: region, label: "Azure region", technology: "West Europe", icon: azure/region, contains: [gateway, services, db, broker, nat]}
   - {id: region2, label: "Second Azure region", technology: "North Europe", icon: azure/region, contains: [replica]}
 relations:
   - {from: gateway, to: services, label: "Routes", technology: "HTTPS 443"}
-  - {from: services, to: db, label: "Orders, outbox", technology: "PostgreSQL 5432"}
+  - {from: services, to: db, label: "State, inbox, outbox", technology: "PostgreSQL 5432"}
   - {from: db, to: replica, label: "Replicates", technology: "Asynchronous"}
   - {from: services, to: broker, label: "Events", technology: "AMQP 5671"}
   - {from: services, to: nat, label: "Provider calls", technology: "HTTPS 443"}
@@ -401,15 +401,22 @@ relations:
 | Checkout API | Azure Kubernetes Service | Horizontal, on request rate; spread across availability zones |
 | Order service, workflow and relay | Azure Kubernetes Service | Endpoint scales on request rate; one active relay per outbox partition |
 | Inventory, Payments, Notification | Azure Kubernetes Service | Scale on queue length |
-| Order database | Azure Database for PostgreSQL | Zone-redundant standby with synchronous replication; asynchronous read replica in a second EU region |
-| Event broker | Azure Service Bus, premium tier | Zone-redundant |
+| Order, Inventory, Payments and Notification databases, one server each | Azure Database for PostgreSQL | Zone-redundant standby with synchronous replication; asynchronous read replica in a second EU region |
+| Event broker | Azure Service Bus, premium tier | Zone-redundant; a second, empty namespace in the second region |
 | Egress to the provider | NAT gateway | Fixed public addresses on the provider's allow-list |
 
 ## Infrastructure Level 2 {#sec-infrastructure_level_2}
 
 The provider allows calls only from known egress addresses, so every provider call leaves through the NAT gateway. The order database runs with a zone-redundant standby; the broker uses its premium tier for zone redundancy. Orders and payments are tier 0, with a recovery time objective of 15 minutes and a recovery point objective of 1 minute [@checkout-assumptions]; the zone-redundant database meets both for a zone failure, and because its replication is synchronous a zone failover loses no committed order.
 
-The loss of the whole region is a different promise. The read replica in North Europe is promoted, the services are deployed there from code, and the provider's allow-list already holds the second region's egress addresses. The objectives are 4 hours to recover and at most 5 minutes of data lost [@checkout-assumptions], so an order acknowledged in those last minutes can be missing. The team traces the gap from two sides. Payments compares the provider's authorizations with the promoted database and voids each one that has no order. Customer service writes to everyone whose submission appears in the gateway's logs, which are kept in both regions, and not in the database. A synchronous copy in another region would close the gap and add its round trip to every acknowledgment; the head of engineering accepted the gap instead (risk R-7).
+The loss of the whole region is a different promise. The read replicas in North Europe are promoted, the services are deployed there from code, and the provider's allow-list already holds the second region's egress addresses. The objectives are 4 hours to recover and at most 5 minutes of data lost [@checkout-assumptions], so an order acknowledged in those last minutes can be missing. The team traces the gap from two sides. Payments compares the provider's authorizations with the promoted databases and voids each one that has no order. Customer service writes to everyone whose submission appears in the gateway's logs, which are kept in both regions, and not in the database. The databases and the broker do not stop at the same point, so the platform restarts in this order:
+
+1. **Promote all four databases.** Each replica may miss a different last few minutes. The workflow and the relays stay off.
+2. **Match payments before anything moves.** For every authorization the provider recorded since an hour before the loss, Payments restores a missing attempt and passes the outcome to its order. Without this step, an order that has forgotten its attempt would start a second one.
+3. **Republish.** Messages that were waiting in the lost broker are gone, although their outbox rows are marked as published. Each service clears that mark on the rows of the last hour [@checkout-assumptions], and its relay sends them to the new broker. The inboxes make the repeats harmless: a consumer that has the effect ignores the message, and one that lost the effect applies it again. A repeated `AuthorizePayment` carries the same `payment_attempt_id`, so the provider returns the first result.
+4. **Restart the workflow.** An order that still does not move, because its message was older than an hour, shows up in the stuck-workflow alert, and the workflow sends its last command again.
+
+A synchronous copy in another region would close the gap and add its round trip to every acknowledgment; the head of engineering accepted the gap instead (risk R-7).
 
 | Environment | Purpose | Differences from production |
 | :--- | :--- | :--- |
@@ -525,7 +532,7 @@ Each scenario maps to a test in the verification plan: duplicate and reordered e
 | R-4 | Customers misread "payment pending" and order again | Customer service lead | Medium | Medium | Mitigate: agreed wording; the client idempotency key prevents a duplicate from a retry, not from a new order | Rise in contact-centre calls about pending orders |
 | R-5 | The provider's status query is slower or less complete than its contract says | Payments team lead | Low | High | Mitigate: contract tests against the provider sandbox; escalation path in PAYMENT-AUTH-v1 | Status queries failing or timing out |
 | R-6 | Load shedding during a broker outage rejects orders at peak | Head of engineering | Low | Medium | Accept: durability ranks above performance; size outbox headroom for the longest expected outage | Shedding triggered in production |
-| R-7 | The region is lost, and the last minutes of acknowledged orders with it | Head of engineering | Low | High | Accept up to 5 minutes; mitigate with the comparison against the provider's records and a yearly failover drill | Replication lag above 1 minute |
+| R-7 | The region is lost, and the last minutes of acknowledged orders with it | Head of engineering | Low | High | Accept up to 5 minutes; mitigate with the comparison against the provider's records, the republished hour of events and a yearly failover drill | Replication lag above 1 minute |
 
 | Technical debt | Why it was accepted | Plan |
 | :--- | :--- | :--- |

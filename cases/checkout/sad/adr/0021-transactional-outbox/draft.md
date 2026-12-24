@@ -66,7 +66,7 @@ Status: accepted; review after 90 days of production telemetry [@checkout-handbo
 - Bad, because of additional outbox storage, relay operation, backlog monitoring and duplicate handling [@checkout-handbook-a5].
 - Bad, because delivery remains at least once; effectively-once business effects require consumer controls such as inboxes in Inventory, Payments, Notification and the order workflow.
 - Bad, because polling adds read load on the order database and a publication delay of up to one polling interval.
-- Neutral, because published rows must be purged on a schedule; the retention of published rows is an operational setting, not part of the design.
+- Neutral, because published rows must be purged on a schedule; the retention of published rows is an operational setting, with one lower limit: the last hour of rows stays, because it is published again after the loss of a region.
 
 ## Confirmation {#sec-confirmation}
 

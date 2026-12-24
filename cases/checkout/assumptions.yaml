@@ -149,7 +149,7 @@ assumptions:
     why: "Closes the race between a late authorization request and a new attempt."
     status: proposed
   - id: region-loss
-    value: "asynchronous read replica in a second EU region: RTO 4 hours, RPO 5 minutes for the loss of a region; yearly failover drill"
+    value: "asynchronous read replica in a second EU region: RTO 4 hours, RPO 5 minutes for the loss of a region; one replica per service database; outbox rows of the last hour published again after promotion, and kept at least that long; yearly failover drill"
     used_in: [sad, readiness]
     why: "The handbook asks for a regional failover test; the values are typical of an asynchronous replica and a redeployment from code."
     status: proposed
