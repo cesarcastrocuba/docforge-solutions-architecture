@@ -12,14 +12,14 @@ zones:
   - {id: eu-standby-net, label: EU warm standby, kind: network, description: Promoted on failover, contains: [eu2-api, eu2-db]}
   - {id: uk-region, label: UK region, kind: region, contains: [uk-app-net]}
   - {id: uk-app-net, label: UK application plane, kind: network, description: Serves UK tenants, contains: [uk-api, uk-db]}
-  - {id: backup-account, label: Isolated backup account, kind: network, description: Separate credentials and keys, contains: [vault]}
+  - {id: backup-account, label: Isolated backup account, kind: network, description: Separate credentials and keys, contains: [eu-vault, uk-vault]}
 elements:
   - {id: users, kind: person, label: Tenant users, description: Staff of regulated tenants}
   - {id: idp, kind: system, label: Tenant identity provider, description: Federated sign-in per tenant}
   - {id: dns, kind: gateway, label: Global DNS, technology: Health-checked routing, description: Sends each tenant to its home region, level: 1}
   - {id: tenant-mgmt, kind: workload, label: Tenant management, technology: Control plane service, description: "Onboarding, tiers and offboarding"}
   - {id: onboarding, kind: workload, label: Onboarding workflow, technology: Idempotent workflow, description: Resumes after a partial failure}
-  - {id: config-store, kind: store, label: Tenant configuration, technology: Versioned store, description: Declared options only}
+  - {id: config-store, kind: store, label: Tenant configuration, technology: Versioned store, description: "Declared options, hourly backup"}
   - {id: eu-edge, kind: gateway, label: EU edge, technology: Load balancer and WAF, description: Terminates TLS, level: 3}
   - {id: eu-api, kind: workload, label: EU records API, technology: Containers, description: Serves EU tenants}
   - {id: eu-workers, kind: workload, label: EU workers, technology: Containers, description: Imports and exports}
@@ -29,7 +29,8 @@ elements:
   - {id: eu2-db, kind: store, label: EU replica database, technology: Managed relational, description: Asynchronous replica}
   - {id: uk-api, kind: workload, label: UK records API, technology: Containers, description: Serves UK tenants}
   - {id: uk-db, kind: store, label: UK tenant database, technology: Managed relational, description: UK data stays in the UK}
-  - {id: vault, kind: store, label: Backup vault, technology: Immutable backups, description: Separate account and keys}
+  - {id: eu-vault, kind: store, label: EU backup vault, technology: Immutable backups, description: In the EU secondary region}
+  - {id: uk-vault, kind: store, label: UK backup vault, technology: Immutable backups, description: In the UK region}
 relations:
   - {from: users, to: dns, label: Sign in and use, technology: HTTPS}
   - {from: users, to: idp, label: Authenticate, technology: SAML or OIDC}
@@ -44,9 +45,9 @@ relations:
   - {from: eu-db, to: eu2-db, label: Replicates, technology: Asynchronous}
   - {from: eu2-api, to: eu2-db, label: Reads and writes, technology: SQL}
   - {from: uk-api, to: uk-db, label: Reads and writes, technology: SQL}
-  - {from: eu-db, to: vault, label: Daily backup, technology: Snapshot copy}
-  - {from: uk-db, to: vault, label: Daily backup, technology: Snapshot copy}
+  - {from: eu-db, to: eu-vault, label: Backups, technology: "Daily, log 5 min"}
+  - {from: uk-db, to: uk-vault, label: Backups, technology: "Daily, log 5 min"}
   - {from: tenant-mgmt, to: config-store, label: Versions settings, technology: HTTPS}
   - {from: tenant-mgmt, to: onboarding, label: Starts runs, technology: HTTPS}
   - {from: onboarding, to: eu-db, label: Creates tenant, technology: SQL}
-  - {from: eu-api, to: config-store, label: Reads settings, technology: HTTPS}
+  - {from: eu-api, to: config-store, label: Refreshes cache, technology: HTTPS}

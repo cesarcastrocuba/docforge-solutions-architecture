@@ -1,22 +1,22 @@
 ---
-title: "Each tenant recovers in its own region, at the speed it pays for"
+title: "Each tenant recovers in its own region, and drills measure how fast"
 subtitle: "Multi-region SaaS resilience: recovery tiers, the standby decision and the drills"
 author: "Platform architecture"
 doc_type: "presentation"
 language: "en"
 template: "modern"
-date: "2026-12-03"
+date: "2026-12-11"
 topic: "Multi-region SaaS resilience"
 variants: [full, condensed]
 ---
 
 <!-- layout: title -->
 Kicker: Architecture review · multi-region SaaS
-# Each tenant recovers in its own region, at the speed it pays for
+# Each tenant recovers in its own region, and drills measure how fast
 Recovery tiers, the standby decision and what the drills measured
 
 Note:
-Three parts: what the platform must guarantee, how it is built to recover, and whether the drills prove it.
+You approved the standby in March. Three parts: what the platform must guarantee, how it is built to recover, and what the first drills showed, including one that failed.
 
 ---
 
@@ -62,7 +62,7 @@ Kicker: Regions
 type: deployment
 id: fig-deck-regions
 title: "Regions and planes"
-alt: "Global DNS routes EU tenants to the EU application plane and, after failover, to the EU warm standby; UK tenants go to the UK application plane; both planes send daily backups to an isolated backup account."
+alt: "Global DNS routes EU tenants to the EU application plane and, after failover, to the EU warm standby; UK tenants go to the UK application plane; both planes send daily snapshots and a change log to vaults in an isolated backup account, one in the EU and one in the UK."
 orientation: landscape
 spacing: auto
 contrast: aa
@@ -129,20 +129,20 @@ Kicker: Drills
 
 ## UK restore
 - Failed: 5 h 20 min against 4 hours [@mrsaas-assumptions]
-- Automate the manual rebuild steps, then repeat
+- Two steps to fix; automating one is not enough
 
-## Control plane down
-- Tenants keep working without it
-- Tested under tenant traffic
+## Loss of the whole UK region
+- No drill can pass: the provider has one UK region
+- Records need a copy outside it
 
 Note:
-The risk register tracks the slow UK restore as an issue and its manual rebuild steps as technical debt. The step that failed is restoring keys and secrets, still partly by hand.
+The risk register tracks the slow UK restore as an issue and its manual rebuild steps as technical debt. Restoring keys and secrets by hand took 1 h 40 min. Automated, the drill would still take 4 h 10 min, so the database restore has to be faster too.
 
 ---
 
 <!-- layout: section -->
 # What we ask the board
-A budget for the standby, and drills as planned work
+Fix the UK restore, and say plainly what it cannot cover
 
 ---
 
@@ -150,25 +150,25 @@ A budget for the standby, and drills as planned work
 Kicker: Decision
 # We ask the board for three approvals today
 
-## The standby budget
-- Warm standby for EU records
-- Build once, run with drills included
-
 ## The UK treatment
-- Automate the keys and secrets restore
-- Repeat the drill in February
+- Automate keys, speed up the database restore
+- Repeat the drill on 17 February
 
-## The drill calendar
+## Loss of the UK region
+- Daily copy outside it: about EUR 9,000 a year
+- Contract states there is no recovery time
+
+## The 2027 drills
 - Most critical twice a year, others once
 - Results shared with tenants' auditors
 
 Source: [@mrsaas-assumptions]
 
 Note:
-The TCO shows active-active would cost about EUR 950,000 more over five years to avoid about EUR 175,000 more of outage cost [@mrsaas-assumptions]. A failed drill is reported with its treatment, not hidden.
+The CEO has accepted the risk of losing the whole UK region, because the alternatives are a second provider or records outside the UK. The contract wording may cost us a renewal. The standby decision of March stands: active-active would cost about EUR 950,000 more over five years to avoid about EUR 175,000 more of outage cost [@mrsaas-assumptions].
 
 ---
 
 <!-- layout: closing -->
-# Recover by tier, keep data at home, measure every claim
-Next: automate the UK rebuild and repeat its drill
+# Next: the UK drill on 17 February 2027
+Its result goes to every UK tenant, whatever it is

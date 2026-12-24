@@ -28,7 +28,7 @@ assumptions:
     why: "The handbook asks for measured drills, not their results; the results show how the plan reads."
     status: approved
   - id: backup-retention
-    value: "daily immutable backups kept 35 days in an isolated account"
+    value: "daily immutable snapshots and a change log copied every 5 minutes, kept 35 days in an isolated account, with one vault in the EU secondary region and one in the UK region; tenant configuration backed up every hour"
     used_in: [reference-arch, bcdr]
     why: "The handbook asks for isolated, ideally immutable backups, not a retention period."
     status: approved
@@ -43,9 +43,9 @@ assumptions:
     why: "The handbook compares strategies by relative cost only (Table 12.8)."
     status: approved
   - id: document-dates
-    value: "dates and versions in document control"
-    used_in: [reference-arch, bcdr, risk-register, tco]
-    why: "The handbook gives no dates; the examples use 2026-12 dates."
+    value: "brief January 2026; reference architecture and risk register 2026-03-06; TCO 2026-03-20, budget approved by the board 2026-03-26; BCDR plan 2026-04-10; standby built April to August; drills September to November; reference architecture, BCDR plan and risk register updated 2026-12-04; deck 2026-12-11"
+    used_in: [case, reference-arch, bcdr, risk-register, tco, deck]
+    why: "The handbook gives no dates. The drills have to follow the build."
     status: approved
   - id: aws-illustration
     value: "the EU primary region drawn on AWS (Route 53, Application Load Balancer with WAF, Fargate, SQS, Aurora PostgreSQL, AWS Backup in a separate account) as one illustration"
@@ -59,7 +59,7 @@ assumptions:
     why: "The handbook gives the scenario, not the company."
     status: approved
   - id: business-drivers
-    value: "financial tenants ask for recovery objectives in contract under DORA; two renewals this year asked for a drill report; a provider regional outage last spring left the EU platform down for five hours"
+    value: "financial tenants ask for recovery objectives in contract under DORA; two renewals in 2025 asked for a drill report; a provider regional outage in April 2025 left the EU platform down for five hours"
     used_in: [case, deck]
     why: "The drivers behind the programme."
     status: approved
@@ -74,7 +74,7 @@ assumptions:
     why: "Makes 'prove it with drills' measurable."
     status: approved
   - id: drill-measurements
-    value: "EU failover 41 min with 38 s of writes lost; DNS failover 6 min; UK restore 5 h 20 min (keys and secrets 1 h 40 min by hand) with 9 min lost; tenant management 3 h 10 min with 22 min lost; imports 4 h; next UK drill 2027-02-17"
+    value: "EU failover 58 min with 50 s of writes lost on 2026-09-09 and 41 min with 38 s of writes lost on 2026-11-18; DNS failover 6 min; UK restore 5 h 20 min (rebuild 50 min, keys and secrets 1 h 40 min by hand, database 1 h 55 min, services 35 min, tests 20 min) with 9 min lost; tenant management 3 h 10 min with 22 min lost; imports 4 h; next UK drill 2027-02-17"
     used_in: [bcdr, risk-register, deck]
     why: "Measured results the plan reports; the approved last-test dates and results are unchanged."
     status: approved
@@ -93,3 +93,13 @@ assumptions:
     used_in: [tco]
     why: "Shows how the approved avoided outage costs (EUR 150,000 and 185,000 a year) are built."
     status: approved
+  - id: uk-region-loss
+    value: "loss of the whole UK region: no recovery time in the contract; a daily copy of UK records with a UK storage provider outside the region from the first quarter of 2027, at most 24 hours old, about EUR 9,000 a year; a tenant's export from it within 5 working days; accepted by the CEO"
+    used_in: [case, reference-arch, bcdr, risk-register, deck]
+    why: "With one UK region and UK residency, no design inside the provider recovers from the loss of that region."
+    status: proposed
+  - id: after-the-board
+    value: "the board approved the three requests on 2026-12-11; one UK public body renewed for one year instead of three"
+    used_in: [case]
+    why: "Shows what the honest contract wording cost."
+    status: proposed

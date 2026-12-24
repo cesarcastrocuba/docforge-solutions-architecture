@@ -10,9 +10,9 @@ domain:
 version: "1.1.0"
 status: approved
 owner: "Principal architect"
-review_date: "2026-12-05"
+review_date: "2026-12-04"
 language: en
-date: "2026-12-03"
+date: "2026-12-04"
 diagram_style: cloud
 data:
   building_blocks: "data/building_blocks.csv"
@@ -27,13 +27,13 @@ document_control:
     - "Chief technology officer"
   history:
     - version: "1.0.0"
-      date: "2026-12-03"
+      date: "2026-03-06"
       author: "Principal architect"
       changes: "First approved version"
     - version: "1.1.0"
-      date: "2026-12-05"
+      date: "2026-12-04"
       author: "Principal architect"
-      changes: "Decisions with alternatives and consequences; mechanisms behind each quality attribute; residency of every copy; conformance checklist; adding a region; known limitations"
+      changes: "Loss of the whole UK region as its own case; one backup vault per jurisdiction; mechanisms behind each quality attribute; conformance checklist; known limitations from the drills"
 ---
 
 # Purpose and Scope {#sec-purpose_and_scope}
@@ -76,13 +76,13 @@ view: {level: 1}
 
 # Architecture Overview {#sec-architecture_overview}
 
-@fig-containers shows the building blocks as containers, independent of region: every regional application plane runs the same records API, workers, queue and tenant database, and reads tenant settings from the one control plane.
+@fig-containers shows the building blocks as containers, independent of region: every regional application plane runs the same records API, workers, queue and tenant database. The API keeps a cached copy of the tenant settings and refreshes it from the one control plane in the background, so a control plane outage delays changes and stops no request.
 
 ```diagram
 type: c4-container
 id: fig-containers
 title: "Tenant records platform"
-alt: "Tenant users sign in with their identity provider and call the records API, which reads and writes the tenant database, reads tenant settings and queues long jobs for the workers; tenant management versions settings and starts the onboarding workflow, which creates tenants in the database."
+alt: "Tenant users sign in with their identity provider and call the records API, which reads and writes the tenant database, refreshes its cached tenant settings and queues long jobs for the workers; tenant management versions settings and starts the onboarding workflow, which creates tenants in the database."
 legend: auto
 orientation: landscape
 spacing: normal
@@ -106,35 +106,36 @@ relations:
   - {from: api, to: queue, label: "Long jobs", technology: "Queue API"}
   - {from: workers, to: queue, label: "Takes jobs", technology: "Queue API"}
   - {from: workers, to: db, label: "Writes results", technology: "SQL"}
-  - {from: api, to: config, label: "Reads settings", technology: "HTTPS"}
+  - {from: api, to: config, label: "Refreshes cache", technology: "HTTPS"}
   - {from: mgmt, to: config, label: "Versions settings", technology: "HTTPS"}
   - {from: mgmt, to: onboarding, label: "Starts runs", technology: "HTTPS"}
   - {from: onboarding, to: db, label: "Creates tenant", technology: "SQL"}
 ```
 
-@fig-level-2 opens the provider: the EU primary region holds the control plane and the EU application plane, the EU secondary region holds a warm standby, the UK region serves UK tenants, and an isolated account keeps the backups.
+@fig-level-2 opens the provider: the EU primary region holds the control plane and the EU application plane, the EU secondary region holds a warm standby, the UK region serves UK tenants, and an isolated account keeps the backups, EU data in an EU vault and UK data in a UK vault.
 
 ```diagram
 type: deployment
 id: fig-level-2
 title: "Regions and planes"
-alt: "Inside the cloud provider, the EU primary region holds the control plane and the EU application plane; the EU application plane replicates to a warm standby in the EU secondary region; the UK region holds the UK application plane; both application planes send daily backups to an isolated backup account. Global DNS routes EU tenants to the EU edge, UK tenants to the UK plane, and EU tenants to the standby after failover."
+alt: "Inside the cloud provider, the EU primary region holds the control plane and the EU application plane; the EU application plane replicates to a warm standby in the EU secondary region; the UK region holds the UK application plane; both application planes send daily snapshots and a change log to the isolated backup account, which has one vault in the EU and one in the UK. Global DNS routes EU tenants to the EU edge, UK tenants to the UK plane, and EU tenants to the standby after failover."
 orientation: landscape
 spacing: auto
 contrast: aa
-bundles: auto
+bundles: none
 merge_reverse: true
+style: classic
 model: ../model/saas.yaml
-view: {level: 2}
+view: {level: 2, exclude: [users, idp]}
 ```
 
-@fig-level-3 shows the EU primary region in full. The records API takes requests from the edge, writes to the EU tenant database and hands long imports and exports to workers through a queue that can shed load. The onboarding workflow creates tenants in the database; the API only reads tenant settings.
+@fig-level-3 shows the EU primary region in full. The records API takes requests from the edge, writes to the EU tenant database and hands long imports and exports to workers through a queue that can shed load. The onboarding workflow creates tenants in the database; the API only refreshes its copy of the tenant settings.
 
 ```diagram
 type: deployment
 id: fig-level-3
 title: "EU primary region"
-alt: "In the EU primary region, the EU edge passes requests to the EU records API, which reads and writes the EU tenant database, reads tenant settings from the control plane and sends long jobs to the EU work queue; EU workers take jobs and write results to the database; tenant management versions settings in the tenant configuration and starts onboarding runs, which create tenants in the database."
+alt: "In the EU primary region, the EU edge passes requests to the EU records API, which reads and writes the EU tenant database, refreshes its cached tenant settings from the control plane and sends long jobs to the EU work queue; EU workers take jobs and write results to the database; tenant management versions settings in the tenant configuration and starts onboarding runs, which create tenants in the database."
 orientation: landscape
 spacing: auto
 contrast: aa
@@ -142,14 +143,14 @@ model: ../model/saas.yaml
 view: {level: 3, include: [eu-primary]}
 ```
 
-The handbook leaves cloud products open. @fig-aws places the EU primary region on AWS as one illustration [@mrsaas-assumptions]; another provider would keep the same building blocks.
+The handbook leaves cloud products open. @fig-aws places the EU primary region on AWS as one illustration [@mrsaas-assumptions]; another provider would keep the same building blocks. The backup takes two services because of a limit worth knowing: when AWS Backup copies a continuous backup to another account, the copy is a snapshot, and point-in-time restore stays behind in the first account. The change log therefore goes to the backup account by a separate path, into S3 storage with Object Lock.
 
 ```diagram
 type: deployment
 id: fig-aws
 title: "EU primary region on AWS (illustration)"
 orientation: landscape
-alt: "Global DNS on Route 53 sends EU tenants to an Application Load Balancer with AWS WAF in the EU primary region; the records API and the workers run on Fargate, share an SQS work queue and an Aurora tenant database, and AWS Backup copies the database to a vault in a separate account."
+alt: "Global DNS on Route 53 sends EU tenants to an Application Load Balancer with AWS WAF in the EU primary region; the records API and the workers run on Fargate, share an SQS work queue and an Aurora tenant database, and the database sends daily snapshots through AWS Backup and a change log to S3 with Object Lock in a separate account."
 relation_labels: technology
 icon_theme: aws
 elements:
@@ -159,7 +160,7 @@ elements:
   - {id: queue, kind: queue, label: "EU work queue", technology: "Amazon SQS", icon: aws/sqs, at: [1, 2]}
   - {id: workers, kind: container, label: "EU workers", technology: "Fargate", description: "Imports and exports", icon: aws/fargate, at: [1, 3]}
   - {id: db, kind: database, label: "EU tenant database", technology: "Aurora PostgreSQL", icon: aws/aurora, at: [0, 3]}
-  - {id: vault, kind: database, label: "Backup vault", technology: "AWS Backup", description: "Separate account and keys", icon: aws/backup, at: [0, 4]}
+  - {id: vault, kind: database, label: "EU backup vault", technology: "AWS Backup and S3 Object Lock", description: "Separate account and keys", icon: aws/backup, at: [0, 4]}
 nodes:
   - {id: region, label: "EU primary region", technology: "AWS region", icon: aws/region, contains: [edge, api, queue, workers, db]}
   - {id: backup-account, label: "Isolated backup account", technology: "AWS account", icon: aws/account, contains: [vault]}
@@ -170,7 +171,7 @@ relations:
   - {from: api, to: queue, label: "Long jobs", technology: "SQS API"}
   - {from: workers, to: queue, label: "Takes jobs", technology: "SQS API"}
   - {from: workers, to: db, label: "Writes results", technology: "PostgreSQL 5432"}
-  - {from: db, to: vault, label: "Daily backup", technology: "Snapshot copy"}
+  - {from: db, to: vault, label: "Backups", technology: "Daily, log 5 min"}
 ```
 
 # Architecture Building Blocks {#sec-architecture_building_blocks}
@@ -188,13 +189,14 @@ relations:
 # Key Decisions {#sec-key_decisions}
 
 - **EU records run active-passive with a warm standby.** Active-active would improve regional continuity but complicates writes, identity, replication and failover; active-passive keeps one writer at the cost of recovery delay [@mrsaas-handbook-a2]. The total cost of ownership compares the two.
-- **UK records restore from backup.** With one UK region, a regional loss is recovered from backups into a rebuilt region; the risk register tracks this as an open risk.
+- **UK records restore from backup.** If the UK application plane or its account is lost, it is rebuilt from code in a clean account in the same region and the database is restored to a point in time.
+- **The loss of the whole UK region is accepted.** The provider has one UK region and UK records may not leave the UK, so no recovery time can be promised. From the first quarter of 2027 a daily copy outside the region keeps the records safe and lets a tenant ask for an export [@mrsaas-assumptions].
 - **Backups live in a separate account.** Replication also replicates corruption and accidental deletion; only isolated backups protect against those [@mrsaas-handbook-12-4-2].
 
 | Decision | Alternatives rejected | Consequence accepted |
 | :--- | :--- | :--- |
 | Warm standby for EU records | Active-active; backup and restore | Up to five minutes of EU data lost on failover, written into tenant contracts |
-| Restore from backup for UK records | A standby in an EU region (breaks residency) | A UK RTO of four hours, which the last drill missed |
+| Restore from backup for UK records | A standby in an EU region (breaks residency); a second provider's UK region (a second platform to build and run) | A UK RTO of four hours, which the last drill missed; no RTO if the whole region is lost |
 | Pooled tenants with a tenant filter in the data access layer | A database per tenant | Isolation depends on code and tests, not only on separate stores |
 | Backups in a separate account | Backups beside production | A second account to run, with its own keys and access reviews |
 | Control plane apart | Tenant management inside each application plane | Two sets of services to deploy; onboarding waits when the control plane is down |
@@ -204,7 +206,7 @@ relations:
 | Attribute | Target | Evidence |
 | :--- | :--- | :--- |
 | Recovery, EU records | RTO 1 h, RPO 5 min (illustrative) | Regional failover drill |
-| Recovery, UK records | RTO 4 h, RPO 15 min (illustrative) | Point-in-time restore drill into a rebuilt region |
+| Recovery, UK records | RTO 4 h, RPO 15 min while the region is available (illustrative) | Point-in-time restore drill into a clean account |
 | Tenant isolation | No request reads another tenant's records | Isolation tests on every release |
 | Control-plane independence | Tenants keep working with the control plane down | Test that stops the control plane under tenant traffic |
 | Overload | Imports and exports shed before interactive requests | Load-shedding test |
@@ -216,20 +218,21 @@ The mechanism behind each attribute, so a team adopting the architecture knows w
 | Attribute | Mechanism |
 | :--- | :--- |
 | Recovery, EU records | Asynchronous replica in the EU secondary region; scaled-down API; failover runbook as code; health-checked DNS |
-| Recovery, UK records | Continuous log backups; region rebuilt from infrastructure code; keys and secrets restored first |
+| Recovery, UK records | Change log copied every 5 minutes; plane rebuilt from infrastructure code; keys and secrets restored first |
 | Tenant isolation | Tenant identifier taken from the signed-in identity, never from the request; filter enforced in the data access layer; cross-tenant test in every build |
-| Control-plane independence | Application plane reads tenant configuration from a regional copy; no synchronous call to the control plane on the request path |
+| Control-plane independence | Application plane keeps a cached copy of the tenant configuration in its region; no synchronous call to the control plane on the request path |
 | Overload | Imports and exports go through a work queue with its own capacity limit; interactive requests are served first |
 
 # Residency of Every Copy {#sec-residency}
 
-Residency is kept by placement, and a placement rule that covers only the database fails at the first log line. Every copy of tenant data has a rule:
+Residency is kept by placement, and records are also copied to logs, backups and support files. Every copy of tenant data has a rule:
 
 | Copy | EU tenants | UK tenants |
 | :--- | :--- | :--- |
 | Primary database | EU primary region | UK region |
 | Replica | EU secondary region | None |
-| Backups | Isolated account, EU regions | Isolated account, UK region |
+| Backups | Isolated account, EU vault | Isolated account, UK vault |
+| Copy outside the region | Not needed: replica and vault are in the second EU region | UK storage provider, from the first quarter of 2027 |
 | Logs and traces | EU log store; record contents masked | UK log store; record contents masked |
 | Support exports | Generated and kept in the EU | Generated and kept in the UK |
 | Encryption keys | Primary region, replicated to the EU secondary region and the backup account | UK region and the backup account in the UK |
@@ -267,7 +270,8 @@ A new region, for example for tenants in another jurisdiction, follows these ste
 
 # Known Limitations {#sec-known_limitations}
 
-- UK records have no standby, so their recovery depends on rebuilding a region; the last drill missed its objective.
+- UK records have no standby, so their recovery depends on a rebuild; the last drill missed its objective.
+- The loss of the whole UK region has no recovery time. Tenants wait for the provider, and from 2027 can receive an export of records at most 24 hours old.
 - Isolation in a pooled database rests on code and tests; a tenant needing physical separation takes the silo variation.
 - The design assumes the provider's regions fail independently; a provider-wide fault is not covered by any regional strategy.
 

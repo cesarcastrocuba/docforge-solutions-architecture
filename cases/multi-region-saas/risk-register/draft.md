@@ -6,10 +6,10 @@ initiative: "Multi-region tenant records platform"
 version: "1.1.0"
 status: active
 owner: "Principal architect"
-review_date: "2026-12-05"
+review_date: "2026-12-04"
 scale: 5
 language: en
-date: "2026-12-03"
+date: "2026-12-04"
 data:
   items: "data/items.csv"
 document_control:
@@ -23,13 +23,13 @@ document_control:
     - "Chief technology officer"
   history:
     - version: "1.0.0"
-      date: "2026-12-03"
+      date: "2026-03-06"
       author: "Principal architect"
       changes: "First approved version"
     - version: "1.1.0"
-      date: "2026-12-05"
+      date: "2026-12-04"
       author: "Principal architect"
-      changes: "Six new risks (isolation, residency, failover drift, keys, provider control plane, team capacity); appetite; categories; triggers and residual scores; new assumptions and a dependency"
+      changes: "R-07 to R-13 added after the build and the first drills; R-05 closed; loss of the whole UK region separated from R-02; appetite; triggers and residual scores"
 ---
 
 # Context and Scope {#sec-context_and_scope}
@@ -44,7 +44,7 @@ Risks and technical debt are scored on two dimensions from 1 to 5. **Likelihood*
 
 A high risk is accepted only with a named owner and a treatment. Every score is a judgement for this example, not a measurement.
 
-Appetite, agreed with the CTO: the platform accepts no risk to isolation or residency above low once treated, because a single breach ends a regulated tenant's contract; recovery risks may stay medium while a drill shows the objective is met [@mrsaas-assumptions].
+Appetite, agreed with the CTO: the platform accepts no risk to isolation or residency above low once treated, because a single breach ends a regulated tenant's contract; recovery risks may stay medium while a drill shows the objective is met [@mrsaas-assumptions]. R-13 has no drill that could show it, so the CEO accepted it in person.
 
 # Register Summary {#sec-register_summary}
 
@@ -62,7 +62,7 @@ Each risk is written as cause, event and consequence, so the treatment aims at t
 
 | Category | Risks |
 | :--- | :--- |
-| Regional loss | R-01, R-02, R-10, R-11 |
+| Regional loss | R-01, R-02, R-10, R-11, R-13 |
 | Data integrity | R-03, R-05 |
 | Tenancy and residency | R-07, R-08 |
 | Control plane | R-04 |
@@ -76,11 +76,11 @@ The risks follow the threats in the BCDR plan and the trade-off in the reference
 - **A-01** The two EU regions fail independently. If they do not, the warm standby protects nothing and EU records fall back to backup and restore.
 - **A-02** Regulated tenants accept the published RPO for EU records. If not, the EU records tier moves towards active-active, at the cost the TCO shows.
 - **A-03** The backup account's credentials, keys and roles cannot be reached from production. A yearly access review and an attempted deletion from production in a test check it.
-- **A-04** The provider has capacity for a full UK rebuild during a regional incident. If it does not, the UK restore cannot meet any RTO, and capacity reservation becomes a treatment.
+- **A-04** The provider has capacity in the UK region for a second UK plane during an incident. If it does not, the UK restore cannot meet any RTO, and capacity reservation becomes a treatment.
 
 # Issues {#sec-issues}
 
-- **I-01** The last UK restore drill took longer than the UK records RTO. The treatment automates the remaining manual rebuild steps (T-01) and repeats the drill.
+- **I-01** The last UK restore drill took longer than the UK records RTO. The treatment automates the remaining manual steps and speeds up the database restore (T-01), because automation alone would leave the drill at 4 hours 10 minutes, and repeats the drill.
 
 # Dependencies {#sec-dependencies}
 
@@ -89,14 +89,14 @@ The risks follow the threats in the BCDR plan and the trade-off in the reference
 
 # Technical Debt {#sec-technical_debt}
 
-- **T-01** Part of the UK region rebuild is run by hand. It slows the restore and lets the region drift from its code, which is what the handbook's provisioning with infrastructure as code avoids [@mrsaas-handbook-a2].
+- **T-01** Part of the UK rebuild is run by hand, and the database restore runs on a standard instance. The first lets the plane drift from its code, which is what the handbook's provisioning with infrastructure as code avoids [@mrsaas-handbook-a2].
 
 # Treatment Plan {#sec-treatment_plan}
 
 | Item | Treatment | Effectiveness measure |
 | :--- | :--- | :--- |
 | R-01 | Regional failover drill after every significant change | Measured RTO and RPO inside the EU objective |
-| R-02, I-01, T-01 | Automate the UK rebuild; repeat the restore drill | Measured restore inside the UK objective |
+| R-02, I-01, T-01 | Automate keys and secrets; restore the database on a larger instance; repeat the drill | Measured restore inside the UK objective |
 | R-03 | Immutable backups and a restore test of a single tenant | A tenant restored from backup to a chosen point |
 | R-04 | Test that stops the control plane under tenant traffic | No tenant request fails during the test |
 | R-05 | Separate backup account, credentials and keys | Production credentials cannot read or delete backups |
@@ -107,6 +107,7 @@ The risks follow the threats in the BCDR plan and the trade-off in the reference
 | R-10 | Replicate encryption keys to the EU secondary region and to the backup account | A restore reads data with no access to the primary region |
 | R-11 | Retained; the provider's regional independence is assumed (A-01) | Reviewed after any provider-wide incident |
 | R-12 | Drill calendar agreed with the CTO; drills are planned work, not spare time | No drill slips more than one month |
+| R-13 | Retained by the CEO; a daily copy with a UK storage provider outside the region; contract wording that names the case | One tenant's export produced from the copy within 5 working days |
 
 Triggers and residual scores, once the treatments are done:
 
@@ -120,6 +121,7 @@ Triggers and residual scores, once the treatments are done:
 | R-09 | A staging failover fails | 2 × 3 = 6 |
 | R-10 | A restore cannot decrypt without the primary region | 1 × 5 = 5 |
 | R-12 | A drill slips more than one month | 2 × 2 = 4 |
+| R-13 | The provider announces a second UK region | 1 × 4 = 4 |
 
 The measures follow the handbook's evidence: a restore exercise with measured duration and data loss, and an isolated backup copy with an immutability or retention control [@mrsaas-handbook-12-4-2].
 

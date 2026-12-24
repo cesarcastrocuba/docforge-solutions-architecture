@@ -8,7 +8,7 @@ source:
 ---
 # Multi-region SaaS resilience
 
-This is the brief the client hands to the solutions architect. Requirements marked
+This is the brief the client hands to the solutions architect in January 2026. Requirements marked
 *(handbook A.2)* come from the source case; figures marked *(assumed)* are
 illustrative and listed in `assumptions.yaml`.
 
@@ -29,9 +29,9 @@ ten largest tenants pay about 40% of it *(assumed)*.
 
 - **Tenant contracts are getting stricter.** Since DORA applies to its financial
   tenants' ICT providers, those tenants ask for recovery objectives in contract
-  and for evidence that they are met *(assumed)*. Two renewals this year asked for
+  and for evidence that they are met *(assumed)*. Two renewals in 2025 asked for
   a recovery drill report.
-- **An outage taught a lesson.** Last spring a regional outage of the cloud
+- **An outage taught a lesson.** In April 2025 a regional outage of the cloud
   provider left the EU platform unavailable for five hours; the company had no
   tested failover and waited for the provider *(assumed)*.
 - **Residency is a sales condition.** UK public bodies and several EU tenants will
@@ -69,7 +69,7 @@ cost, and how do we prove it to their auditors?*
 | --- | --- | --- |
 | Contractual recovery | RTO and RPO per capability, as in the BCDR plan | Met in drills, every capability |
 | Evidence | Drills with measured results | One drill per capability per year; tier 1 twice a year *(assumed)* |
-| Residency | Records, replicas or backups outside the tenant's home jurisdiction | None |
+| Residency | Records, replicas or backups outside the tenant's home jurisdiction (EU or UK) | None |
 | Isolation | Requests that read another tenant's records | None, shown by tests |
 | Control-plane independence | Tenant traffic lost when tenant management is down | None |
 | Cost | Five-year cost of the recovery design | Within the budget the board sets after the TCO |
@@ -134,7 +134,7 @@ Every assumption is listed in `assumptions.yaml`. Three shape the design most:
 
 - Regulated tenants accept losing up to five minutes of EU data on a regional
   failover.
-- A second UK region is not available, so UK recovery restores into a rebuilt
+- A second UK region is not available, so a lost UK service is rebuilt in the same
   region.
 - Backups in a separate account with their own keys are out of reach of a stolen
   production credential.
@@ -153,7 +153,17 @@ Open questions:
 | BCDR plan | Head of reliability engineering, CISO, tenants' auditors | What each capability may lose, how it recovers, what the drills showed |
 | Risk register | CTO, CISO | What could defeat the recovery design, and who treats it |
 | Total cost of ownership | CEO, CFO | Warm standby or active-active for EU records |
-| Stakeholder deck | Board | Approve the recovery design and its budget |
+| Stakeholder deck | Board | What the first drills showed, and what the UK still needs |
+
+| Document or event | Date |
+| --- | --- |
+| Reference architecture and risk register, first versions | 6 March 2026 |
+| Total cost of ownership; budget approved by the board | 20 and 26 March 2026 |
+| BCDR plan, first version | 10 April 2026 |
+| Standby, backup account and failover code built | April to August 2026 |
+| First drills | September to November 2026 |
+| Reference architecture, BCDR plan and risk register updated with the results | 4 December 2026 |
+| Stakeholder deck to the board | 11 December 2026 |
 
 ## How the documents answer the brief
 
@@ -165,9 +175,12 @@ Open questions:
    sends each tenant to its home region.
 3. **Choose recovery per capability.** EU records run active-passive with a warm
    standby, a scaled-down API and an asynchronous replica promoted on failover.
-   With one UK region, UK records restore from backup into a rebuilt region.
-4. **Isolate the backups.** Immutable daily backups live in a separate account
-   with their own credentials and keys, so a corruption replicated to the standby,
+   With one UK region, a lost UK service is restored from backup into a clean
+   account in that region. If the whole region is lost, nothing can be rebuilt until
+   the provider returns it; the contract says so.
+4. **Isolate the backups.** An immutable daily snapshot and a change log copied
+   every five minutes live in a separate account, one vault in the EU and one in
+   the UK, with their own credentials and keys. A restore goes to a point in time, and a corruption replicated to the standby,
    or a stolen production credential, cannot reach them.
 5. **Prove it with drills.** Every capability has a drill that measures its
    recovery time and data loss. The failover runs from code: promote the replica,
@@ -183,13 +196,29 @@ Open questions:
 - The warm standby loses seconds to minutes of data on failover, which regulated
   tenants must accept in their contracts.
 
+- The warm standby costs slightly more than the outage cost it is expected to
+  avoid. The company buys it because tenants' contracts require the objective.
+
 ## What the drills found
 
-The latest UK restore drill failed: rebuilding the region and restoring the
-database took longer than the 4-hour objective. Part of the rebuild is still run
-by hand, which the risk register records as technical debt; the treatment
-automates it and repeats the drill. Showing a failed drill is the point: the BCDR
-plan reports measured results, not intended ones.
+The UK restore drill of October 2026 failed: 5 hours 20 minutes against an objective
+of 4 hours. Restoring keys and secrets by hand took 1 hour 40 minutes. The team's
+first treatment automated only that step, and the arithmetic in the BCDR plan shows
+why it was not enough: with the keys restored in 30 minutes, the same drill would
+still have taken 4 hours 10. The treatment now covers the database restore too, and
+the drill is repeated in February 2027.
+
+The drill also raised a question nobody had asked. It rebuilt the service in the UK
+region, which works only while that region works. The documents now treat the loss of
+the whole UK region as a separate scenario, with a copy of the records outside the
+region, no recovery time in the contract, and a risk that the CEO accepted by name.
+
+## What happened next
+
+The board met on 11 December 2026 and approved the UK treatment, the copy outside the
+region and the drills for 2027. One UK public body read the new contract wording and
+renewed for one year instead of three *(assumed)*. It wants to see the February drill
+first.
 
 ## Views
 
@@ -213,7 +242,7 @@ cloud open, and one view draws the EU primary region on AWS as an illustration.
 | Regional application plane | Records API and workers on containers, with a work queue that sheds load | Application Load Balancer with WAF, Fargate, SQS |
 | Tenant data store | Managed relational database, one primary per region | Aurora PostgreSQL |
 | Regional recovery | Warm standby in the EU secondary region | A second EU region |
-| Isolated backup | Immutable daily backups in a separate account | AWS Backup in a separate account |
+| Isolated backup | Immutable daily snapshots and a change log in a separate account | AWS Backup and S3 Object Lock in a separate account |
 | Tenant control plane | Tenant management service with idempotent onboarding, from infrastructure as code | — |
 
 
