@@ -1,5 +1,5 @@
 # Figures the handbook does not give. Each one is illustrative and needs the
-# author's approval before a document uses it (status: approved -> approved).
+# author's approval before a document uses it (status: proposed -> approved).
 case: checkout
 assumptions:
   - id: provider-timeout
@@ -144,7 +144,7 @@ assumptions:
     why: "Without it, a 40-minute degradation at peak would leave more unknown outcomes than reconciliation can resolve in an hour."
     status: proposed
   - id: unknown-attempt-rules
-    value: "an attempt without an outcome after one minute counts as unknown; a 'not found' answer counts only when the attempt is 10 minutes old; the payment token is single-use; manual review after four hours; ACCEPTED for over five minutes counts as stuck"
+    value: "an attempt without an outcome after one minute counts as unknown; a 'not found' answer counts only when the attempt is 10 minutes old; the payment token is single-use, and a second attempt with a used token is refused with the problem type payment-token-used, after which the first attempt is queried again; manual review after four hours; ACCEPTED for over five minutes counts as stuck"
     used_in: [sad, adr, interface-spec]
     why: "Closes the race between a late authorization request and a new attempt."
     status: proposed

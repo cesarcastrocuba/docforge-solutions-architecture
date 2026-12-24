@@ -53,7 +53,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/AuthorizationResult"
         "409":
-          $ref: "#/components/responses/Conflict"
+          $ref: "#/components/responses/AuthorizeConflict"
         "422":
           $ref: "#/components/responses/Invalid"
         "429":
@@ -166,8 +166,29 @@ components:
         detail: {type: string}
         instance: {type: string}
   responses:
+    AuthorizeConflict:
+      description: |
+        Nothing was authorized for this attempt; the problem type says why.
+        idempotency-key-conflict: the key is known with a different payload.
+        payment-token-used: an earlier attempt used this token. This is not a
+        decline; the consumer queries the earlier attempt and takes its outcome.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          examples:
+            keyConflict:
+              value:
+                type: "https://provider.example/problems/idempotency-key-conflict"
+                title: "The idempotency key is known with a different payload"
+                status: 409
+            tokenUsed:
+              value:
+                type: "https://provider.example/problems/payment-token-used"
+                title: "An earlier attempt used this payment token"
+                status: 409
     Conflict:
-      description: The key is known with a different payload, or the funds were captured (void)
+      description: The funds were captured, so the authorization cannot be voided
       content:
         application/problem+json:
           schema:

@@ -107,7 +107,7 @@ A repeat of the same request with the same key returns `200` and the original re
 
 - `AUTHORIZED`, `DECLINED` and `VOIDED` are final answers.
 - `PROCESSING` means the provider has the attempt and no outcome yet; the consumer asks again at the next run.
-- `404` means the provider has not received the attempt. Because the request may still be on its way, the consumer accepts this answer only when the attempt is at least 10 minutes old [@checkout-assumptions]. It may then start a new attempt with a new `payment_attempt_id` and the same `payment_token`. The token is single-use, so the provider cannot authorize both.
+- `404` means the provider has not received the attempt. Because the request may still be on its way, the consumer accepts this answer only when the attempt is at least 10 minutes old [@checkout-assumptions]. It may then start a new attempt with a new `payment_attempt_id` and the same `payment_token`. The token is single-use, so the provider cannot authorize both. If the first request did arrive after all, the provider refuses the second with the problem type `payment-token-used`. That refusal is not a decline: the consumer closes the second attempt, queries the first again and takes its outcome (@sec-errors).
 
 ## Void an authorization {#sec-op-void}
 
@@ -140,16 +140,17 @@ A repeat of the same request with the same key returns `200` and the original re
 - The Payments service creates one `payment_attempt_id` per attempt and records it, in the same transaction as the attempt, before calling the provider.
 - The provider keeps the key and its result for at least 7 days [@checkout-assumptions]; a repeat within that time returns the original result.
 - A repeated key with a conflicting payload is rejected or escalated per the provider contract [@checkout-handbook-a4].
-- This interface rejects such a repeat with `409`, and the consumer does not retry it.
+- This interface rejects such a repeat with `409` and the type `idempotency-key-conflict`, and the consumer does not retry it.
 - A new attempt for the same order is allowed only after a conclusive `404` on status, and gets a new key. A decline closes the order: the customer places a new one with a new token. One attempt has at most one charge.
 
 # Errors {#sec-errors}
 
-Errors are returned as RFC 9457 problem details (`application/problem+json`), with a `type` URI the consumer can act on.
+Errors are returned as RFC 9457 problem details (`application/problem+json`), with a `type` URI the consumer can act on. Two errors of the authorize operation share the status `409`, so the consumer reads the type, never the status alone.
 
 | Status | Operation | Meaning | Consumer action |
 | :--- | :--- | :--- | :--- |
-| 409 | Authorize | The key is known with a different payload | Do not retry; raise an incident; escalate per the provider contract |
+| 409, `idempotency-key-conflict` | Authorize | The key is known with a different payload | Do not retry; raise an incident; escalate per the provider contract |
+| 409, `payment-token-used` | Authorize | An earlier attempt used this token; nothing was authorized for this one | Not a decline. Close this attempt; query the earlier one and take its outcome; keep the order pending until then |
 | 422 | Authorize | The request failed validation | Fix the request; do not retry unchanged |
 | 429 | Any | Rate limit reached | Wait for `Retry-After`; for authorize, the attempt was not processed |
 | 503 or timeout | Authorize | The outcome is unknown | Record UNKNOWN; query the status before any new attempt |
@@ -159,6 +160,8 @@ Errors are returned as RFC 9457 problem details (`application/problem+json`), wi
 | 409 | Void | The funds were captured | Issue a refund as a new business action |
 
 : Errors and consumer actions {#tbl-errors}
+
+After `payment-token-used` the provider knows the earlier attempt, so its status can no longer be `404`. If it still is, the two answers contradict each other, and the order goes to manual review.
 
 # Timeouts and Retries {#sec-timeouts}
 
@@ -195,7 +198,7 @@ The handbook states no service levels for the provider; the figures in the front
 | Latency | p95 1 second for authorize | Consumer-side histogram per operation |
 | Throughput | 500 authorizations per second at peak | Load test against the provider's performance sandbox, when available |
 | Rate limit | 600 requests per second per client certificate [@checkout-assumptions]: 500 authorizations, 80 status inquiries, 20 for voids and spare | `429` count on the consumer's dashboard |
-| Unknown outcomes | Resolved by status inquiry, never by a new attempt with a new key | Reconciliation log |
+| Unknown outcomes | Resolved by status inquiry; no new attempt before a conclusive `404` | Reconciliation log |
 
 : Service levels {#tbl-sla}
 
@@ -219,10 +222,10 @@ Before go-live, and on every change to the contract, these tests run against the
 | Test | Pass condition |
 | :--- | :--- |
 | Repeat an authorize with the same key and payload | `200` with the original result; one authorization in the provider's records |
-| Repeat with the same key and a different amount | `409` problem details |
+| Repeat with the same key and a different amount | `409` with the type `idempotency-key-conflict` |
 | Drop the answer to an authorize | Status inquiry returns the outcome the provider recorded |
 | Status of an unknown attempt | `404` |
-| Second attempt with a token already used | Refused; one authorization in the provider's records |
+| Second attempt with a token already used | `409` with the type `payment-token-used`; the status of the first attempt gives its outcome; one authorization in the provider's records |
 | Void twice | One void; the second call returns the same result |
 | Exceed the rate limit | `429` with `Retry-After` |
 | Rotate the client certificate | No failed call during the overlap |
