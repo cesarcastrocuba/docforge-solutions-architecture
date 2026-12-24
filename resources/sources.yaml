@@ -78,6 +78,16 @@ sources:
       - "Backup and restore: hours RTO, hours RPO"
       - "Active-active: near zero RTO and RPO"
       - "Backups that have never been restored are unverified recovery plans"
+  - id: mrsaas-aws-backup-copy
+    title: "AWS Backup Developer Guide: Copying continuous backups"
+    publisher: "Amazon Web Services"
+    date: "2026-11-27"
+    url: "https://docs.aws.amazon.com/aws-backup/latest/devguide/point-in-time-recovery-copying.html"
+  - id: mrsaas-postgres-logical
+    title: "PostgreSQL 17 Documentation, Section 29.7: Logical replication, restrictions"
+    publisher: "PostgreSQL Global Development Group"
+    date: "2026-11-27"
+    url: "https://www.postgresql.org/docs/17/logical-replication-restrictions.html"
   - id: telemetry-assumptions
     title: "Telemetry case: illustrative assumptions (cases/telemetry/assumptions.yaml)"
     publisher: "DocForge solutions architecture examples"

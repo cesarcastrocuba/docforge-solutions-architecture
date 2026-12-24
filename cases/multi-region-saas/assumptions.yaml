@@ -74,10 +74,20 @@ assumptions:
     why: "Makes 'prove it with drills' measurable."
     status: approved
   - id: drill-measurements
-    value: "EU failover 58 min with 50 s of writes lost on 2026-09-09 and 41 min with 38 s of writes lost on 2026-11-18; DNS failover 6 min; UK restore 5 h 20 min (rebuild 50 min, keys and secrets 1 h 40 min by hand, database 1 h 55 min, services 35 min, tests 20 min) with 9 min lost; tenant management 3 h 10 min with 22 min lost; imports 4 h; next UK drill 2027-02-17"
+    value: "EU failover 58 min with 50 s of writes lost on 2026-09-09 and 41 min with 38 s of writes lost on 2026-11-18; DNS failover 6 min; UK restore 5 h 20 min (decision 15 min, rebuild 50 min, keys and secrets 1 h 40 min by hand, database 1 h 40 min, services 35 min, tests 20 min) with 9 min lost; tenant management 3 h 10 min with 22 min lost; imports 4 h; next UK drill 2027-02-17"
     used_in: [bcdr, risk-register, deck]
     why: "Measured results the plan reports; the approved last-test dates and results are unchanged."
     status: approved
+  - id: recovery-clock
+    value: "the RTO counts from the first alert to tenants moved after passed smoke tests; the first alert fires after three failed outside checks, 20 seconds apart; drills start with a simulated alert and include the decision (15 and 13 minutes in the EU drills, 15 in the UK drill)"
+    used_in: [case, bcdr, deck]
+    why: "A contract, a runbook and a drill record have to start the clock at the same moment."
+    status: proposed
+  - id: change-log
+    value: "a capture task reads the database's logical changes and writes one file every 5 minutes; heartbeat row every minute; alert when capture is 10 minutes behind; risk R-14 with its score"
+    used_in: [reference-arch, bcdr, risk-register]
+    why: "The 15-minute recovery point needs a mechanism that a managed database allows."
+    status: proposed
   - id: declaration-timeline
     value: "declare at 15 minutes unless the provider names a recovery time inside the objective; communication within 15 minutes, 24 hours and 5 working days"
     used_in: [bcdr]

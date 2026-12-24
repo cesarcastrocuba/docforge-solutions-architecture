@@ -33,7 +33,7 @@ document_control:
     - version: "1.1.0"
       date: "2026-12-04"
       author: "Principal architect"
-      changes: "Loss of the whole UK region as its own case; one backup vault per jurisdiction; mechanisms behind each quality attribute; conformance checklist; known limitations from the drills"
+      changes: "Loss of the whole UK region as its own case; one backup vault per jurisdiction; how the change log is captured and replayed; mechanisms behind each quality attribute; conformance checklist; known limitations from the drills"
 ---
 
 # Purpose and Scope {#sec-purpose_and_scope}
@@ -46,7 +46,7 @@ This reference architecture sets the building blocks that every regional deploym
 
 The platform serves regulated tenants across regions with defined RTO and RPO, tenant isolation and auditability requirements [@mrsaas-handbook-a2]. Three needs shape the design:
 
-- each tenant's data stays in its home region: EU tenants' in the EU and UK tenants' in the UK, each under its own data-protection law;
+- each tenant's data stays in its home jurisdiction: EU tenants' in the EU and UK tenants' in the UK, each under its own data-protection law;
 - a failure in tenant management must not stop the tenants already running;
 - recovery objectives differ by capability, so one strategy for the whole platform either costs too much or recovers too slowly.
 
@@ -70,7 +70,7 @@ view: {level: 1}
 
 - **Control plane apart from the application plane.** Tenant management is a separate set of services; the application plane must continue serving existing tenants when the control plane is unavailable [@mrsaas-handbook-11-7-4].
 - **Strategy per capability.** Active-passive or active-active is chosen per capability according to write-consistency needs and cost [@mrsaas-handbook-a2].
-- **Residency by placement.** A tenant's records live in one region's database; no service writes them elsewhere.
+- **Residency by placement.** A tenant's records have one primary database, in the tenant's home region. Every other copy stays in the home jurisdiction, the EU or the UK.
 - **Everything as code.** Regions, tenants and recovery procedures are provisioned and run from code, so a region can be rebuilt the way it was built.
 - **Recovery is measured.** A recovery objective counts only once a drill has measured it.
 
@@ -112,7 +112,7 @@ relations:
   - {from: onboarding, to: db, label: "Creates tenant", technology: "SQL"}
 ```
 
-@fig-level-2 opens the provider: the EU primary region holds the control plane and the EU application plane, the EU secondary region holds a warm standby, the UK region serves UK tenants, and an isolated account keeps the backups, EU data in an EU vault and UK data in a UK vault.
+@fig-level-2 opens the provider: the EU primary region holds the control plane and the EU application plane, the EU secondary region holds a warm standby, the UK region serves UK tenants, and an isolated account keeps the backups, EU data in an EU vault and UK data in a UK vault. The UK plane refreshes its tenant settings from the same control plane; the figure leaves that line out.
 
 ```diagram
 type: deployment
@@ -137,13 +137,13 @@ id: fig-level-3
 title: "EU primary region"
 alt: "In the EU primary region, the EU edge passes requests to the EU records API, which reads and writes the EU tenant database, refreshes its cached tenant settings from the control plane and sends long jobs to the EU work queue; EU workers take jobs and write results to the database; tenant management versions settings in the tenant configuration and starts onboarding runs, which create tenants in the database."
 orientation: landscape
-spacing: auto
+spacing: compact
 contrast: aa
 model: ../model/saas.yaml
 view: {level: 3, include: [eu-primary]}
 ```
 
-The handbook leaves cloud products open. @fig-aws places the EU primary region on AWS as one illustration [@mrsaas-assumptions]; another provider would keep the same building blocks. The backup takes two services because of a limit worth knowing: when AWS Backup copies a continuous backup to another account, the copy is a snapshot, and point-in-time restore stays behind in the first account. The change log therefore goes to the backup account by a separate path, into S3 storage with Object Lock.
+The handbook leaves cloud products open. @fig-aws places the EU primary region on AWS as one illustration [@mrsaas-assumptions]; another provider would keep the same building blocks. The backup takes two services because of a limit worth knowing: when AWS Backup copies a continuous backup to another account, the copy is a snapshot, and point-in-time restore stays behind in the first account [@mrsaas-aws-backup-copy]. The change log therefore takes a path of its own, described in @sec-change_log.
 
 ```diagram
 type: deployment
@@ -173,6 +173,22 @@ relations:
   - {from: workers, to: db, label: "Writes results", technology: "PostgreSQL 5432"}
   - {from: db, to: vault, label: "Backups", technology: "Daily, log 5 min"}
 ```
+
+## The change log {#sec-change_log}
+
+The 15-minute recovery point for UK records rests on this log, so its mechanism is part of the architecture. A managed database such as Aurora does not hand its write-ahead log to customers as files. The log is therefore a logical one. A capture task in the application plane reads committed row changes from a logical replication slot. Every five minutes it writes them, with their commit positions, as one file to storage in the backup account that cannot be changed or deleted before it expires; on AWS, S3 with Object Lock. The task's role can add files there, but cannot read or delete them [@mrsaas-assumptions].
+
+A restore takes the last daily snapshot and applies the changes from just before it. Changes are applied by primary key, so one that the snapshot already holds does no harm. Logical changes leave some things out [@mrsaas-postgres-logical], and each gap needs a rule:
+
+| Gap | Rule |
+| :--- | :--- |
+| Schema changes are not in the log | Every migration is in the code repository and writes its number to a table that is captured. Replay stops at that row, runs the migration and goes on |
+| Sequence values are not in the log | After the replay, each sequence is set above the highest key in its table |
+| Large objects are not captured, and rows without a primary key cannot be matched | Neither is allowed for tenant records; the build checks it |
+| The slot does not survive a failover or a restore | Capture starts again on the new primary with a new slot and a new snapshot. Until the snapshot has been copied, the vault has no point-in-time restore for newer writes |
+| A stopped capture task goes unnoticed, and the database keeps its log until the disk is full | A heartbeat row every minute; an alert when the newest one in the vault is 10 minutes old |
+
+The restore drill proves the mechanism: it replays a day that contains a schema migration, compares row counts and checksums per table with production at the same position, and reads the data loss from the last heartbeat row.
 
 # Architecture Building Blocks {#sec-architecture_building_blocks}
 
@@ -218,7 +234,7 @@ The mechanism behind each attribute, so a team adopting the architecture knows w
 | Attribute | Mechanism |
 | :--- | :--- |
 | Recovery, EU records | Asynchronous replica in the EU secondary region; scaled-down API; failover runbook as code; health-checked DNS |
-| Recovery, UK records | Change log copied every 5 minutes; plane rebuilt from infrastructure code; keys and secrets restored first |
+| Recovery, UK records | Logical change log copied every 5 minutes (@sec-change_log); plane rebuilt from infrastructure code; keys and secrets restored first |
 | Tenant isolation | Tenant identifier taken from the signed-in identity, never from the request; filter enforced in the data access layer; cross-tenant test in every build |
 | Control-plane independence | Application plane keeps a cached copy of the tenant configuration in its region; no synchronous call to the control plane on the request path |
 | Overload | Imports and exports go through a work queue with its own capacity limit; interactive requests are served first |
@@ -234,8 +250,10 @@ Residency is kept by placement, and records are also copied to logs, backups and
 | Backups | Isolated account, EU vault | Isolated account, UK vault |
 | Copy outside the region | Not needed: replica and vault are in the second EU region | UK storage provider, from the first quarter of 2027 |
 | Logs and traces | EU log store; record contents masked | UK log store; record contents masked |
+| Write audit log (record identifiers, no contents) | EU secondary region | UK vault of the backup account |
+| Tenant configuration (options, no records) | EU primary region, cached in each EU plane | EU primary region, cached in the UK plane |
 | Support exports | Generated and kept in the EU | Generated and kept in the UK |
-| Encryption keys | Primary region, replicated to the EU secondary region and the backup account | UK region and the backup account in the UK |
+| Database encryption keys | Primary region, replicated to the EU secondary region and the backup account | UK region and the backup account in the UK |
 
 The data protection officer signs this table for each new region or new kind of copy (risk register R-08).
 
@@ -248,7 +266,7 @@ The data protection officer signs this table for each new region or new kind of 
 # Constraints {#sec-constraints}
 
 - One cloud provider; the regions and their names are illustrative.
-- Tenant records never leave their home region, including in replicas and backups.
+- Tenant records never leave their home jurisdiction, the EU or the UK, including in replicas and backups. The configuration of UK tenants is held in the EU control plane; it contains options and no records, and UK contracts say so.
 - Tenant-specific behaviour is limited to declared configuration options.
 
 # Conformance {#sec-conformance}

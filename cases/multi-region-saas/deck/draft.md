@@ -35,7 +35,7 @@ Kicker: Requirements
 - Measured, not asserted [@mrsaas-handbook-a2]
 
 ## Residency
-- Each tenant's records stay in its home region
+- Each tenant's records stay in the EU or in the UK
 - Replicas and backups too
 
 ## Isolation
@@ -125,7 +125,7 @@ Kicker: Drills
 
 ## EU regional failover
 - Passed: 41 min against 1 h, 38 s of writes lost [@mrsaas-assumptions]
-- Run from code, measured end to end
+- Measured from the first alert, decision included
 
 ## UK restore
 - Failed: 5 h 20 min against 4 hours [@mrsaas-assumptions]

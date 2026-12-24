@@ -1,6 +1,6 @@
 ---
 title: Multi-region SaaS resilience
-summary: A B2B records platform for regulated tenants chooses its recovery strategy per capability, keeps each tenant's data in its home region, and proves its recovery times by drills.
+summary: A B2B records platform for regulated tenants chooses its recovery strategy per capability, keeps each tenant's data in its home jurisdiction, and proves its recovery times by drills.
 source:
   title: Solutions Architecture Handbook (release v6.0.3)
   url: https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.0.3/manuscript/appendices/appendix-a-worked-architecture-cases.qmd
@@ -108,13 +108,16 @@ second cloud provider; regions outside the EU and the UK.
 | Tenant management | 2 | 8 h | 1 h |
 | Imports and exports | 3 | 24 h | 24 h |
 
+The recovery time counts from the first alert to tenants working again, so it includes the
+time taken to decide *(assumed)*. Contracts, the BCDR plan and the drills use this one clock.
+
 **Quality requirements, ranked**
 
 | Rank | Quality | Requirement |
 | --- | --- | --- |
 | 1 | Recoverability | Each capability meets its RTO and RPO, shown by a drill |
 | 2 | Isolation | No request reads another tenant's records *(handbook A.2)* |
-| 3 | Residency | A tenant's records stay in its home region, in every copy *(handbook A.2)* |
+| 3 | Residency | A tenant's records stay in its home jurisdiction, the EU or the UK, in every copy *(handbook A.2)* |
 | 4 | Availability | Tenants keep working with the control plane down *(handbook A.2)* |
 | 5 | Graceful degradation | Imports and exports shed load before interactive requests do *(handbook A.2)* |
 
@@ -170,18 +173,19 @@ Open questions:
 1. **Separate the control plane from the application plane.** Tenant management
    onboards and configures tenants; each regional application plane serves its
    tenants and keeps working when the control plane is unavailable.
-2. **Keep residency by placement.** A tenant's records live in one region's
-   database, and no service, replica or backup writes them elsewhere. Global DNS
-   sends each tenant to its home region.
+2. **Keep residency by placement.** A tenant's records have one primary
+   database, in the tenant's home region, and every replica and backup stays in the same
+   jurisdiction: the EU or the UK. Global DNS sends each tenant to its home region.
 3. **Choose recovery per capability.** EU records run active-passive with a warm
    standby, a scaled-down API and an asynchronous replica promoted on failover.
    With one UK region, a lost UK service is restored from backup into a clean
    account in that region. If the whole region is lost, nothing can be rebuilt until
    the provider returns it; the contract says so.
-4. **Isolate the backups.** An immutable daily snapshot and a change log copied
+4. **Isolate the backups.** An immutable daily snapshot and a log of row changes copied
    every five minutes live in a separate account, one vault in the EU and one in
-   the UK, with their own credentials and keys. A restore goes to a point in time, and a corruption replicated to the standby,
-   or a stolen production credential, cannot reach them.
+   the UK, with their own credentials and keys. A restore goes to a point in time. A
+   corruption replicated to the standby, or a stolen production credential, cannot
+   reach them.
 5. **Prove it with drills.** Every capability has a drill that measures its
    recovery time and data loss. The failover runs from code: promote the replica,
    scale out the standby, move EU tenants in DNS, run tenant smoke tests.
@@ -195,14 +199,13 @@ Open questions:
   point.
 - The warm standby loses seconds to minutes of data on failover, which regulated
   tenants must accept in their contracts.
-
 - The warm standby costs slightly more than the outage cost it is expected to
   avoid. The company buys it because tenants' contracts require the objective.
 
 ## What the drills found
 
-The UK restore drill of October 2026 failed: 5 hours 20 minutes against an objective
-of 4 hours. Restoring keys and secrets by hand took 1 hour 40 minutes. The team's
+The UK restore drill of October 2026 failed: 5 hours 20 minutes from the first alert,
+against an objective of 4 hours. Restoring keys and secrets by hand took 1 hour 40 minutes. The team's
 first treatment automated only that step, and the arithmetic in the BCDR plan shows
 why it was not enough: with the keys restored in 30 minutes, the same drill would
 still have taken 4 hours 10. The treatment now covers the database restore too, and

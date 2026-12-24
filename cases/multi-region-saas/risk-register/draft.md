@@ -29,7 +29,7 @@ document_control:
     - version: "1.1.0"
       date: "2026-12-04"
       author: "Principal architect"
-      changes: "R-07 to R-13 added after the build and the first drills; R-05 closed; loss of the whole UK region separated from R-02; appetite; triggers and residual scores"
+      changes: "R-07 to R-14 added after the build and the first drills; R-05 closed; loss of the whole UK region separated from R-02; appetite; triggers and residual scores"
 ---
 
 # Context and Scope {#sec-context_and_scope}
@@ -63,7 +63,7 @@ Each risk is written as cause, event and consequence, so the treatment aims at t
 | Category | Risks |
 | :--- | :--- |
 | Regional loss | R-01, R-02, R-10, R-11, R-13 |
-| Data integrity | R-03, R-05 |
+| Data integrity | R-03, R-05, R-14 |
 | Tenancy and residency | R-07, R-08 |
 | Control plane | R-04 |
 | Operability | R-09, R-12 |
@@ -102,12 +102,13 @@ The risks follow the threats in the BCDR plan and the trade-off in the reference
 | R-05 | Separate backup account, credentials and keys | Production credentials cannot read or delete backups |
 | R-06 | Retained; reviewed if tenants ask for a shorter RPO | Decision recorded with the TCO |
 | R-07 | Tenant filter enforced in the data access layer; a cross-tenant test in every build | Zero cross-tenant reads in the build test and in a yearly penetration test |
-| R-08 | Inventory every place data is copied (logs, traces, exports); route each to the home region | Inventory signed by the data protection officer; no UK record found in EU services |
+| R-08 | Inventory every place data is copied (logs, traces, exports); keep each in the tenant's home jurisdiction | Inventory signed by the data protection officer; no UK record found in EU services |
 | R-09 | Run the failover in the staging estate after every significant change; full drill twice a year | Staging failover passes after each change |
 | R-10 | Replicate encryption keys to the EU secondary region and to the backup account | A restore reads data with no access to the primary region |
 | R-11 | Retained; the provider's regional independence is assumed (A-01) | Reviewed after any provider-wide incident |
 | R-12 | Drill calendar agreed with the CTO; drills are planned work, not spare time | No drill slips more than one month |
 | R-13 | Retained by the CEO; a daily copy with a UK storage provider outside the region; contract wording that names the case | One tenant's export produced from the copy within 5 working days |
+| R-14 | Heartbeat row and lag alert; a migration in every restore drill; row counts and checksums compared | A drill restores a day with a schema change, with no difference from production |
 
 Triggers and residual scores, once the treatments are done:
 
@@ -116,12 +117,18 @@ Triggers and residual scores, once the treatments are done:
 | R-01 | A failover drill outside the EU objective | 1 × 5 = 5 |
 | R-02 | The repeated UK drill outside 4 hours | 1 × 5 = 5 |
 | R-03 | A restore of a single tenant fails or takes more than a day | 2 × 4 = 8 |
+| R-04 | A tenant request fails while tenant management is stopped | 1 × 4 = 4 |
+| R-06 | A tenant tier asks for a recovery point below five minutes | 3 × 3 = 9, retained |
 | R-07 | A cross-tenant test fails | 1 × 5 = 5 |
 | R-08 | A UK record found in an EU service | 1 × 4 = 4 |
 | R-09 | A staging failover fails | 2 × 3 = 6 |
 | R-10 | A restore cannot decrypt without the primary region | 1 × 5 = 5 |
+| R-11 | An incident that affects the provider's control plane in several regions | 2 × 4 = 8, retained |
 | R-12 | A drill slips more than one month | 2 × 2 = 4 |
 | R-13 | The provider announces a second UK region | 1 × 4 = 4 |
+| R-14 | The newest heartbeat row in a vault is more than 10 minutes old | 1 × 5 = 5 |
+
+R-05 is closed: the backup account has its own credentials and keys, and an attempt to delete a backup with production credentials was refused in August.
 
 The measures follow the handbook's evidence: a restore exercise with measured duration and data loss, and an isolated backup copy with an immutability or retention control [@mrsaas-handbook-12-4-2].
 
