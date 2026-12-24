@@ -109,9 +109,11 @@ parallel period, then the target, from January to June 2027.
 | Managing director (sponsor) | The store live before the maintenance season | Approves scope and budget (A) |
 | Finance director | The ERP as the only ledger; reconciled totals | Approves the reconciliation rules (A) |
 | Head of customer service | The order desk moves to exceptions; customers get confirmations | Accepts cut-over for the business (A) |
+| Head of IT | One plan that a team of twelve can carry | Approves the plan, the roadmap and the contract for IT (A) |
 | ERP team lead | The ERP's limits respected; no unsupported change to it | Agrees the rate limit; consulted on the adapter (C) |
-| Integration team lead | Partner flows they can build and change quickly | Builds the adapter and the flows (R) |
-| iPaaS owner | The platform used within its licence and standards | Party to the architecture contract (R) |
+| Order team lead | An order path the team can test and run | Builds the order service and the ERP adapter (R) |
+| Integration team lead | Partner flows they can build and change quickly | Builds the partner flows and the promotion pipeline (R) |
+| iPaaS owner, in the infrastructure team | The platform used within its licence and standards | Runs the platform and issues the partner credentials (R) |
 | Solutions architect | A design that keeps the store open and the ERP protected | Writes the documents (R) |
 | Logistics partners A and B | Stable, documented interfaces | Consulted on their flows (C) |
 
@@ -151,7 +153,7 @@ Every assumption is listed in `assumptions.yaml`. Three shape the design most:
 
 Open questions:
 
-1. Who owns a reconciliation difference: customer service or finance?
+1. Who owns each kind of reconciliation difference: customer service or finance?
 2. What iPaaS transaction volume makes its pricing worth renegotiating?
 3. When the ERP replacement is reconsidered, does the canonical order contract
    become its interface?
@@ -163,7 +165,7 @@ Open questions:
 | Migration plan | IT teams, head of customer service | How the integration goes live in waves, and when each is accepted |
 | Architecture roadmap | Managing director, finance director | How the order process changes, plateau by plateau |
 | Architecture review (ATAM) | Architecture board | Whether the design meets its quality goals, and what must change |
-| Architecture contract | Integration team, ERP team, iPaaS owner | What each party commits to, and how conformance is checked |
+| Architecture contract | Order, integration and ERP teams, finance director, iPaaS owner | What each party commits to, and how conformance is checked |
 | Stakeholder deck | Board | Approve the plan and its conditions |
 
 | Document or event | Date |
@@ -188,7 +190,8 @@ first wave; a go/no-go before cut-over.
    layer, is the only component allowed to call the ERP. It applies the rate limit
    agreed with the ERP team, also while draining a backlog. It writes the store's
    order identifier as the ERP's external document number, which the ERP accepts only
-   once, so a redelivery has no second effect.
+   once, so a redelivery has no second effect. An order that the ERP rejects, for example
+   on a credit check, leaves the queue and goes to the order desk, so it holds up no other.
 3. **Partners on the integration platform.** The licensed iPaaS handles partner
    connectivity and format mapping: the dispatch list from the nightly export goes out
    to the carriers, and their status messages come back to the order service. Mappings
@@ -223,8 +226,11 @@ issues, both in the adapter, that must close before cut-over:
 | A drain after an ERP outage can exceed the agreed rate limit | Cap the drain rate in configuration and test a long outage |
 | A redelivered order could be written twice | Let the ERP refuse a repeated external document number, and treat that answer as success |
 
-The architecture contract turns these into commitments: deliverables, the tests
-to pass before cut-over, and the measures watched afterwards (outbox age, drain
+Two more findings are conditions of the go-live as well: an owner for every kind of
+reconciliation difference, and alerts on the outbox and on the adapter's rate.
+
+The architecture contract turns all four into commitments, each signed by the team that
+has to meet it: deliverables, the tests to pass before cut-over, and the measures watched afterwards (outbox age, drain
 rate, open reconciliation differences).
 
 ## What happened next

@@ -27,7 +27,7 @@ document_control:
     - version: "1.1.0"
       date: "2026-12-05"
       author: "Integration architecture"
-      changes: "Value and measures per plateau; capability changes; monitoring, order desk and exit work packages; dependencies with owners; governance gates"
+      changes: "Value and measures per plateau; capability changes; parallel period and announcement as separate work packages; monitoring, order desk and exit work packages; dependencies with owners; governance gates"
 ---
 
 # Context and Drivers {#sec-context_and_drivers}
@@ -140,7 +140,7 @@ Both partners exchange shipment updates through the iPaaS, each flow with its ow
 
 ## P3 Online Orders {#sec-plateau-p3}
 
-The order service, its outbox and the ERP adapter run in production with real orders from about 200 invited customers, for four weeks from 26 April, and reconciliation compares totals every night. The build starts in the first quarter, beside P1 and P2; the go/no-go of 16 April decides when the first live order may enter.
+The order service, its outbox and the ERP adapter run in production with real orders from about 200 invited customers, for four weeks from 26 April, and reconciliation compares totals every night. The exit export is exercised in the same weeks. The plateau closes on 28 May, a week after the parallel period, so that its last differences are explained first. The build starts in the first quarter, beside P1 and P2; the go/no-go of 16 April decides when the first live order may enter.
 
 ## P4 Target {#sec-plateau-p4}
 
@@ -164,8 +164,8 @@ The tables below come from `data/work_packages.csv`: the packages in start order
 | :--- | :--- | :--- | :--- |
 | Rate limit from the ERP team | WP-05, WP-06 | ERP team lead | P3 waits; P2 continues |
 | Partner test endpoints | WP-04 | Integration team lead | That partner's flow waits; the other goes live |
-| Review conditions closed (AR-01, AR-02, AR-08, AR-09) | P3 go/no-go | Integration team lead, finance director | P3 and P4 move; nothing goes live with an open condition |
-| Customer communication ready | P4 | Head of customer service | Go-live waits a week |
+| Review conditions closed (AR-01, AR-02, AR-08, AR-09) | WP-08 | Order team lead, finance director | P3 and P4 move; nothing goes live with an open condition |
+| Customer communication ready | WP-12 | Head of customer service | Go-live waits a week |
 
 # Governance {#sec-governance}
 

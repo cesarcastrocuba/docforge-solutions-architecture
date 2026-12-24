@@ -44,7 +44,7 @@ assumptions:
     status: approved
   # Case brief (2026-12-05): the fictitious client and its context. Approved by the owner on 2026-12-05.
   - id: client-profile
-    value: "Kestrel Industrial Supply: B2B distributor, about 9,000 business customers, two warehouses, about EUR 180 million revenue, about 400 orders and 1,100 order lines a day, an order desk of fourteen, IT of twelve (ERP four, integration three); an order team of one integration engineer and two contractors"
+    value: "Kestrel Industrial Supply: B2B distributor, about 9,000 business customers, two warehouses, about EUR 180 million revenue, about 400 orders and 1,100 order lines a day, an order desk of fourteen, IT of twelve (ERP four, integration three); an order team of one integration engineer, who leads it, and two contractors; the iPaaS owner sits in the infrastructure team"
     used_in: [case]
     why: "The handbook gives the scenario, not the company."
     status: approved
@@ -74,7 +74,7 @@ assumptions:
     why: "Makes the approved January-to-June waves operable."
     status: approved
   - id: contract-thresholds
-    value: "outbox age alert at 15 minutes, incident at one hour; dead-letter documents escalated after one working day; dispensation DSP-01 for the payroll mappings until 2027-02-28"
+    value: "outbox age alert at 15 minutes, incident at one hour; dead-letter documents escalated after one working day; dispensation DSP-01 for the payroll mappings until 2027-02-26"
     used_in: [arch-contract, arch-review]
     why: "Thresholds for the contract's measures."
     status: approved
@@ -87,4 +87,9 @@ assumptions:
     value: "the store's order identifier is written as the ERP's external document number, which the ERP accepts once"
     used_in: [case, migration-plan, arch-review, arch-contract]
     why: "Makes the handbook's idempotent write possible without a record of our own."
+    status: proposed
+  - id: rejected-orders
+    value: "an order the ERP rejects goes to the order desk within one working hour and does not hold up the orders behind it; the invited customers are told two weeks before the parallel period"
+    used_in: [case, migration-plan, arch-contract]
+    why: "The adapter sends one order at a time, so a rejected order needs a way out of the queue."
     status: proposed

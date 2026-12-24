@@ -189,7 +189,7 @@ Kicker: Review
 Source: [@erp-assumptions]
 
 Note:
-Eleven findings in all; these four gate online orders. The architecture contract makes them binding, and the review board checks the evidence on 16 April. The first live order waits until all four are closed.
+Eleven findings in all; these four gate online orders. The architecture contract makes them binding on the order team and the finance director, and the review board checks the evidence on 16 April. The first live order waits until all four are closed.
 
 ---
 
@@ -202,7 +202,7 @@ Kicker: Decision
 - A gate before online orders
 
 ## The contract
-- Four parties, signed before the first wave
+- Six parties, signed before the first wave
 - Conditions binding before go-live
 
 ## The exit
