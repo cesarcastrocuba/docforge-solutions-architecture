@@ -68,7 +68,7 @@ type: dataflow
 id: fig-data-flow
 title: "Knowledge assistant data flow"
 orientation: landscape
-alt: "Staff send questions to the answer service, which receives their group claims from the identity provider. The answer service queries the retrieval index with those groups and receives permitted passages, sends the prompt to the managed model and receives a draft answer, checks candidate documents against the source repositories before the prompt, writes the conversation to the conversation store and sends escalations to the expert desks. Ingestion reads documents and permission changes from the repositories and writes chunks with access groups to the index. Review and evaluation reads sampled conversations and sends review tasks to the desks."
+alt: "Staff send questions to the answer service, which reads their group membership from the identity provider's directory. The answer service queries the retrieval index with those groups and receives permitted passages, sends the prompt to the managed model and receives a draft answer, checks candidate documents against the source repositories before the prompt, writes the conversation to the conversation store and sends escalations to the expert desks. Ingestion reads documents and permission changes from the repositories and writes chunks with access groups to the index. Review and evaluation reads sampled conversations and sends review tasks to the desks."
 elements:
   - {id: staff, kind: external, label: "Staff", at: [0, 0]}
   - {id: idp, kind: external, label: "Identity provider", at: [0, 1]}
@@ -83,7 +83,7 @@ elements:
 relations:
   - {from: staff, to: answer, label: "question"}
   - {from: answer, to: staff, label: "cited answer or refusal"}
-  - {from: idp, to: answer, label: "group claims"}
+  - {from: idp, to: answer, label: "group membership"}
   - {from: answer, to: model, label: "passages and question"}
   - {from: model, to: answer, label: "draft answer"}
   - {from: answer, to: index, label: "query and groups"}

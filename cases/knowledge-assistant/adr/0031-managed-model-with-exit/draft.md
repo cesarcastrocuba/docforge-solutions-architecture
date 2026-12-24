@@ -71,7 +71,7 @@ Chosen option: "Managed model in an EU region", because it scored highest on the
 | Golden set on the exit model | Every quarter | Results recorded; gap to the managed model known |
 | Cost per resolved question | Monthly | Model and retrieval within the pilot run budget of EUR 3,000 a month |
 
-Review triggers: restricted content comes into scope; the provider's terms change; grounded answers fall below 95% on two consecutive release runs; the cost per resolved question passes EUR 0.15 [@kb-assumptions].
+Review triggers: restricted content comes into scope; the provider's terms change; grounded answers fall below 95% on two consecutive release runs; the model and retrieval cost per resolved question passes EUR 0.15 [@kb-assumptions].
 
 # Pros and Cons of the Options {#sec-pros_and_cons}
 

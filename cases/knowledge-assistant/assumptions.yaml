@@ -30,7 +30,7 @@ assumptions:
     why: "The handbook describes the golden set's contents, not its size."
     status: proposed
   - id: evaluation-results
-    value: "bake-off for managed, self-hosted and hybrid: grounded 288, 273 and 285 of 300 (confidential slice 77, 70 and 72 of 80); correct refusals 56, 53 and 55 of 60; first token p95 at 40 concurrent users 1.4 s, 1.8 s and 1.5 s; model and retrieval cost per resolved question about EUR 0.04, 3.90 and 2.00; two reserved GPU nodes about EUR 13,000 a month for a 70-billion-parameter open-weight model; full cost with review about EUR 0.45; weights and scores of the evaluation; release candidate (golden set version 3) 290 of 300 grounded and 57 of 60 correct refusals; first token 1.6 s at 60 concurrent users; exit model 273 of 300 on 2026-11-20; dry-run cost EUR 0.05; three adversarial cases changed the wording of an answer"
+    value: "bake-off for managed, self-hosted and hybrid: grounded 288, 273 and 285 of 300 (confidential slice 77, 70 and 72 of 80); correct refusals 56, 53 and 55 of 60; first token p95 at 40 concurrent users 1.4 s, 1.8 s and 1.5 s; model and retrieval cost per resolved question about EUR 0.04, 3.90 and 2.00; two reserved GPU nodes about EUR 13,000 a month for a 70-billion-parameter open-weight model; an expert day EUR 450, so eight days a month are EUR 3,600; full cost with review about EUR 1.13; weights and scores of the evaluation; release candidate (golden set version 3) 290 of 300 grounded and 57 of 60 correct refusals; first token 1.6 s at 60 concurrent users; exit model 273 of 300 on 2026-11-20; dry-run cost EUR 0.05; three adversarial cases changed the wording of an answer"
     used_in: [tech-eval, adr, threat-model, readiness, deck]
     why: "Every result is invented to illustrate the method of Sections 19.4 and 19.6."
     status: proposed
@@ -45,7 +45,7 @@ assumptions:
     why: "The handbook asks for propagation, retention and query-time authorization, not their values."
     status: proposed
   - id: triggers
-    value: "the decision is reopened if restricted content comes into scope, the provider's terms change, grounded answers fall below 95% on two consecutive runs, or the cost per resolved question passes EUR 0.15"
+    value: "the decision is reopened if restricted content comes into scope, the provider's terms change, grounded answers fall below 95% on two consecutive runs, or the model and retrieval cost per resolved question passes EUR 0.15"
     used_in: [tech-eval, adr]
     why: "The handbook asks for reassessment triggers, not which."
     status: proposed

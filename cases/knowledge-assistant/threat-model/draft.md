@@ -64,7 +64,7 @@ type: dataflow
 id: fig-dfd
 title: "Knowledge assistant data flow"
 orientation: portrait
-alt: "Staff send questions to the answer service, which receives group claims from the identity provider, sends passages and the question to the managed model and receives a draft answer, checks candidate documents against the source repositories before the prompt, writes conversations to the conversation store, escalates to the expert desks and queries the retrieval index with the asker's groups. Ingestion reads documents and permission changes from the repositories and writes chunks to the index."
+alt: "Staff send questions to the answer service, which reads the asker's group membership from the identity provider's directory, sends passages and the question to the managed model and receives a draft answer, checks candidate documents against the source repositories before the prompt, writes conversations to the conversation store, escalates to the expert desks and queries the retrieval index with the asker's groups. Ingestion reads documents and permission changes from the repositories and writes chunks to the index."
 elements:
   - {id: staff, kind: external, label: "Staff", at: [0, 0]}
   - {id: idp, kind: external, label: "Identity provider", at: [0, 1]}
@@ -78,7 +78,7 @@ elements:
 relations:
   - {from: staff, to: answer, label: "question"}
   - {from: answer, to: staff, label: "answer or refusal"}
-  - {from: idp, to: answer, label: "group claims"}
+  - {from: idp, to: answer, label: "group membership"}
   - {from: answer, to: model, label: "passages, question"}
   - {from: model, to: answer, label: "draft answer"}
   - {from: answer, to: sources, label: "permission check"}
@@ -150,7 +150,7 @@ The matrix places each threat by its residual likelihood and impact.
 # Assumptions {#sec-assumptions}
 
 - The repositories enforce their own permissions correctly; the assistant does not grant access that the source does not.
-- The identity provider's group claims are current within its token lifetime.
+- The identity provider's directory holds the current group membership. The answer service reads it at each request and caches it for five minutes, so a person removed from a group can still match its chunks for that long; the source check before the prompt decides what they may read [@kb-assumptions].
 - The provider honours its enterprise terms; the terms are reviewed each year with the DPIA [@kb-assumptions].
 
 # Validation {#sec-validation}

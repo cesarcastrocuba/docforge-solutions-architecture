@@ -81,7 +81,7 @@ The golden set holds 450 questions written with the two desks: 300 answerable wi
 
 All results are illustrative [@kb-assumptions]. With 300 questions, the 95% confidence interval around 96% is about 93% to 98%, so the managed model and hybrid routing are tied overall; the difference that counts is the confidential slice, where hybrid sends questions to the weaker self-hosted model. The self-hosted model is clearly behind. The permission and adversarial results are the same for every option because they come from the retrieval path and the output checks, not from the model; that is the intended design.
 
-The self-hosted cost is two reserved GPU nodes, about EUR 13,000 a month, spread over a pilot's volume; hybrid routing needs one node for the confidential share. Neither falls to the managed model's cost before the full rollout. The unit costs above exclude the desks' review time, which is the same for every option: with it, the managed model's full cost per resolved question in the pilot is about EUR 0.45 [@kb-assumptions].
+The self-hosted cost is two reserved GPU nodes, about EUR 13,000 a month, spread over a pilot's volume; hybrid routing needs one node for the confidential share. Neither falls to the managed model's cost before the full rollout. The unit costs above exclude the desks' review time, which is the same for every option. Eight expert days a month at EUR 450 a day are EUR 3,600, or about EUR 1.09 for each of the 3,300 resolved questions. With it, the managed model's full cost per resolved question in the pilot is about EUR 1.13, nearly all of it people [@kb-assumptions].
 
 ## Why each option scored as it did {#sec-score_rationale}
 
@@ -123,4 +123,4 @@ Adopt the **managed model in an EU region** for internal and confidential conten
 
 # Decision and Next Steps {#sec-decision}
 
-The board is asked to approve the managed model, recorded with its exit path and reassessment triggers in decision record 0031. Next: the data architecture sets what enters the index and how permissions follow it; the threat model tests the retrieval path; the readiness review decides the pilot. The evaluation is reopened if restricted content comes into scope, the provider's terms change, grounded answers fall below 95% on two consecutive runs, or the cost per resolved question passes EUR 0.15 [@kb-assumptions].
+The board is asked to approve the managed model, recorded with its exit path and reassessment triggers in decision record 0031. Next: the data architecture sets what enters the index and how permissions follow it; the threat model tests the retrieval path; the readiness review decides the pilot. The evaluation is reopened if restricted content comes into scope, the provider's terms change, grounded answers fall below 95% on two consecutive runs, or the model and retrieval cost per resolved question passes EUR 0.15 [@kb-assumptions].

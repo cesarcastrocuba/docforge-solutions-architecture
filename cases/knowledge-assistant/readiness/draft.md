@@ -74,13 +74,13 @@ Statuses are `met`, `partial`, `not-met` or `n/a`; risks are `high`, `medium` or
 
 <!-- readiness-summary -->
 
-Security carries the most weight and the most open work. Every control of the threat model has an item here, named by its threat, and all but one pass; the intranet connector must treat a missing answer as a denial before launch. What else remains is organisational: the group CIO's decision on the DPIA, and two repositories whose owners have not yet enabled their permission feed, which costs freshness, not confidentiality, because the source check runs before the prompt. Reliability is complete. Operational excellence depends on people: the compliance queue must be staffed before a question about regulatory interpretation can be escalated.
+Security carries the most weight and the most open work. Every control of the threat model has an item here, named by its threat, and three are not fully met. The intranet connector must treat a missing answer as a denial before launch (SE-09). In three adversarial cases a planted instruction changed the wording of an answer (SE-15); the threat model accepted that residual, and the desks' weekly review looks for it. The third is the permission feed of two repositories (SE-04). It costs freshness, not confidentiality, because the source check runs before the prompt. What else remains is the group CIO's decision on the DPIA. Reliability is complete. Operational excellence depends on people: the compliance queue must be staffed before a question about regulatory interpretation can be escalated.
 
 # Open Items and Conditions {#sec-open_items}
 
 <!-- readiness-open-items -->
 
-The three high-risk partial items are conditions of launch. The wrong-answer runbook (OE-05) closes in the first pilot week, the permission feeds (SE-04) by the end of January, and the per-team cost split (CO-02) after the first month.
+The three high-risk partial items are conditions of launch. The wrong-answer runbook (OE-05) closes in the first pilot week, the permission feeds (SE-04) by the end of January, the effect of planted instructions (SE-15) is reviewed with the pilot's results in March, and the per-team cost split (CO-02) after the first month.
 
 # Rollback and Launch Plan {#sec-rollback}
 
