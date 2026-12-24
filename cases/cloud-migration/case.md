@@ -1,6 +1,6 @@
 ---
 title: Cloud-to-cloud migration of a claims service
-summary: A merged insurer moves its claims service from AWS to Azure workload by workload, with an honest five-year business case and the exit plan DORA requires.
+summary: A merged insurer moves its claims service from AWS to Azure workload by workload, with a five-year business case that shows the extra cost and the exit plan DORA requires.
 source:
   title: Solutions Architecture Handbook (release v6.0.3)
   url: https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.0.3/manuscript/chapters/ch18-architecture-evolution-and-economics.qmd
@@ -8,15 +8,15 @@ source:
 ---
 # Cloud-to-cloud migration of a claims service
 
-This is the brief the client hands to the solutions architect. The handbook gives
+This is the brief the client hands to the solutions architect in October 2026. The handbook gives
 the method (Sections 18.1 and 18.2); the scenario and every figure are illustrative
 and listed in `assumptions.yaml`. Figures added for this brief are marked
 *(assumed)*.
 
 ## 1. Client and background
 
-Norvane Insurance Group is a European property and casualty insurer formed eighteen
-months ago by the merger of two insurers *(assumed)*. Together they hold about
+Norvane Insurance Group is a European property and casualty insurer formed in June
+2025 by the merger of two insurers *(assumed)*. Together they hold about
 1.4 million policies in four countries and handle about 210,000 claims a year
 *(assumed)*. The larger partner ran its systems on Azure West Europe; the smaller
 one, whose claims platform the group kept because it was newer, ran on AWS in
@@ -39,11 +39,13 @@ function that reports to the chief risk officer *(assumed)*.
   integration programme.
 - **Regulation.** As a financial entity, Norvane must hold an exit strategy for
   every ICT service that supports a critical or important function (DORA,
-  Article 28(8)). Claims handling is such a function. The current AWS setup has
+  Regulation (EU) 2022/2554, Article 28(8)). Claims handling is such a function. The current AWS setup has
   no tested exit plan, which internal audit raised as a finding *(assumed)*.
 - **Contract timing.** The AWS enterprise agreement inherited from the smaller
   insurer renews in July 2027 *(assumed)*; the move should finish before a
-  renewal locks in another term.
+  renewal locks in another term. The Data Act (Regulation (EU) 2023/2854, Article 29)
+  also helps: from 12 January 2027 a provider may no longer charge a customer for
+  switching, so the bulk copies start after that date.
 - **Not savings.** Run cost on Azure is lower, but the move costs more than it
   saves within five years. The business case is consolidation and compliance,
   and the board wants that said plainly.
@@ -70,13 +72,12 @@ nobody is sure which *(assumed)*.
 Moving all six workloads at once would put every open claim at risk in one
 weekend. Moving them one by one can break the API if it ends up in a different
 cloud from its database, because each request makes several round trips to it.
-The data is large enough that copying it inside a cut-over window is not
-possible: 4 TB of documents takes days to transfer.
+Nor can the data be copied inside a cut-over window: over the 200 Mbit/s reserved on
+the private link, 4 TB of documents takes about two days at full rate *(assumed)*.
 
 Staying is cheaper on run cost alone, so a plan that promises savings would not
-survive the board's review. And the group cannot leave the move without an exit
-plan: the regulator expects one for the new provider too, tested, not only
-written down.
+survive the steering committee's review. The group also needs an exit plan for the new
+provider, and the supervisor expects to see it tested.
 
 ## 5. Objectives and success measures
 
@@ -86,8 +87,8 @@ written down.
 | No data loss | Claims and documents missing or different after cut-over | Zero, checked by checksums and daily totals |
 | Short interruptions | Cut-over window per wave | 4 hours or less |
 | A way back | Rollback possible until each wave is accepted | For every wave |
-| Honest economics | Five-year TCO including both estates, presented to the board | Before wave 1 |
-| Exit plan | Quarterly export in open formats; one restore outside Azure a year | First export within one quarter of wave 3 |
+| Honest economics | Five-year TCO including both estates, presented to the steering committee | Before wave 1 |
+| Exit plan | Quarterly export in open formats; one restore outside Azure a year | First export by 30 September 2027, first restore by 31 December 2027 |
 
 ## 6. Scope
 
@@ -107,10 +108,13 @@ from January to June 2027, then decommissioning.
 
 | Role | Interest | Decision rights |
 | --- | --- | --- |
-| Group CIO (sponsor) | Consolidation on time; one operating model | Approves the plan and the budget (A) |
+| Group CIO (sponsor) | Consolidation on time; one operating model | Chairs the steering committee; approves the plan and the budget (A) |
 | Chief risk officer | DORA compliance; an exit plan that works | Approves the exit plan (A); consulted on the risk register (C) |
 | Head of claims operations | No claim lost; handlers keep working | Accepts each wave for the business (A) |
+| Head of claims IT | A service the team can run after the move | Owns the claims workloads and the exit plan (R) |
 | Claims product owner | The application keeps its behaviour | Signs each workload's acceptance (R) |
+| Programme manager | Waves on their dates, or moved openly | Runs the gates and the risk register (R) |
+| Data team lead | Every claim and document accounted for | Runs replication, copies and checks (R) |
 | Cloud platform lead | A landing zone ready for managed services | Owns the target platform (R) |
 | Solutions architect | A plan that reduces risk wave by wave | Writes the documents (R) |
 | Finance business partner | A business case the board can defend | Consulted on the TCO (C) |
@@ -134,7 +138,8 @@ produces the same outputs.
 
 ## 9. Constraints
 
-- **Regulatory:** DORA exit strategy for critical functions; data stays in the EU.
+- **Regulatory:** DORA exit strategy, contract terms and register entry for critical
+  functions; data stays in the EU.
 - **Technical:** the API must run in the same cloud as its database; the
   documents are too large to copy in a cut-over window.
 - **Organisational:** a claims team of nine engineers, with the platform team's
@@ -158,7 +163,7 @@ Open questions for the steering committee:
 2. If wave 2 slips, does the group extend AWS month by month, at EUR 38,000 a
    month, or accept a shorter parallel run?
 3. Which systems read the reporting server today? (The plan reads its connection
-   logs for a month before wave 3 to find out.)
+   logs through March 2027 to find out.)
 
 ## 11. What is asked of the architect
 
@@ -166,12 +171,23 @@ Open questions for the steering committee:
 | --- | --- | --- |
 | Migration plan | Claims and platform teams, head of claims operations | How each workload moves, and when a wave is accepted |
 | ADR: consolidate on Azure by replatforming | Architecture board | Which target and which option per workload |
-| Five-year TCO | Finance, CIO | Whether the board funds the move knowing it costs more than staying |
+| Five-year TCO | Finance, CIO | Whether the group funds the move knowing it costs more than staying |
 | Risk register | Chief risk officer, steering committee | Which risks the programme accepts and who owns them |
 | Stakeholder deck | Steering committee | Approve the plan, the budget and the exit plan |
 
 Review gates: the ADR and the TCO before the budget request; the migration plan and
 the risk register before wave 1; a go/no-go before every wave.
+
+| Document or event | Date |
+| --- | --- |
+| Brief | October 2026 |
+| ADR accepted; TCO, migration plan and risk register at version 1.1.0 | 5 December 2026 |
+| Steering committee | 10 December 2026 |
+| Wave 1 window; decision | 23 January 2027; 26 February 2027 |
+| Wave 2 window; decision | 20 March 2027; 23 April 2027 |
+| Wave 3 window; decision | 22 May 2027; 25 June 2027 |
+| AWS account closed; last AWS copy deleted | End of June 2027; 23 September 2027 |
+| First exit export; first restore outside Azure | By 30 September 2027; by 31 December 2027 |
 
 ## How the documents answer the brief
 
@@ -196,11 +212,16 @@ the risk register before wave 1; a go/no-go before every wave.
    Wave 3 rehosts the front end and switches off the reporting server.
 3. **Accept a wave only on evidence.** Every wave is rehearsed on a copy of
    production, runs in parallel for four weeks with the claims totals compared
-   every day, and is signed by the owner of each workload.
-4. **Price it honestly.** Over five years the move costs about EUR 48,000 more
+   every day, and is signed by the owner of each workload. In wave 1 only the Azure
+   batch writes to the claims database; the AWS batch repeats the run on a restored
+   copy, because two batches on one database would post every reserve twice.
+4. **Show the extra cost.** Over five years the move costs about EUR 48,000 more
    than staying, out of about EUR 2.3 million: EUR 468,400 once, then EUR 84,000
-   saved a year. The case is one cloud, one operating model and one exit plan,
-   not run cost.
+   saved a year. The group pays that for one cloud, one operating model and one
+   exit plan. At a 5% discount rate the extra cost is about EUR 82,400.
+5. **Leave AWS with a copy in hand.** Closing the account ends access to its snapshots, so
+   a write-once copy of the database and the documents goes to a separate Azure
+   subscription and stays there for 90 days after the last acceptance.
 
 ## Trade-offs accepted
 
@@ -209,6 +230,33 @@ the risk register before wave 1; a go/no-go before every wave.
   in open formats and tests a restore outside Azure once a year.
 - The rehosted front end keeps its manual patching, recorded as technical debt
   to revisit after wave 3.
+- Between waves 2 and 3 the front end on AWS calls the API in Azure, so every page
+  depends on the private link for two months.
+
+## What happened next
+
+The steering committee approved the plan and the budget on 10 December 2026, and the
+chief risk officer approved the exit plan. The finance business partner had asked for one
+line more in the TCO: how much operating time the group would have to get back for the
+move to cost nothing. The answer, about 13% of one engineer's time, or EUR 12,100 a
+year, went into the minutes as a figure to measure in 2028 *(assumed)*.
+
+The committee also answered two open questions. The chief risk officer signs the yearly
+restore test, which runs in a temporary account on AWS. If wave 2 slips, the group
+extends AWS month by month and does not shorten the parallel run. Who reads the
+reporting server is still unknown until the connection logs are read in March.
+
+## Views
+
+| View | Diagram | Where |
+| --- | --- | --- |
+| Deployment, today | The six workloads on AWS | Migration plan |
+| Deployment, target | The five that remain, on Azure | Migration plan, stakeholder deck |
+| Transition | Each AWS workload and what replaces it | Migration plan |
+| Units | Workloads per cloud after each wave | Stakeholder deck |
+
+The three deployment views come from one model, `model/claims.yaml`, so a workload has
+the same name in each.
 
 ## Tech stack of the design
 
@@ -219,7 +267,8 @@ the risk register before wave 1; a go/no-go before every wave.
 | Documents | Object store, about 4 TB | Blob storage |
 | Nightly batch | Virtual machines | Scheduled container jobs |
 | Front end | Virtual machines | Virtual machines, rehosted |
-| Link during the move | — | A private link between the two clouds |
+| Link during the move | — | A private link between the two clouds, 200 Mbit/s reserved |
+| Copy of the old data | Snapshots, until the account closes | Write-once storage in a separate subscription, 90 days |
 
 
 ## Provenance

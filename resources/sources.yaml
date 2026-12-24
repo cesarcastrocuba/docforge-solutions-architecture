@@ -152,6 +152,16 @@ sources:
     title: "Multi-tenant SaaS case: illustrative assumptions (cases/multi-tenant-saas/assumptions.yaml)"
     publisher: "DocForge solutions architecture examples"
     date: "2026-12-05"
+  - id: cloudmig-data-act
+    title: "Regulation (EU) 2023/2854 (Data Act): switching between data processing services, Articles 23 to 31 and 34"
+    publisher: "European Union"
+    date: "2023-12-13"
+    url: "https://eur-lex.europa.eu/eli/reg/2023/2854/oj"
+  - id: cloudmig-dora
+    title: "Regulation (EU) 2022/2554 (DORA): ICT third-party risk, Articles 28 to 30"
+    publisher: "European Union"
+    date: "2022-12-14"
+    url: "https://eur-lex.europa.eu/eli/reg/2022/2554/oj"
   - id: cloudmig-assumptions
     title: "Cloud migration case: illustrative assumptions (cases/cloud-migration/assumptions.yaml)"
     publisher: "DocForge solutions architecture examples"

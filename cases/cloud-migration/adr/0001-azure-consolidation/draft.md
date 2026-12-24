@@ -7,6 +7,7 @@ date: "2026-12-05"
 decision_makers:
   - "Claims platform architecture"
   - "Head of claims IT"
+  - "Group CIO"
 consulted:
   - "Group cloud platform lead"
   - "Data team lead"
@@ -39,7 +40,7 @@ The forces:
 In order of weight:
 
 - One cloud for the group: one set of contracts, one operating model and one landing zone.
-- An exit strategy for the services behind a critical function, which DORA requires (Article 28(8)) [@cloudmig-handbook-18-2-4].
+- An exit strategy for the services behind a critical function, which DORA requires (Article 28(8)) [@cloudmig-dora].
 - The operating burden of the virtual machines that run the API, the database and the batch today.
 - Cost over five years, including the period of running both estates [@cloudmig-handbook-18-1-4].
 - No claim lost at cut-over, and a rollback for every step.
@@ -53,7 +54,7 @@ In order of weight:
 
 # Decision Outcome {#sec-decision_outcome}
 
-Chosen option: "Consolidate on Azure, choosing the option per workload", because it is the only option that meets the group driver and also removes the operating burden. The API, the database, the documents and the batch are replatformed to managed services; the front end, which holds no state, is rehosted; the reporting server is retired, because the group's reporting service replaces it. The handbook asks for exactly this: an option per workload rather than one answer for the whole estate [@cloudmig-handbook-18-1-1].
+Chosen option: "Consolidate on Azure, choosing the option per workload", because it is the only option that meets the group driver and also removes the operating burden. The API, the database, the documents and the batch are replatformed to managed services; the front end, which holds no state, is rehosted; the reporting server is retired, because the group's reporting service replaces it. The handbook asks for an option per workload rather than one answer for the whole estate [@cloudmig-handbook-18-1-1].
 
 ## Consequences {#sec-consequences}
 
@@ -69,14 +70,14 @@ The decision is confirmed when wave 3 is accepted and the AWS account is closed,
 
 | Evidence | When | Expected |
 | :--- | :--- | :--- |
-| Azure run cost, measured | After wave 2 | Within 10% of EUR 31,000 a month |
+| Azure run cost, measured | After wave 2 | At most EUR 34,000 a month, about 10% above the estimate |
 | API p95 response time on Azure | Wave 2 parallel run | No worse than on AWS |
 | Claims lost or altered at cut-over | Every wave | None |
 | Restore of an export outside Azure | By 2027-12-31 | Completed, with its duration recorded |
 
 The exit plan is confirmed by the first restore of an export outside Azure, which the risk register tracks as R-06.
 
-Review trigger: the group's cloud strategy changes, or the Azure run cost measured after wave 2 is more than 10% above EUR 31,000 a month.
+Review trigger: the group's cloud strategy changes, or the Azure run cost measured after wave 2 is above EUR 34,000 a month. The second trigger reopens the design per workload; it does not reopen the consolidation.
 
 # Pros and Cons of the Options {#sec-pros_and_cons}
 
@@ -116,4 +117,4 @@ Rewrite the service on Azure-native components, for example functions and a docu
 
 # More Information {#sec-more_information}
 
-The migration plan sets the waves, the cut-over and the rollback; the TCO compares the costs over five years; the risk register tracks what could stop the move.
+The migration plan sets the waves, the cut-over and the rollback; the TCO compares the costs over five years; the risk register tracks what could stop the move. This record settles the architecture. The budget and the start of wave 1 are for the steering committee, on 10 December 2026.

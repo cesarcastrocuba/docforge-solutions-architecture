@@ -1,5 +1,5 @@
 ---
-title: "The claims service moves to Azure in three waves, one workload at a time"
+title: "The claims service moves to Azure in three waves, each with a way back"
 subtitle: "Cloud-to-cloud migration: the options, the waves, the cost and the exit plan"
 author: "Claims platform architecture"
 doc_type: "presentation"
@@ -11,8 +11,8 @@ variants: [full, condensed]
 ---
 
 <!-- layout: title -->
-Kicker: Programme board · claims platform consolidation
-# The claims service moves to Azure in three waves, one workload at a time
+Kicker: Steering committee · claims platform consolidation
+# The claims service moves to Azure in three waves, each with a way back
 The options, the waves, the cost and the exit plan
 
 Note:
@@ -36,7 +36,7 @@ Kicker: Drivers
 
 ## Exit strategy
 - Claims handling is a critical function
-- DORA requires an exit strategy, Article 28(8) [@cloudmig-handbook-18-2-4]
+- DORA requires an exit strategy, Article 28(8) [@cloudmig-dora]
 
 ## Operating burden
 - The API, database and batch run on VMs
@@ -120,7 +120,7 @@ Kicker: Cut-over
 # Each wave cuts over in four hours and loses no claim
 
 ## Before
-- Continuous replication during the parallel run
+- Database replicated from 1 March
 - One rehearsal with a copy of production
 
 ## In the window
@@ -129,10 +129,10 @@ Kicker: Cut-over
 
 ## After
 - Four weeks of parallel run
-- AWS kept until the wave is accepted
+- Changes copied back to AWS until acceptance
 
 Note:
-The plan never skips the parallel run to protect a date: the date follows the evidence.
+If a check fails, the date moves and the parallel run goes on. During that run claims and documents changed in Azure are copied back to AWS, so going back loses nothing. After acceptance a defect is fixed forward.
 
 ---
 
@@ -152,7 +152,7 @@ Kicker: Cost
 | Consolidate on Azure {.highlight} | EUR 2,388,400 [@cloudmig-assumptions] | EUR 468,400 [@cloudmig-assumptions] | EUR 372,000 [@cloudmig-assumptions] |
 
 Note:
-The one-off cost includes six months of running both estates. After the move the service saves EUR 84,000 a year, so run cost alone pays the move back in the sixth year [@cloudmig-assumptions]. The case rests on one cloud, one operating model and one exit plan, which the ADR records; the board reviews the TCO with measured cost after the core wave. Both totals include the exit plan DORA requires, about EUR 12,000 a year whichever provider runs the service [@cloudmig-assumptions]. The answer turns in Azure's favour if consolidation frees half a person's operating time.
+The one-off cost includes six months of running both estates. AWS charges nothing for the data that leaves, because the copies start after the Data Act ends switching charges on 12 January 2027. After the move the service saves EUR 84,000 a year, so run cost alone pays the move back in the sixth year [@cloudmig-assumptions]. The case rests on one cloud, one operating model and one exit plan, which the ADR records; the committee reviews the TCO with measured cost after the core wave. Both totals include the exit plan DORA requires, about EUR 12,000 a year whichever provider runs the service [@cloudmig-assumptions]. The two options cost the same if consolidation frees about 13% of one engineer's time from year 2.
 
 ---
 
@@ -175,13 +175,13 @@ Kicker: Risks
 Source: [@cloudmig-assumptions]
 
 Note:
-The register holds thirteen risks, each with an owner, dated actions, a trigger and a residual score. These three are the ones the handbook's pitfall would turn into incidents: skipping the parallel run to protect a date. The plan moves the date instead.
+The register holds thirteen risks, each with an owner, dated actions, a trigger and a residual score. A delay in any of the three tempts a programme to shorten the parallel run. The plan moves the date instead.
 
 ---
 
 <!-- layout: cards -->
 Kicker: Decision
-# We ask the board for three approvals today
+# We ask the committee for three approvals today
 
 ## The plan
 - Three waves, January to June 2027 [@cloudmig-assumptions]
@@ -192,8 +192,8 @@ Kicker: Decision
 - TCO reviewed after the core wave
 
 ## The exit plan
-- Quarterly exports in open formats
-- Yearly restore outside Azure
+- Quarterly exports, first by September 2027
+- Yearly restore at AWS, first by December 2027
 
 Source: [@cloudmig-assumptions]
 
@@ -203,8 +203,8 @@ Approving the plan starts the pilot wave on the weekend of 2027-01-23 [@cloudmig
 ---
 
 <!-- layout: closing -->
-# Decision for the board: approve the pilot wave
+# Decision for the committee: approve the pilot wave
 One cloud, one operating model, one exit plan
 
 Note:
-The risk register tracks each risk with an owner and an effectiveness measure. The exit plan exports the data every quarter and restores one export a year outside Azure.
+The risk register gives each risk an owner, dated actions and a trigger. The first gate is the go/no-go of the pilot wave, two days before its window.

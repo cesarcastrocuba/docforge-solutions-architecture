@@ -18,7 +18,7 @@ assumptions:
     why: "The handbook's options per workload; the choice per workload is a judgement for the example."
     status: approved
   - id: waves
-    value: "three waves over six months: pilot (nightly batch), core (API, database, documents), front end; four-week parallel run per wave"
+    value: "three waves over six months: pilot (nightly batch), core (API, database, documents), front end; parallel run of four weeks per wave"
     used_in: [migration-plan, deck]
     why: "The handbook asks to begin with a low-risk wave that exercises the whole path; durations are typical."
     status: approved
@@ -28,9 +28,9 @@ assumptions:
     why: "Costs in a typical range for this size; the saving comes from consolidated contracts and fewer licences."
     status: approved
   - id: one-off-costs
-    value: "migration effort EUR 240,000; data egress from AWS about EUR 400 (4.6 TB)"
-    used_in: [tco]
-    why: "About 2,000 engineering hours at EUR 120; egress at about EUR 0.09 per GB."
+    value: "migration effort EUR 240,000; a write-once copy of the AWS data (4.6 TB) in a separate Azure subscription for 90 days, about EUR 400; no egress charge, because the bulk copies start after 2027-01-12; at today's list price egress would be about EUR 400"
+    used_in: [case, tco, risk-register]
+    why: "About 2,000 engineering hours at EUR 120. The Data Act ends switching charges on 2027-01-12. Storage at about EUR 25 per TB a month for three months, plus writes and checks; egress at about EUR 0.09 per GB."
     status: approved
   - id: cutover-objectives
     value: "cut-over window 4 hours per wave; data loss at cut-over 0 (continuous replication, then a final sync)"
@@ -43,13 +43,13 @@ assumptions:
     why: "A judgement for the example."
     status: approved
   - id: document-dates
-    value: "dates and versions in document control; waves from January to June 2027"
+    value: "brief October 2026; ADR accepted, TCO, plan and register at version 1.1.0 on 2026-12-05; steering committee 2026-12-10; waves from January to June 2027"
     used_in: [migration-plan, adr, tco, risk-register, deck]
     why: "The handbook gives no dates."
     status: approved
   # Case brief (2026-12-05): the fictitious client and its context. Approved by the owner on 2026-12-05.
   - id: client-profile
-    value: "Norvane Insurance Group: property and casualty insurer formed by a merger 18 months ago; about 1.4 million policies in four countries; about 210,000 claims a year; about 400 claims handlers"
+    value: "Norvane Insurance Group: property and casualty insurer formed by a merger in June 2025; about 1.4 million policies in four countries; about 210,000 claims a year; about 400 claims handlers"
     used_in: [case]
     why: "The handbook gives no client; the brief needs one."
     status: approved
@@ -84,27 +84,37 @@ assumptions:
     why: "Makes the register's acceptance rule explicit; the handbook gives no appetite."
     status: approved
   - id: risk-actions
-    value: "dates of risk actions, residual scores, the 90-day retention of AWS snapshots after acceptance, and the feature freeze during waves 2 and 3"
+    value: "dates of risk actions, residual scores, the 90-day retention of the AWS data after the last acceptance (to 2027-09-23), and the feature freeze during waves 2 and 3"
     used_in: [risk-register]
     why: "Treatment details for the example."
     status: approved
+  - id: exit-plan-terms
+    value: "first export by 2027-09-30, first restore by 2027-12-31 in a temporary account on AWS eu-west-1; effort about 2,000 hours and six months; three triggers; owner head of claims IT, approver chief risk officer"
+    used_in: [case, migration-plan, risk-register, deck]
+    why: "An exit strategy needs a place, a date and an owner; the effort is taken from this migration until it is measured."
+    status: proposed
+  - id: committee-decision
+    value: "on 2026-12-10 the steering committee approves the plan and the budget; the chief risk officer signs the yearly restore test; a slip of wave 2 extends AWS month by month"
+    used_in: [case]
+    why: "Closes two open questions of the brief."
+    status: proposed
   - id: exit-plan-cost
     value: "EUR 12,000 a year for the exit plan (quarterly exports and one restore test outside the provider), in either scenario"
     used_in: [tco]
     why: "DORA requires an exit plan whichever provider runs the service; pricing it in both keeps the comparison fair."
     status: approved
   - id: operating-time-value
-    value: "EUR 90,000 a year for a full-time engineer; consolidation might free half of one from year 2"
+    value: "EUR 90,000 a year for a full-time engineer; consolidation might free half of one from year 2; the move breaks even at about EUR 12,100 a year, 13% of one engineer"
     used_in: [tco]
     why: "Sensitivity only; the base case does not price the operating-model benefit."
     status: approved
   - id: wave-calendar
-    value: "windows on the weekends of 2027-01-23, 2027-03-20 and 2027-05-22; decision dates 2027-02-26, 2027-04-23 and 2027-06-25; bulk document copy from 2027-02-08; database initial load from 2027-03-01"
+    value: "windows on the weekends of 2027-01-23, 2027-03-20 and 2027-05-22; decision dates 2027-02-26, 2027-04-23 and 2027-06-25; bulk document copy from 2027-02-08; database initial load from 2027-03-01; connection logs of the reporting server read from 2027-03-01 to 2027-03-31"
     used_in: [migration-plan, risk-register]
     why: "Concrete dates inside the approved January-to-June schedule."
     status: approved
   - id: cutover-timings
-    value: "runbook step times inside the 4-hour window; rollback in 30 minutes inside the window, under 2 hours during the parallel run, under 1 hour for wave 3; 20 nightly runs to accept wave 1; delta copy under one hour in rehearsal"
+    value: "runbook step times inside the 4-hour window; rollback in 30 minutes inside the window, under 2 hours during the parallel run, under 1 hour for wave 3; 20 nightly runs to accept wave 1; delta copy under one hour in rehearsal; documents changed in Azure copied back to AWS every 15 minutes until wave 2 is accepted, and the database until wave 3 is accepted; 200 Mbit/s reserved on the private link"
     used_in: [migration-plan, risk-register]
     why: "Makes the approved 4-hour window and parallel run operable."
     status: approved
