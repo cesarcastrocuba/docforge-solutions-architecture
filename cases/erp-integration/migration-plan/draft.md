@@ -21,6 +21,7 @@ document_control:
     - "ERP team lead"
     - "Order team lead"
     - "Finance systems lead"
+    - "Head of customer service"
   approvers:
     - "Head of IT"
   history:
@@ -67,9 +68,9 @@ view: {as_of: today, level: 3}
 
 # Target {#sec-target}
 
-@fig-target shows the target. Orders are accepted into the order service's store and published through an outbox, so the store stays available when the ERP is down. The ERP adapter is the only component that calls the ERP; it applies the rate limit agreed with the ERP team. It writes the store's order identifier as the ERP's external document number. The ERP refuses a number it already holds, and the adapter treats that answer as success, so a repeated delivery leaves one order. An order that the ERP rejects, for example because the customer's credit is exhausted, is marked with the reason and goes to the order desk as an exception. The adapter then takes the next order, so one bad order cannot close the only door to the ERP.
+@fig-target shows the target. Orders are accepted into the order service's store and published through an outbox, so the store stays available when the ERP is down. The ERP adapter is the only component that calls the ERP; it applies the rate limit agreed with the ERP team. It writes the store's order identifier as the ERP's external document number. The ERP refuses a number it already holds, and the adapter treats that answer as success, so a repeated delivery leaves one order. An order that the ERP rejects, for example because the customer's credit is exhausted, is marked with the reason and goes to the order desk as an exception. The adapter then takes the next order, so one bad order cannot close the only door to the ERP. The desk clears the cause with the customer or finance and releases the order, and the adapter submits it again under the same identifier. If the cause cannot be cleared, the desk cancels the order in the order service and tells the customer. It never keys the order into the ERP, because a keyed order carries no store identifier and reconciliation would not find it.
 
-The iPaaS handles partner connectivity and mapping, with mappings kept in version control and promoted through environments. The dispatch list leaves with the nightly export and reaches the carriers before the morning collection; their status messages go through the partner flows to the order service, where the customer sees them (the figure leaves this return path out). Reconciliation reads the same export, because the ERP's database is not a supported interface. The ERP team adds one line per store order to it: the order identifier, the amount and the invoice status. Orders keyed by the desk have no store identifier and stay out of that section.
+The iPaaS handles partner connectivity and mapping, with mappings kept in version control and promoted through environments. The dispatch list leaves with the nightly export and reaches the carriers before the morning collection; their status messages come back through the partner flows. Those for store orders go to the order service, where the customer sees them. Those for orders the desk keyed, which are all of them until the store opens, go to a status list on the iPaaS that the desk reads instead of its mailbox. The figure leaves out this return path and the daily load of the store's reference data from the same export. Reconciliation reads the same export, because the ERP's database is not a supported interface. The ERP team adds one line per store order to it: the order identifier, the amount and the invoice status. Orders keyed by the desk have no store identifier and stay out of that section.
 
 ```diagram
 type: deployment
@@ -89,7 +90,7 @@ Acceptance for a wave means: the workload serves production traffic from the tar
 
 # Strategy by Workload {#sec-strategy_by_workload}
 
-The ERP and its interfaces are retained. Partner exchange moves to the licensed iPaaS's standard connectors, and order submission is built new around an outbox and an adapter.
+The ERP and its interfaces are retained; the export gains two sections. Partner exchange moves to the licensed iPaaS's standard connectors, and order submission is built new around an outbox and an adapter.
 
 <!-- migration-inventory -->
 
@@ -97,7 +98,7 @@ The ERP and its interfaces are retained. Partner exchange moves to the licensed 
 
 # Waves and Schedule {#sec-waves_and_schedule}
 
-@fig-transition shows the transition: every new item is marked, and the existing ERP interfaces stay as they are.
+@fig-transition shows the transition: every new item is marked, and the ERP and its two interfaces stay. The only change on the ERP side is two new sections in the nightly export.
 
 ```diagram
 type: deployment
@@ -113,7 +114,7 @@ model: ../model/erp.yaml
 view: {transition: true, level: 3, at: {store: [0, 0], orders: [0, 1], order-db: [0, 2], secrets: [0, 3], partner-b: [0, 4], adapter: [1, 1], recon: [1, 2], ipaas: [1, 3], partner-a: [1, 4], vendor-adapter: [2, 1], erp: [2, 2], export: [2, 3]}}
 ```
 
-Wave 1 agrees the ERP adapter's rate limit with the ERP team and sets up the iPaaS environments and promotion pipeline. Wave 2 moves the partner credentials and builds the partner flows. Wave 3 is online orders. Its build overlaps the first two waves, from February, because a separate team, the order team, does it; live orders wait for the go/no-go of 16 April. Reconciliation then runs in a parallel period before cut-over.
+Wave 1 agrees the ERP adapter's rate limit with the ERP team and sets up the iPaaS environments and promotion pipeline. In the same wave the ERP team adds the dispatch list and the store order lines to the nightly export, because the partner flows and reconciliation cannot be tested without them. Wave 2 moves the partner credentials and builds the partner flows. Wave 3 is online orders. Its build overlaps the first two waves, from February, because a separate team, the order team, does it; live orders wait for the go/no-go of 16 April. Reconciliation then runs in a parallel period before cut-over.
 
 <!-- migration-waves -->
 
@@ -123,7 +124,7 @@ Dates are the plan; criteria decide. The four conditions of the architecture rev
 
 | Wave | Entry criteria | Exit criteria (acceptance) | Decision date |
 | :--- | :--- | :--- | :--- |
-| 1 Foundations | Programme approved; ERP team available in its change window | Rate limit signed by the ERP team (DEL-01); one mapping promoted from test to production (DEL-02); the two payroll mappings in version control | 2027-02-26 |
+| 1 Foundations | Programme approved; ERP team available in its change window | Rate limit signed by the ERP team (DEL-01); one mapping promoted from test to production (DEL-02); the two payroll mappings in version control; the nightly export carries both new sections (DEL-08) | 2027-02-26 |
 | 2 Partner flows | Wave 1 accepted; partners' test endpoints available | Each partner exchanges shipment updates in production for two weeks with no e-mail; dead-letter path tested with a malformed document; one identity per flow (DEL-03) | 2027-04-09 |
 | 3 Online orders | For the build: rate limit proposed by the ERP team. For live orders: waves 1 and 2 accepted; review conditions AR-01, AR-02, AR-08 and AR-09 closed; on-call rota staffed; go/no-go on 2027-04-16 | Four weeks of parallel period with every reconciliation difference explained; six-hour outage drill passed in production-like test; contractors' handover complete (DEL-07); head of customer service signs | 2027-06-25 |
 
@@ -132,7 +133,8 @@ Dates are the plan; criteria decide. The four conditions of the architecture rev
 - Partner flows depend on the managed credentials store: each partner flow has its own identity.
 - Order submission depends on the vendor message adapter and on the rate limit agreed for it.
 - Reconciliation depends on order submission: it compares each store order, its amount and its invoice status, between the two systems.
-- The ERP team's monthly change window fixes when the vendor adapter's configuration can change; wave dates are set around it.
+- Partner flows and reconciliation both read the export's new sections. The ERP team delivers them by 26 February (DEL-08); its March change window is the only reserve before the flows must run in production, two weeks ahead of 9 April.
+- The ERP team's monthly change window fixes when the export and the vendor adapter's configuration can change; wave dates are set around it.
 - Each partner must provide a test endpoint and a named contact for its flow before wave 2 starts.
 - Live orders depend on the on-call rota (@sec-on_call), because the store takes orders at any hour.
 
@@ -147,9 +149,9 @@ For four weeks, from 26 April to 21 May 2027, the online store takes real orders
 | Outbox age | Alert at 15 minutes | Continuously | No alert left unanswered |
 | Adapter rate | Measured per minute | Continuously | Never above 20 orders in any minute |
 | Confirmations | Store receives the ERP's confirmation | Every order | Within one hour in ERP working hours |
-| Rejected orders | Orders the ERP refuses, sent to the order desk with the reason | Every order | With the desk within one working hour |
+| Rejected orders | Orders the ERP refuses, sent to the order desk with the reason | Every order | With the desk within one working hour; released or cancelled within one working day |
 
-The job lists an order that still waits in the outbox, or is with the order desk, as waiting and not as a difference. The desk's own orders do not enter the comparison, so a difference always names one store order.
+The job lists an order that still waits in the outbox, or is with the order desk, as waiting. After one working day it counts as a difference, with an owner like any other, so no order can wait unseen. An order the desk cancelled leaves the comparison. The desk's own orders do not enter the comparison, so a difference always names one store order.
 
 ## On-call {#sec-on_call}
 
@@ -191,7 +193,8 @@ Tests cover duplicate delivery to the adapter, an ERP outage of several hours fo
 | :--- | :--- | :--- |
 | Duplicate delivery | 3 | One ERP order per order identifier |
 | Six-hour ERP outage and drain | 3 | About 300 orders reach the ERP in about 15 minutes; never above 20 in any minute [@erp-assumptions] |
-| Order rejected by the ERP | 3 | It reaches the order desk with its reason; the next order is written |
+| Order rejected by the ERP | 3 | It reaches the order desk with its reason; the next order is written; once released, it is in the ERP once, under the same identifier |
+| Order left waiting | 3 | After one working day the reconciliation reports it as a difference |
 | Mapping promotion | 1 | Change reaches production only through test |
 | Malformed partner document | 2 | Dead-letter path, owner alerted |
 | Acknowledgment at three times today's peak | 3 | Within two seconds, without the ERP |
@@ -199,7 +202,7 @@ Tests cover duplicate delivery to the adapter, an ERP outage of several hours fo
 
 # Decommissioning {#sec-decommissioning}
 
-Nothing in the ERP is retired. The nightly export stays in use for reference data, whose daily freshness has been accepted by the business [@erp-handbook-a6], and now carries the store's order lines and the dispatch list too. What ends is e-mail and manual keying. The e-mail mailboxes used for shipment updates are kept read-only for one year, then closed. The order desk's manual keying of store orders ends in week 2 after go-live; the desk keeps the exceptions the reconciliation raises and the channels that are not online.
+Nothing in the ERP is retired. The nightly export stays in use for reference data, whose daily freshness has been accepted by the business [@erp-handbook-a6], and now carries the store's order lines and the dispatch list too. What ends is the exchange of shipment updates by e-mail; its mailboxes are kept read-only for one year, then closed. Store orders are never keyed by hand. From week 2 after go-live the desk handles their exceptions, and it still keys the orders that arrive by phone, e-mail or form.
 
 # Risks {#sec-risks}
 
@@ -209,6 +212,7 @@ Nothing in the ERP is retired. The nightly export stays in use for reference dat
 | Per-transaction pricing grows with volume | Medium | Track iPaaS cost per flow each month; model three years' volume (AR-10) |
 | Stock figures are approximate while orders wait | Medium | The store shows availability bands; the ERP's confirmation is final |
 | An ERP outage builds a backlog | High | Drain within the agreed rate limit, tested before cut-over |
+| The export's new sections miss the ERP team's change window | High | Due a month before the partner flows go to production; the March window is the reserve; if that is missed too, waves 2 and 3 move |
 | A partner is late with its test endpoint | Medium | Partner flows are independent; one can go live without the other |
 | Reconciliation differences nobody owns | High | Ownership table signed before live orders start (AR-08) |
 | The two contractors leave, and with them most of what is known about the order path | High | Every change reviewed by the order team lead, who stays; handover to the integration team by 18 June, proved by a release and an outage drill run without the contractors (DEL-07) |

@@ -117,7 +117,7 @@ relations:
 ```
 
 Note:
-Each carrier has its own flow and its own credential, so a fault or a leaked credential at one carrier leaves the other running. A document the platform cannot read waits in the dead-letter queue, where a named owner repairs it, and the next document goes through. Today the same error comes to light when a customer calls about a missing delivery.
+Each carrier has its own flow and its own credential, so a fault or a leaked credential at one carrier leaves the other running. A document the platform cannot read waits in the dead-letter queue, where a named owner repairs it, and the next document goes through. The carriers' status messages come back by the same flows; the figure shows only the way out. Today the same error comes to light when a customer calls about a missing delivery.
 
 ---
 
@@ -132,7 +132,7 @@ Kicker: Rollout
 # The store opens to everyone after four clean weeks
 
 ## Plateaus
-- Foundations: rate limit and mapping pipeline
+- Foundations: rate limit, mapping pipeline, ERP export
 - Partner flows with their own identities
 - Online orders for 200 invited customers
 - Every customer from 1 June 2027
@@ -199,7 +199,7 @@ Kicker: Decision
 
 ## The plan
 - Four plateaus, January to June 2027 [@erp-assumptions]
-- A gate before online orders
+- Within the budget approved in September
 
 ## The contract
 - Six parties, signed before the first wave
@@ -212,7 +212,7 @@ Kicker: Decision
 Source: [@erp-assumptions]
 
 Note:
-Approving the plan starts the foundations wave: the rate limit with the ERP team and the mapping pipeline. Nothing reaches customers until the online orders gate.
+The plan asks for no new money: the board approved the budget with the store in September 2026 [@erp-assumptions]. One running cost is still open, the integration platform at three years' volume; it is priced by 30 April. Approving the plan starts the foundations wave: the rate limit and the two new export sections with the ERP team, and the mapping pipeline. Nothing reaches customers until the online orders gate.
 
 ---
 

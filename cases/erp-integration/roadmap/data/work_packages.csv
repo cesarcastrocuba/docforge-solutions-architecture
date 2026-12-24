@@ -2,13 +2,14 @@ id,name,plateau,start,end,depends_on,owner
 WP-01,Agree the ERP adapter rate limit,P1 Foundations,2027-Q1,2027-Q1,,ERP team
 WP-02,iPaaS environments and mapping promotion,P1 Foundations,2027-Q1,2027-Q1,,Integration team
 WP-03,Managed partner credentials,P2 Partner flows,2027-Q1,2027-Q1,WP-02,Infrastructure team
-WP-04,Partner A and partner B flows,P2 Partner flows,2027-Q1,2027-Q2,WP-03,Integration team
+WP-04,Partner A and partner B flows,P2 Partner flows,2027-Q1,2027-Q2,WP-03;WP-14,Integration team
 WP-05,Order service and outbox,P3 Online orders,2027-Q1,2027-Q2,WP-01,Order team
 WP-06,ERP adapter with anti-corruption layer,P3 Online orders,2027-Q1,2027-Q2,WP-01,Order team
-WP-07,Nightly reconciliation,P3 Online orders,2027-Q2,2027-Q2,WP-06,Finance systems
+WP-07,Nightly reconciliation,P3 Online orders,2027-Q2,2027-Q2,WP-06;WP-14,Finance systems
 WP-08,Parallel period with invited customers,P3 Online orders,2027-Q2,2027-Q2,WP-04;WP-05;WP-07;WP-09,Integration architecture
 WP-09,Outbox and adapter monitoring with on-call rota,P3 Online orders,2027-Q2,2027-Q2,WP-06,Order team
 WP-10,Order desk moves to exceptions,P4 Target,2027-Q2,2027-Q2,WP-12,Customer service
 WP-11,Exit export exercise,P3 Online orders,2027-Q2,2027-Q2,WP-04,Integration team
 WP-12,Store announced to every customer,P4 Target,2027-Q2,2027-Q2,WP-08;WP-11,Customer service
 WP-13,Order path handed over to the integration team,P4 Target,2027-Q2,2027-Q2,WP-12,Order team
+WP-14,Dispatch list and store order lines in the nightly export,P1 Foundations,2027-Q1,2027-Q1,,ERP team

@@ -38,7 +38,8 @@ integration platform as a service (iPaaS), used today for payroll and banking fi
 
 - **Customers want to order online.** Two competitors launched B2B web shops last
   year, and Kestrel's sales team reports losing repeat orders to them *(assumed)*.
-  The board approved an online store, live before the autumn maintenance season.
+  In September 2026 the board approved an online store and the programme's budget, for a
+  store live before the autumn maintenance season *(assumed)*.
 - **The order desk is the bottleneck.** Order volume grew about 15% a year for
   three years while the desk stayed the same size; orders received after 14:00 now
   often ship a day late *(assumed)*.
@@ -148,8 +149,8 @@ invoices; reference data reaches the store daily.
 Every assumption is listed in `assumptions.yaml`. Three shape the design most:
 
 - Customers accept availability bands instead of exact stock figures online.
-- The ERP team can add two sections to the nightly export: one line per store order,
-  and the dispatch list for the carriers.
+- The ERP team can add two sections to the nightly export by the end of February: one line
+  per store order, and the dispatch list for the carriers.
 - The business accepts daily freshness for reference data *(handbook A.6)*.
 
 Open questions:
@@ -193,19 +194,23 @@ first wave; a go/no-go before cut-over.
    order identifier as the ERP's external document number, which the ERP accepts only
    once, so a redelivery has no second effect. An order that the ERP rejects, for example
    on a credit check, leaves the queue and goes to the order desk, so it holds up no other.
+   When the cause is cleared, the desk releases it and the adapter sends it again under the
+   same identifier; nobody keys it.
 3. **Partners on the integration platform.** The licensed iPaaS handles partner
    connectivity and format mapping: the dispatch list from the nightly export goes out
-   to the carriers, and their status messages come back to the order service. Mappings
+   to the carriers. Their status messages come back to the order service for store orders,
+   and to a list the order desk reads for the orders it keyed. Mappings
    are kept in version control, promoted
    through environments, and a dead-letter path for malformed documents. Each
    partner flow has its own identity.
 4. **Reconcile every night.** A reconciliation job compares the order store with the
    ERP's nightly export, which carries one line per store order: its identifier, amount
    and invoice status. Totals would mix in the orders the desk keys, and would not say
-   which order is missing. Every difference names an order and gets an owner. The job
+   which order is missing. Every difference names an order and gets an owner. An order still
+   waiting after one working day counts as a difference. The job
    does not connect to the ERP, whose database no outside program may read.
-5. **Move in four plateaus.** Foundations (rate limit, iPaaS pipeline), partner
-   flows, online orders in a parallel period, then the target, where the order
+5. **Move in four plateaus.** Foundations (rate limit, iPaaS pipeline, the two new sections
+   of the export), partner flows, online orders in a parallel period, then the target, where the order
    desk handles exceptions only. A rota of five engineers answers the order path's
    alerts, and the contractors hand their part to the integration team before they leave.
 
@@ -240,9 +245,11 @@ rate, open reconciliation differences).
 ## What happened next
 
 The board approved the plan on 9 December 2026. Before signing the contract, the ERP
-team lead asked for one change. The first draft limited the adapter to an average of 20
-orders a minute, and an adapter that sent 300 orders in a few seconds and then waited a
-quarter of an hour would have met it. The signed version, of 11 December, limits every
+team lead asked for one change. The review and the migration plan of 5 December already
+asked for a ceiling on every minute, but the contract had been drafted the day before and
+lagged behind them. It limited the adapter to an average of 20 orders a minute, and an
+adapter that sent 300 orders in a few seconds and then waited a quarter of an hour would
+have met it. The signed version, of 11 December, limits every
 single minute and allows one order at a time. The agreed number did not change; how it
 is measured did.
 

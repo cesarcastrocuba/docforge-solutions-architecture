@@ -187,7 +187,7 @@ The eleventh finding, AR-06, needs no action beyond the availability bands alrea
 | AR-01 | Cap and test the drain rate | Order team | 2027-04-09 | Open |
 | AR-02 | Idempotent ERP writes | Order team | 2027-04-09 | Open |
 | AR-03 | Mapping promotion pipeline | Integration team | 2027-02-26 | Open |
-| AR-04 | One identity per partner flow | Infrastructure team | 2027-02-26 | Open |
+| AR-04 | One identity per partner flow | Infrastructure team | 2027-03-15 | Open |
 | AR-05 | Dead-letter alert and named owner | Integration team | 2027-03-15 | Open |
 | AR-07 | Export mappings and interfaces | Integration team | 2027-05-21 | Open |
 | AR-08 | Reconciliation ownership | Finance director | 2027-03-15 | Open |

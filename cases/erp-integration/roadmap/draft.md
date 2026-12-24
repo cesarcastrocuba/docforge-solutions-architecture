@@ -112,6 +112,7 @@ flows:
 | Order entry | Keyed by the order desk | Submitted by the store | Order service, outbox and ERP adapter |
 | ERP access | People through the ERP screens | One adapter within a rate limit | Rate limit agreed with the ERP team |
 | Partners | E-mail | iPaaS flows | Mappings, credentials and dead-letter path |
+| ERP export | Reference data only | Also the dispatch list and one line per store order | Two sections added by the ERP team |
 | Control | None between systems | Nightly reconciliation | Reconciliation job with an owner per difference |
 | Operations | Nobody watches the flow of orders | Alerts on outbox age and adapter rate | Monitoring and an on-call rota of five engineers |
 | Exit | Not considered | Mappings exportable, adapter outside the iPaaS | Exit export exercised |
@@ -123,7 +124,7 @@ The change crosses four stable states. Each one can stay in production while the
 
 | Plateau | Ends | What the business can do | Measure at exit |
 | :--- | :--- | :--- | :--- |
-| P1 Foundations | 2027-02-26 | Nothing new for customers; the ERP's limits are written down and agreed | Signed rate limit; one mapping promoted |
+| P1 Foundations | 2027-02-26 | Nothing new for customers; the ERP's limits are written down and agreed | Signed rate limit; one mapping promoted; the export carries both new sections |
 | P2 Partner flows | 2027-04-09 | Shipment updates reach and leave the partners without e-mail | E-mails for shipment updates: none for two weeks |
 | P3 Online orders | 2027-05-28 | The store takes real orders from about 200 invited customers | Reconciliation differences owned the next morning |
 | P4 Target | 2027-06-25 | Customers order online at any hour; the desk handles exceptions | Store orders keyed by hand: none |
@@ -132,11 +133,11 @@ The plateau end dates follow the migration plan's decision dates [@erp-assumptio
 
 ## P1 Foundations {#sec-plateau-p1}
 
-The ERP adapter's rate limit is agreed, and the iPaaS has its environments and a promotion pipeline for mappings. The order desk still keys every order.
+The ERP adapter's rate limit is agreed, and the iPaaS has its environments and a promotion pipeline for mappings. The ERP team adds the dispatch list and the store order lines to the nightly export, which P2 and P3 both read. The order desk still keys every order.
 
 ## P2 Partner Flows {#sec-plateau-p2}
 
-Both partners exchange shipment updates through the iPaaS, each flow with its own credentials. Shipment e-mails stop.
+Both partners exchange shipment updates through the iPaaS, each flow with its own credentials. Shipment e-mails stop: the desk reads the carriers' status messages in one list, and from P3 the store's customers see theirs online.
 
 ## P3 Online Orders {#sec-plateau-p3}
 
@@ -156,13 +157,14 @@ The tables below come from `data/work_packages.csv`: the packages in start order
 
 # Dependencies and Risks {#sec-dependencies_and_risks}
 
-- **ERP team:** the rate limit gates every package that calls the ERP.
+- **ERP team:** the rate limit gates every package that calls the ERP, and the new export sections gate the partner flows and reconciliation. Both fall in the first quarter, on a team of four with one change window a month.
 - **Lock-in:** mappings are specific to the iPaaS; the adapter and the canonical order contract stay outside it [@erp-handbook-a6].
 - **Stock accuracy:** stock shown in the store is approximate while orders wait; the ERP's confirmation is final.
 
 | Dependency | Needed by | Owner | If late |
 | :--- | :--- | :--- | :--- |
 | Rate limit from the ERP team | WP-05, WP-06 | ERP team lead | P3 waits; P2 continues |
+| New export sections from the ERP team | WP-04, WP-07 | ERP team lead | The March change window is the reserve; after it, P2 and P3 move |
 | Partner test endpoints | WP-04 | Integration team lead | That partner's flow waits; the other goes live |
 | Review conditions closed (AR-01, AR-02, AR-08, AR-09) | WP-08 | Order team lead, finance director | P3 and P4 move; nothing goes live with an open condition |
 | Customer communication ready | WP-12 | Head of customer service | Go-live waits a week |
