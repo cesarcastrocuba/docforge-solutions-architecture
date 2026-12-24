@@ -57,7 +57,7 @@ The handbook asks that the threat model cover the data flow and action path, not
 
 # Data-Flow Diagram {#sec-data_flow_diagram}
 
-@fig-dfd shows the elements. The answer service is the only process that sees both the asker's identity and the content.
+@fig-dfd shows the elements. The answer service is the only process that sees both the asker's identity and the content. The dashed frames are the zones on either side of the trust boundaries in @sec-trust_boundaries; the content boundary lies inside the assistant, around each passage in the prompt.
 
 ```diagram
 type: dataflow
@@ -71,10 +71,15 @@ elements:
   - {id: model, kind: external, label: "Managed model", at: [0, 2]}
   - {id: conv, kind: store, label: "D2 Conversations", at: [1, 0]}
   - {id: answer, kind: process, label: "1. Answer service", at: [1, 1]}
-  - {id: sources, kind: external, label: "Source repositories", at: [1, 2]}
-  - {id: desks, kind: external, label: "Expert desks", at: [2, 0]}
-  - {id: index, kind: store, label: "D1 Retrieval index", at: [2, 1]}
+  - {id: sources, kind: external, label: "Source repositories", at: [3, 1]}
+  - {id: desks, kind: external, label: "Expert desks", at: [3, 0]}
+  - {id: index, kind: store, label: "D1 Retrieval index", at: [1, 2]}
   - {id: ingest, kind: process, label: "2. Ingestion", at: [2, 2]}
+boundaries:
+  - {id: b-staff, label: "Staff", contains: [staff]}
+  - {id: b-provider, label: "Model provider", contains: [model]}
+  - {id: b-assistant, label: "Assistant", contains: [conv, answer, index, ingest]}
+  - {id: b-repos, label: "Repositories", contains: [sources]}
 relations:
   - {from: staff, to: answer, label: "question"}
   - {from: answer, to: staff, label: "answer or refusal"}

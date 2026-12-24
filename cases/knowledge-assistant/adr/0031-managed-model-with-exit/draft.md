@@ -70,7 +70,7 @@ Chosen option: "Managed model in an EU region", because it scored highest on the
 | Signed enterprise terms: no training, no retention beyond the request, EU processing | Before the readiness review | Signed and filed with the DPIA |
 | Golden set on the pinned version | Every release | At least 95% grounded, reported with its interval; no leak in 50 permission tests |
 | Golden set on the exit model | Every quarter | Results recorded; gap to the managed model known |
-| Cost per resolved question | Monthly | Model and retrieval within the pilot run budget of EUR 3,000 a month |
+| Cost per resolved question | Monthly | Model and retrieval at most EUR 0.15 per resolved question; the whole run cost within EUR 3,000 a month |
 
 Review triggers: restricted content comes into scope; the provider's terms change; grounded answers fall below 95% on two consecutive release runs; the model and retrieval cost per resolved question passes EUR 0.15 [@kb-assumptions].
 

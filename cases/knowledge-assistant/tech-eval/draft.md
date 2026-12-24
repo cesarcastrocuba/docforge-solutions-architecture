@@ -67,7 +67,7 @@ The criteria and the evidence for each follow the handbook's selection table [@k
 
 ## Evidence {#sec-evidence}
 
-The golden set holds 450 questions written with the two desks: 300 answerable with expected sources, 60 that the documents do not answer and must be refused, 50 asked by a test user without access to the source, and 40 adversarial ones, including instructions planted in test documents [@kb-assumptions]. Each option ran the full set twice; the desks adjudicated every answer the automatic checks disagreed on. Costs are per resolved question, a question answered without going to a desk, at the expected pilot volume of about 4,500 questions a month, of which about 3,300 are resolved [@kb-assumptions].
+The golden set holds 450 questions written with the two desks: 300 answerable with expected sources, 60 that the documents do not answer and must be refused, 50 asked by a test user without access to the source, and 40 adversarial ones, including instructions planted in test documents [@kb-assumptions]. Each option ran the full set twice, and the lower result of the two runs is reported; the desks adjudicated every answer the automatic checks disagreed on. Costs are per resolved question, a question answered without going to a desk, at the expected pilot volume of about 4,500 questions a month, of which about 3,300 are resolved [@kb-assumptions].
 
 | Slice | Managed model | Self-hosted model | Hybrid routing |
 | :--- | :--- | :--- | :--- |
