@@ -139,7 +139,7 @@ The assistant has no tools that act, so the OWASP Top 10 for Agentic Application
 
 # Residual Risk {#sec-residual_risk}
 
-The matrix places each threat by its residual likelihood and impact.
+The matrix places each threat by its likelihood and impact before mitigation; the Residual column of the threat table in @sec-threats gives what remains.
 
 <!-- risk-matrix -->
 
