@@ -162,7 +162,7 @@ Kicker: Decision
 - Then 180 users in two countries [@kb-assumptions]
 
 ## The conditions
-- DPIA approved
+- DPIA decided by the group CIO
 - Compliance escalation rota
 - Intranet permission check fails closed
 

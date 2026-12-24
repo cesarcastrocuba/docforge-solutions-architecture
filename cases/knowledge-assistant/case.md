@@ -8,7 +8,7 @@ source:
 ---
 # Enterprise knowledge assistant
 
-This is the brief the group CIO hands to the solutions architect. Requirements
+This is the brief the group CIO hands to the solutions architect in September 2026. Requirements
 marked *(handbook 19.9)* or similar come from the section of the *Solutions
 Architecture Handbook* named in brackets; figures marked *(assumed)* are
 illustrative and listed in `assumptions.yaml`.
@@ -16,7 +16,7 @@ illustrative and listed in `assumptions.yaml`.
 ## 1. Client and background
 
 Norvane Insurance Group is the property and casualty insurer of the cloud
-migration case: two insurers merged about eighteen months ago, and together they
+migration case: two insurers merged in June 2025, and together they
 hold about 1.4 million policies in four countries *(assumed)*. About 400 claims
 handlers and 260 underwriters do the work this case is about *(assumed)*. Every day they look up what a
 policy wording covers, which underwriting guideline applies, or how a claims
@@ -68,7 +68,7 @@ saying which is current. An assistant can answer in a sentence with the passage 
 relied on, but only if four things hold at once: it uses only documents the asker
 may read, it says so when the documents do not answer, it never presents a
 coverage decision as settled, and it costs less than the expert time it saves.
-Each is an architecture concern, not a prompt concern *(handbook 19.9, 19.5)*.
+A better prompt gives none of the four; the architecture has to *(handbook 19.9, 19.5)*.
 
 ## 5. Objectives and success measures
 
@@ -94,11 +94,11 @@ or acceptance; actions in the claims or policy systems; customers.
 
 | Role | Interest | Decision rights |
 | --- | --- | --- |
-| Group CIO (sponsor) | A sanctioned assistant that staff use | Approves the design and the budget (A) |
+| Group CIO (sponsor) | A sanctioned assistant that staff use | Approves the design and the budget; decides on the DPIA for the insurer (A) |
 | Heads of claims and underwriting | Faster, consistent answers | Accept the pilot for their teams (A) |
 | Underwriting referral desk, technical claims desk | Fewer repeated questions; escalations with context | Answer escalations; own the golden set (R) |
 | Chief compliance officer | No regulatory interpretation by a machine | Approves escalation rules (A) |
-| Data protection officer | Prompts and logs as personal data | Approves the DPIA (A) |
+| Data protection officer | Prompts and logs as personal data | Advises on the DPIA in writing and monitors it (C) |
 | Content owners | Current, correct documents | Own their repositories' metadata (R) |
 | Security architecture | Permissions, injection, exfiltration | Approves the threat model (A) |
 | Works councils | Monitoring of staff | Consultation or agreement before launch in each country, as national law requires (C) |
@@ -159,9 +159,20 @@ Open questions for the steering committee:
 | Production readiness review | Steering committee | Whether the pilot may start, and on what conditions |
 | Steering deck | Steering committee | Approve the pilot |
 
+| Document or event | Date |
+| --- | --- |
+| Technology evaluation | 11 September 2026; final 18 September |
+| ADR on the model and hosting | 25 September 2026 |
+| Data architecture | 2 October 2026; final 9 October |
+| Threat model | 16 October 2026; after the first adversarial run, 23 October |
+| Readiness review | 27 November 2026 |
+| Steering deck | 2 December 2026 |
+| DPIA decision; evidence check on the three conditions | 3 and 4 December 2026 |
+| Pilot starts with the desks' experts | 7 December 2026 |
+
 ## How the documents answer the brief
 
-1. **Choose the model on the workload, not a leaderboard.** A golden set of 450
+1. **Choose the model on the workload.** A golden set of 450
    questions written with the two desks scores three options before anyone
    argues for one *(assumed)*. A managed model in an EU region wins on cost and
    on the confidential slice, and ties hybrid routing overall; a self-hosted
@@ -194,6 +205,28 @@ Open questions for the steering committee:
 - Refusing when the documents do not answer frustrates users who want a guess;
   the refusal offers the desk instead.
 
+## What happened next
+
+The three conditions closed in time. On 3 December the group CIO approved the DPIA on
+the data protection officer's written advice, and on 4 December the compliance rota was
+published and the intranet connector passed its test: when the permission check does not
+answer, the document is dropped. The desks' experts started on 7 December.
+
+Their review of the first week read 120 answers. It found 116 grounded and no leak, but
+one answer told a handler that a claim was covered. The question had asked about "this
+customer's burst pipe" without the word *claim*, and the escalation rule missed it. The
+launch plan allows more users only if no answer is presented as a decision, so the 180
+pilot users waited from 14 to 17 December. In those three days the rule was corrected and
+twelve questions of that kind joined the golden set, which now holds 462 *(assumed)*.
+
+## Views
+
+| View | Diagram | Where |
+| --- | --- | --- |
+| C4 level 2: containers | The answer service, the index and what they call | Stakeholder deck |
+| Data flow | How documents, permissions and questions move | Data architecture |
+| Data flow with trust boundaries | What reaches the model, and from where | Threat model |
+
 ## Tech stack of the design
 
 | Concern | Choice |
@@ -201,7 +234,7 @@ Open questions for the steering committee:
 | Model | Managed model service of the group's cloud provider, EU region, enterprise terms |
 | Exit and fallback | Self-hosted open-weight model, evaluated each quarter; retrieval-only answers |
 | Retrieval | Hybrid keyword and vector index with access-group filters and a reranker |
-| Identity | The group's identity provider; group claims propagated to retrieval |
+| Identity | The group's identity provider; the asker's groups are read from its directory and passed to retrieval |
 | Orchestration | A stateless service in the group's managed containers, with a workload identity |
 | Evaluation | Golden set in the pipeline; sampled review of production answers by the desks |
 

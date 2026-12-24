@@ -5,7 +5,7 @@
 case: knowledge-assistant
 assumptions:
   - id: client-profile
-    value: "Norvane Insurance Group, as in the cloud migration case; about 400 claims handlers and 260 underwriters; merger about eighteen months before the case; most systems on Azure West Europe; two legacy estates of documents not yet merged"
+    value: "Norvane Insurance Group, as in the cloud migration case; about 400 claims handlers and 260 underwriters; merger in June 2025; most systems on Azure West Europe; two legacy estates of documents not yet merged"
     used_in: [case]
     why: "Keeps one company across the cases; the handbook says only 'an enterprise'."
     status: proposed
@@ -53,6 +53,16 @@ assumptions:
     value: "likelihood and impact of each threat; the readiness statuses, owners and due dates; 100% training completion; a redaction test set of 200 questions; the applicability assessment of 2026-10-30"
     used_in: [threat-model, readiness]
     why: "Every rating and status is a judgement for the example."
+    status: proposed
+  - id: dpia-decision
+    value: "the group CIO decides on the DPIA for the insurer as controller, on the written advice of the data protection officer; meeting on 2026-12-03"
+    used_in: [case, readiness, deck]
+    why: "The GDPR gives the decision to the controller (Article 35) and makes the officer an adviser (Article 39)."
+    status: proposed
+  - id: first-pilot-week
+    value: "conditions closed by 2026-12-04; 120 answers reviewed in the first week, 116 grounded, no leak, one answer that read as a coverage decision; rule corrected, twelve questions added to the golden set (version 4, 462 questions); 180 users from 2026-12-17 instead of 2026-12-14"
+    used_in: [case]
+    why: "Shows the launch gate at work after the documents were written."
     status: proposed
   - id: document-dates
     value: "technology evaluation 2026-09-11 and 2026-09-18; decision record 2026-09-25; data architecture 2026-10-02 and 2026-10-09; threat model 2026-10-16 and 2026-10-23; readiness review 2026-11-27; deck 2026-12-02; evidence check on 2026-12-04; pilot from 2026-12-07 with the desks' experts, 180 users from 2026-12-14; steering review in March 2027; works councils consulted in two of four countries"

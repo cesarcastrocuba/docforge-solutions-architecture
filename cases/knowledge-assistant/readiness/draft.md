@@ -35,7 +35,7 @@ document_control:
 
 The panel recommends **go with conditions** for the pilot on 7 December 2026. What the design exists for holds: no document crossed a permission boundary in the 50 permission tests or the 40 adversarial cases, 290 of 300 answerable questions were grounded, first token stays under 2 seconds at four times the expected pilot peak, and the degraded mode answered every request with the provider blocked [@kb-assumptions]. The gates are the handbook's: 95% of reviewed answers are grounded, and p95 first token is under two seconds [@kb-handbook-19-9]. The statuses in this review are illustrative [@kb-assumptions].
 
-Three conditions must close before the first user signs in: the DPIA approval (SE-06), the compliance escalation rota (OE-03) and the intranet connector's permission check failing closed (SE-09). The panel checks their evidence on 4 December; if any is open, the pilot moves a week.
+Three conditions must close before the first user signs in: the group CIO's decision on the DPIA (SE-06), the compliance escalation rota (OE-03) and the intranet connector's permission check failing closed (SE-09). The panel checks their evidence on 4 December; if any is open, the pilot moves a week.
 
 <!-- standards -->
 
@@ -47,7 +47,7 @@ The rule was agreed before the review, so the result cannot bend it:
 - **Go with conditions** if every `high` item is `met` or has a dated condition that closes before launch, and no `medium` item is `not-met` without an owner and a date.
 - **Go** if every `high` and `medium` item is `met`.
 
-Any leak in the permission tests is a no-go whatever else holds; security architecture and the data protection officer can each veto on their items.
+Any leak in the permission tests is a no-go whatever else holds. Security architecture can veto on its items. The data protection officer advises and does not approve: if the group CIO decides against that advice, the reasons are recorded with the DPIA.
 
 # Scope and Service Description {#sec-scope_and_service}
 
@@ -74,7 +74,7 @@ Statuses are `met`, `partial`, `not-met` or `n/a`; risks are `high`, `medium` or
 
 <!-- readiness-summary -->
 
-Security carries the most weight and the most open work. Every control of the threat model has an item here, named by its threat, and all but one pass; the intranet connector must treat a missing answer as a denial before launch. What else remains is organisational: a DPIA approval meeting, and two repositories whose owners have not yet enabled their permission feed, which costs freshness, not confidentiality, because the source check runs before the prompt. Reliability is complete. Operational excellence depends on people: the compliance queue must be staffed before a question about regulatory interpretation can be escalated.
+Security carries the most weight and the most open work. Every control of the threat model has an item here, named by its threat, and all but one pass; the intranet connector must treat a missing answer as a denial before launch. What else remains is organisational: the group CIO's decision on the DPIA, and two repositories whose owners have not yet enabled their permission feed, which costs freshness, not confidentiality, because the source check runs before the prompt. Reliability is complete. Operational excellence depends on people: the compliance queue must be staffed before a question about regulatory interpretation can be escalated.
 
 # Open Items and Conditions {#sec-open_items}
 
@@ -96,7 +96,7 @@ A rollback removes access; it deletes nothing, so conversations stay for their 3
 
 | Role | Decision |
 | :--- | :--- |
-| Group CIO | Go with conditions |
+| Group CIO | Go with conditions; SE-06 to decide on 2026-12-03 |
 | Security architecture | Go with conditions; SE-09 owned by the knowledge platform team |
-| Data protection officer | Go with conditions; veto held until SE-06 closes |
+| Data protection officer | Advice given in writing: the processing is acceptable with the measures in the DPIA; no launch before SE-06 closes |
 | Heads of claims and underwriting | Go with conditions; OE-03 owned with the chief compliance officer |
