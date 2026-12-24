@@ -7,7 +7,7 @@ T-05,api,D,An order flood at peak exhausts the outbox and backlog limits,medium,
 T-06,payments,E,A stolen client credential is used beyond authorization and status inquiry,low,high,Scoped service authorization; key held in a managed key store; rotation every 90 days without downtime (F.4),mitigated,low
 T-07,broker,T,A replayed or duplicated event triggers a second business effect,medium,high,Consumer inboxes recorded in the same transaction as the state change,mitigated,low
 T-08,payments,T,A repeated payment_attempt_id with a different payload,low,high,The provider rejects or escalates a conflicting payload for a known key; the consumer never retries it,mitigated,low
-T-09,db,I,Order and customer data are read from a database backup,low,high,Encrypted backups with managed keys and restricted restore rights (F.6),open,medium
+T-09,db,I,Order and customer data are read from a database backup,low,high,Encrypted backups with customer-managed keys and restricted restore rights (F.6),open,medium
 T-10,customer,S,An attacker places orders with a stolen customer session,medium,medium,Session tokens validated at the gateway; MFA on account changes; payment still needs the card holder's authorization,mitigated,low
 T-11,customer,R,A customer disputes a charge they authorized,medium,low,Provider reference and authorization outcome stored with the order; disputes handled through the acquiring process,accepted,low
 T-12,api,S,A caller bypasses the gateway and calls the API directly,low,high,The API accepts traffic only from the gateway; network policy in the cluster; service identity checked,mitigated,low
@@ -22,7 +22,7 @@ T-20,broker,I,Order events are read by a subscriber that should not see them,low
 T-21,broker,D,Poison messages block a subscription,medium,medium,Retry budget then dead-letter queue with alert; other messages keep flowing,mitigated,low
 T-22,logs,T,An attacker alters logs to hide activity,low,medium,Logs shipped to an append-only store; access to the store is logged (F.6),mitigated,low
 T-23,payments,I,Provider references and decline codes leak to customers or logs,low,medium,Decline codes mapped to customer wording; provider references kept out of customer-facing responses,mitigated,low
-T-24,payments,D,Provider rate limits or outage stall payments at peak,medium,high,Payment runs after acknowledgment; 429 honoured with Retry-After; reconciliation resolves unknown outcomes; backlog alert,mitigated,medium
+T-24,payments,D,Provider rate limits or outage stall payments at peak,medium,high,Payment runs after acknowledgment; circuit breaker; 429 honoured with Retry-After; reconciliation resolves unknown outcomes; backlog alert,mitigated,medium
 T-25,provider,R,The provider denies receiving a void or an authorization,low,medium,"Provider references, request identifiers and timestamps stored per call; status inquiry confirms the recorded outcome",mitigated,low
 T-26,payments,S,A forged AuthorizePayment command reaches Payments,low,high,Only the order workflow's identity may send payment commands on the broker; Payments checks the order exists and is PAYMENT_PENDING,mitigated,low
 T-27,orders,E,A compromised consumer publishes commands as if it were the workflow,low,high,Per-subscription send and listen rights; commands accepted only from the workflow's identity,mitigated,low

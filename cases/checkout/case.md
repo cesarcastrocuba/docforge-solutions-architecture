@@ -8,7 +8,7 @@ source:
 ---
 # Resilient checkout with external payment
 
-This is the brief the client hands to the solutions architect. Requirements
+This is the brief the client hands to the solutions architect in January 2026. Requirements
 marked *(handbook A.1)* come from the source case; figures marked *(assumed)*
 are illustrative and listed in `assumptions.yaml`.
 
@@ -24,19 +24,18 @@ rest through twelve flagship stores that also hand out click-and-collect orders
 The business is seasonal and promotional. Most days are quiet, but four planned
 events a year (the spring launch, the summer sale, Black Friday week and the
 winter sale) produce most of the margin. During those events traffic rises
-within minutes of a campaign e-mail to a peak of 500 order submissions per
-second *(handbook A.1)*, against an ordinary-day average of about 15 per second
-*(assumed)*.
+within minutes of a campaign e-mail to a peak of 500 order submissions per second *(handbook A.1)*, which lasts about ten minutes. The yearly average is
+about 0.2 per second *(assumed)*: the platform is sized for minutes, not for days.
 
 Engineering has about 70 people in nine product teams *(assumed)*. Commerce
 runs today on a hosted commerce suite, with in-house services around it for
 inventory, payments and customer messaging. The suite's contract ends in
-eighteen months *(assumed)*, and the board has approved building the order and
+July 2027, eighteen months from now *(assumed)*, and the board has approved building the order and
 payment core in-house instead of renewing.
 
 ## 2. Business context and drivers
 
-- **Peak events are where trust is won or lost.** At the last Black Friday the
+- **Peak events are where trust is won or lost.** On Black Friday 2025 the
   payment provider degraded for 40 minutes *(assumed)*. Checkout requests
   waited for the provider, timed out at the edge, and customers retried. The
   contact centre logged about 1,900 double-charge complaints in the following
@@ -129,8 +128,8 @@ charged twice, on our busiest day?*
 1. Design and decisions: the deliverables of this brief, reviewed by the
    architecture review board.
 2. Build and verification against the handbook's verification plan.
-3. Readiness review, then go-live behind a feature flag before the next peak
-   season.
+3. Readiness review in October 2026, then go-live behind a feature flag before
+   Black Friday week.
 
 ## 7. Stakeholders
 
@@ -183,8 +182,10 @@ charged twice, on our busiest day?*
   status queries; its service levels are those of the acquiring contract (see
   the interface specification).
 - **Regulatory:** card numbers are entered in the provider's hosted fields and
-  never reach Harbourline's systems, which keeps the platform out of the
-  card-data environment *(assumed)*. Personal data of EU customers stays in the
+  never reach Harbourline's systems, which keeps card data out of the
+  platform; the payment page itself stays in scope for PCI DSS *(assumed)*. European
+  card payments need strong customer authentication, which must happen while the
+  customer is present. Personal data of EU customers stays in the
   EU.
 - **Organisational:** existing teams own Inventory, Payments and Notification;
   the design integrates their services instead of replacing them.
@@ -248,19 +249,55 @@ review before go-live.
    never repeats its effect (PAYMENT-AUTH-v1).
 4. **Resolve unknown outcomes by reconciliation.** After a provider timeout the
    order stays `PAYMENT_PENDING`; a reconciliation job asks the provider what
-   happened instead of charging again.
+   happened instead of charging again. While the provider is failing, new
+   authorizations wait in the queue, so the number of unknown outcomes stays small.
+5. **Authenticate the cardholder before the order.** The provider's hosted fields
+   run 3-D Secure in the browser, and the token carries the result, so the
+   authorization can run when the customer has left.
 
-The trade-offs accepted: customers can see `PAYMENT_PENDING`, and
-reconciliation becomes an operated process with its own backlog and on-call
-owner.
+The trade-offs accepted: customers can see `PAYMENT_PENDING`; reconciliation
+becomes an operated process with its own backlog and on-call owner; and the loss
+of a whole cloud region can lose the last minutes of acknowledged orders, because
+the copy in the second region is asynchronous.
+
+The documents also close two of the brief's open questions: an order unresolved
+after four hours goes to a manual review run by the Payments team, and an outbox
+age that stays above its objective reopens ADR-021.
+
+| Document or event | Date |
+| --- | --- |
+| Software architecture document, ADR-021 and ADR-022 approved | 6 March 2026 |
+| Interface specification approved, threat model reviewed | 13 March 2026 |
+| Build, two quarters | April to September 2026 |
+| Threat model updated with the build's evidence | 25 September 2026 |
+| Readiness review; leadership deck | 1 and 6 October 2026 |
+| Evidence check for the launch conditions | 16 October 2026 |
+| Launch, then 100% of customers | 19 October and 2 November 2026 |
 
 | Concern | Choice in the illustration | Decided in |
 | --- | --- | --- |
 | Compute | Azure Kubernetes Service | SAD, section 7 |
-| Order data | Azure Database for PostgreSQL, zone-redundant standby | SAD, section 7 |
+| Order data | Azure Database for PostgreSQL, zone-redundant standby and a read replica in a second region | SAD, section 7 |
 | Events | Azure Service Bus (premium), fed by the transactional outbox | ADR-021, SAD section 7 |
 | Ingress and egress | Application gateway in; NAT gateway out to the provider's allow-list | SAD, section 7 |
 | Payment | External provider through PAYMENT-AUTH-v1, mutual TLS | Interface specification |
+
+## What happened next
+
+The five launch conditions closed by 16 October 2026. The platform took its first
+staff orders on 19 October and every customer's from 2 November.
+
+On Black Friday, 27 November, the peak reached 430 submissions per second, with a p99
+acknowledgment of 0.9 seconds. The provider slowed down for eleven minutes. The
+circuit breaker held back new authorizations after 2,150 calls had timed out, and
+reconciliation resolved 2,139 of them within the hour; the other eleven went to
+manual review. The provider's records show no attempt charged twice *(all assumed)*.
+
+The surprise was elsewhere. Some customers read "payment pending" as a failure, and
+64 of them ordered again *(assumed)*, which is risk R-4 of the architecture document.
+Those were real second orders, and no idempotency key can catch them. Customer
+service changed the wording the same evening: it now says that the order is safe and
+that the customer has nothing to do.
 
 ## Provenance
 

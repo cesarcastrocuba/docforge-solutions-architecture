@@ -3,7 +3,7 @@ title: "Publish order events using a transactional outbox"
 doc_type: "adr"
 adr_id: 21
 status: "accepted"
-date: "2026-12-05"
+date: "2026-03-06"
 decision_makers:
   - "Checkout architecture"
   - "Order service team lead"
@@ -23,13 +23,13 @@ language: "en"
 
 Order state is stored in a relational database; downstream processing uses an asynchronous broker. A direct dual write can leave the two inconsistent [@checkout-handbook-a5]. If the database commits and the broker publish fails, a committed order is never processed; if the publish succeeds and the commit fails, consumers act on an order that does not exist.
 
-This is not hypothetical for Harbourline. In the last peak incident, the commerce suite published order events after its database commit, as a separate step, and a few hundred orders were charged without the warehouse ever hearing about them (assumed, see the case brief). The new checkout must close that gap at 500 order submissions per second [@checkout-handbook-a1], while the broker may be unavailable for minutes at a time.
+This is not hypothetical for Harbourline. On Black Friday 2025, the commerce suite published order events after its database commit, as a separate step, and a few hundred orders were charged without the warehouse ever hearing about them (assumed, see the case brief). The new checkout must close that gap at 500 order submissions per second [@checkout-handbook-a1], while the broker may be unavailable for minutes at a time.
 
 The forces pull in different directions:
 
 - **Atomicity.** The order and the fact that it was accepted must be recorded together, or not at all.
 - **Availability of acknowledgment.** A customer's order should be acknowledged even when the broker is down, because the broker is not needed to make the order durable.
-- **Operational cost.** The team has three squads for two quarters (assumed, see the case brief) and no dedicated platform engineers; every new runtime component has to be built, secured and run by them.
+- **Operational cost.** The build has three teams for two quarters (assumed, see the case brief). The platform team runs the shared cloud estate, not a service's own components, so whatever this decision adds is built, secured and run by those three teams.
 - **Delivery semantics.** The broker delivers at least once. Exactly-once delivery is not available end to end, so duplicate handling is needed whichever option is chosen.
 
 How should the Order service publish `OrderAccepted` so that no committed order is ever missing downstream?
@@ -76,7 +76,8 @@ Acceptance: no committed event lost across relay crash points, and stable busine
 | :--- | :--- |
 | Kill the relay after reading a batch and before publishing | Every row is published after restart |
 | Kill the relay after publishing and before marking rows | Rows are published again; consumer inboxes suppress the duplicates |
-| Make the broker unreachable for 10 minutes at peak rate | Orders keep being acknowledged; the backlog drains after recovery; no event missing |
+| Make the broker unreachable for 10 minutes at peak rate | Orders keep being acknowledged; the backlog of about 300,000 events drains after recovery; no event missing |
+| Hold one transaction open while later ones commit and are published | The late row is published too |
 | Deliver every event twice and in a shuffled order | No duplicate reservation, charge or notice |
 
 In production, the age of the oldest unpublished outbox row is monitored against its objective of 30 seconds [@checkout-assumptions]. Code review checks that no service publishes order events outside the outbox.

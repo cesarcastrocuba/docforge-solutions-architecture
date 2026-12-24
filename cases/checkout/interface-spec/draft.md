@@ -14,7 +14,7 @@ sla:
   latency_p95_ms: 1000
   throughput: "500 authorizations per second at peak"
 language: "en"
-date: "2026-12-05"
+date: "2026-03-13"
 document_control:
   version: "1.1.0"
   status: "Approved"
@@ -26,18 +26,18 @@ document_control:
     - "Head of engineering"
   history:
     - version: "1.0.0"
-      date: "2026-12-02"
+      date: "2026-02-27"
       author: "Payments team"
       changes: "First version, from the handbook's example clauses"
     - version: "1.1.0"
-      date: "2026-12-05"
+      date: "2026-03-13"
       author: "Payments team"
       changes: "Problem details, rate limits, examples, timeouts and retries per operation, conformance tests"
 ---
 
 # Overview and Parties {#sec-overview}
 
-PAYMENT-AUTH-v1 is the interface between the Payments service of the checkout platform and the external payment provider [@checkout-handbook-a4]. It covers authorization, status inquiry and void. Capture, refunds and settlement files stay outside this interface; they are governed by the acquiring contract.
+PAYMENT-AUTH-v1 is the interface between the Payments service of the checkout platform and the external payment provider [@checkout-handbook-a4]. It covers authorization, status inquiry and void, all started by the platform: version 1 has no callbacks from the provider. Capture, refunds and settlement files stay outside this interface; they are governed by the acquiring contract.
 
 This document is the interface control document both parties sign. It is written for the Payments team, who build the consumer, and the provider's integration team, who confirm that their API behaves as stated. Where the provider's own documentation and this document differ, the OpenAPI contract decides, and the difference is raised as a change request.
 
@@ -50,7 +50,7 @@ This document is the interface control document both parties sign. It is written
 
 ## Scope and purpose {#sec-scope}
 
-The interface lets the checkout take card payments without ever handling card data. The customer enters the card in the provider's hosted fields; the storefront receives a `payment_token`, and the Payments service authorizes against that token. The platform stores the token reference and the provider's authorization reference, never the card number [@checkout-assumptions].
+The interface lets the checkout take card payments without ever handling card data. The customer enters the card in the provider's hosted fields and authenticates there with 3-D Secure, as the rules on strong customer authentication require [@checkout-sca-rts]; the storefront receives a `payment_token` that carries the result, and the Payments service authorizes against that token after the customer has left. The platform stores the token reference and the provider's authorization reference, never the card number [@checkout-assumptions].
 
 The interface must make three behaviours safe at 500 authorizations per second [@checkout-assumptions]: repeating a request, losing an answer, and undoing an authorization after the order cannot proceed.
 
@@ -103,7 +103,11 @@ A repeat of the same request with the same key returns `200` and the original re
 
 ## Query the status of an attempt {#sec-op-status}
 
-`GET /authorizations/{payment_attempt_id}` returns the recorded outcome of an attempt. Reconciliation calls it for every attempt whose authorization timed out. A `404` means the provider never received the attempt; only then may the Payments service start a new attempt, with a new `payment_attempt_id`.
+`GET /authorizations/{payment_attempt_id}` returns the recorded outcome of an attempt. Reconciliation uses it for every attempt whose authorization timed out.
+
+- `AUTHORIZED`, `DECLINED` and `VOIDED` are final answers.
+- `PROCESSING` means the provider has the attempt and no outcome yet; the consumer asks again at the next run.
+- `404` means the provider has not received the attempt. Because the request may still be on its way, the consumer accepts this answer only when the attempt is at least 10 minutes old [@checkout-assumptions]. It may then start a new attempt with a new `payment_attempt_id` and the same `payment_token`. The token is single-use, so the provider cannot authorize both.
 
 ## Void an authorization {#sec-op-void}
 
@@ -117,13 +121,13 @@ A repeat of the same request with the same key returns `200` and the original re
 | `order_id` | string, up to 64 characters | yes | The order the attempt pays for; also the correlation identifier |
 | `amount` | integer | yes | Minor units, greater than zero |
 | `currency` | string | yes | ISO 4217 three-letter code [@checkout-handbook-a4] |
-| `payment_token` | string | yes | Token from the provider's hosted fields; never card data |
+| `payment_token` | string | yes | Single-use token from the provider's hosted fields, with the 3-D Secure result; never card data |
 
 : Authorization request fields {#tbl-auth-fields}
 
 | Field | Type | Rule |
 | :--- | :--- | :--- |
-| `status` | string | `AUTHORIZED`, `DECLINED` or `VOIDED` |
+| `status` | string | `PROCESSING`, `AUTHORIZED`, `DECLINED` or `VOIDED` |
 | `provider_reference` | string | The provider's identifier of the authorization; stored by Payments |
 | `decline_code` | string | Present when declined; mapped to customer wording by the platform, never shown verbatim |
 
@@ -137,7 +141,7 @@ A repeat of the same request with the same key returns `200` and the original re
 - The provider keeps the key and its result for at least 7 days [@checkout-assumptions]; a repeat within that time returns the original result.
 - A repeated key with a conflicting payload is rejected or escalated per the provider contract [@checkout-handbook-a4].
 - This interface rejects such a repeat with `409`, and the consumer does not retry it.
-- A new attempt for the same order, after a decline or a `404` on status, gets a new key. One order may have several attempts; one attempt has at most one charge.
+- A new attempt for the same order is allowed only after a conclusive `404` on status, and gets a new key. A decline closes the order: the customer places a new one with a new token. One attempt has at most one charge.
 
 # Errors {#sec-errors}
 
@@ -146,11 +150,12 @@ Errors are returned as RFC 9457 problem details (`application/problem+json`), wi
 | Status | Operation | Meaning | Consumer action |
 | :--- | :--- | :--- | :--- |
 | 409 | Authorize | The key is known with a different payload | Do not retry; raise an incident; escalate per the provider contract |
-| 422 | Any | The request failed validation | Fix the request; do not retry unchanged |
+| 422 | Authorize | The request failed validation | Fix the request; do not retry unchanged |
 | 429 | Any | Rate limit reached | Wait for `Retry-After`; for authorize, the attempt was not processed |
 | 503 or timeout | Authorize | The outcome is unknown | Record UNKNOWN; query the status before any new attempt |
 | 503 or timeout | Status, void | No answer now | Retry with backoff; the call is safe to repeat |
-| 404 | Status | The provider never received the attempt | A new attempt with a new key is allowed |
+| 404 | Status | The provider has not received the attempt | Conclusive after 10 minutes; then a new attempt with a new key and the same token is allowed |
+| 404 | Void | No such authorization | Query the status; do not repeat the void |
 | 409 | Void | The funds were captured | Issue a refund as a new business action |
 
 : Errors and consumer actions {#tbl-errors}
@@ -161,15 +166,17 @@ A network timeout does not imply decline [@checkout-handbook-a4]. Each operation
 
 | Operation | Client timeout | Retry | Why |
 | :--- | :--- | :--- | :--- |
-| Authorize | 3 seconds [@checkout-assumptions] | Never with a new key; the outcome is resolved by status inquiry | A blind retry is how double charges happen |
+| Authorize | 3 seconds [@checkout-assumptions] | None; the outcome is resolved by status inquiry | A blind retry is how double charges happen |
 | Status inquiry | 3 seconds | Up to 3 times with exponential backoff, then left to the next reconciliation run | Read-only; safe to repeat |
 | Void | 3 seconds | With backoff until accepted or `409` | Idempotent by its own key |
 
-Reconciliation runs every 5 minutes and queries every attempt recorded as UNKNOWN [@checkout-assumptions].
+Reconciliation runs every 5 minutes and queries every attempt recorded as UNKNOWN, at no more than 80 inquiries per second [@checkout-assumptions].
+
+When 20% of authorizations time out within 30 seconds, the consumer's circuit breaker opens: it sends one authorization every 10 seconds and holds the rest on its own queue until they succeed again [@checkout-assumptions]. The provider therefore sees its load fall during an incident, and the held orders have no attempt to reconcile.
 
 # Security {#sec-security}
 
-Mutual authentication and scoped service authorization; credentials rotate without downtime, and access is limited to authorization, status inquiry and void [@checkout-handbook-a4].
+Mutual authentication and scoped service authorization; credentials rotate without downtime [@checkout-handbook-a4]. Access is limited to authorization, status inquiry and void. The handbook's example clause names only the first two; void is added because an order that cannot proceed must release its authorization [@checkout-handbook-a1].
 
 - **Transport and identity.** TLS 1.2 or later with a client certificate issued by the provider. The certificate is rotated every 90 days [@checkout-assumptions]; the provider accepts the old and the new certificate for an overlap period, so rotation needs no downtime.
 - **Network.** The provider accepts calls only from Harbourline's fixed egress addresses.
@@ -187,7 +194,7 @@ The handbook states no service levels for the provider; the figures in the front
 | Availability | 99.95% per month | Provider's monthly service report; consumer's own success rate |
 | Latency | p95 1 second for authorize | Consumer-side histogram per operation |
 | Throughput | 500 authorizations per second at peak | Load test against the provider's performance sandbox, when available |
-| Rate limit | 600 requests per second per client certificate [@checkout-assumptions] | `429` count on the consumer's dashboard |
+| Rate limit | 600 requests per second per client certificate [@checkout-assumptions]: 500 authorizations, 80 status inquiries, 20 for voids and spare | `429` count on the consumer's dashboard |
 | Unknown outcomes | Resolved by status inquiry, never by a new attempt with a new key | Reconciliation log |
 
 : Service levels {#tbl-sla}
@@ -215,6 +222,7 @@ Before go-live, and on every change to the contract, these tests run against the
 | Repeat with the same key and a different amount | `409` problem details |
 | Drop the answer to an authorize | Status inquiry returns the outcome the provider recorded |
 | Status of an unknown attempt | `404` |
+| Second attempt with a token already used | Refused; one authorization in the provider's records |
 | Void twice | One void; the second call returns the same result |
 | Exceed the rate limit | `429` with `Retry-After` |
 | Rotate the client certificate | No failed call during the overlap |
@@ -223,5 +231,5 @@ Before go-live, and on every change to the contract, these tests run against the
 
 | Version | Date | Change |
 | :--- | :--- | :--- |
-| 1.0.0 | 2026-12-02 | Authorization, status inquiry and void |
-| 1.1.0 | 2026-12-05 | Problem details, rate limits, examples, timeouts and retries per operation, conformance tests |
+| 1.0.0 | 2026-02-27 | Authorization, status inquiry and void |
+| 1.1.0 | 2026-03-13 | `PROCESSING` status, problem details, rate limits, examples, timeouts and retries per operation, conformance tests |

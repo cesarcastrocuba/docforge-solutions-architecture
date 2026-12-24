@@ -3,14 +3,14 @@ title: "Threat Model: Checkout Platform"
 subtitle: "STRIDE analysis of order acceptance and payment"
 doc_type: "threat-model"
 system: "Checkout platform"
-version: "1.1.0"
+version: "1.2.0"
 language: "en"
-date: "2026-12-05"
+date: "2026-09-25"
 diagram_style: "classic"
 data:
   threats: "data/threats.csv"
 document_control:
-  version: "1.1.0"
+  version: "1.2.0"
   status: "Reviewed"
   owner: "Security engineering"
   reviewers:
@@ -20,13 +20,17 @@ document_control:
     - "Head of engineering"
   history:
     - version: "1.0.0"
-      date: "2026-12-02"
+      date: "2026-02-27"
       author: "Security engineering"
       changes: "First model of the checkout design in the case's SAD"
     - version: "1.1.0"
-      date: "2026-12-05"
+      date: "2026-03-13"
       author: "Security engineering"
-      changes: "STRIDE per element for every element of the diagram; controls mapped to the security baseline; residual owners"
+      changes: "STRIDE per element for every element of the diagram; controls mapped to the security baseline; residual owners; every mitigation planned"
+    - version: "1.2.0"
+      date: "2026-09-25"
+      author: "Security engineering"
+      changes: "Statuses set from the evidence of the build; T-09 still open and handed to the readiness review"
 ---
 
 # Scope and Assets {#sec-scope_and_assets}
@@ -53,7 +57,7 @@ It is written for security engineering, who approve it, and for the checkout and
 | Logs and traces | Internal | The operational record; must never hold card data |
 | Provider credentials | Secret | The client certificate and scopes for PAYMENT-AUTH-v1; whoever holds them can authorize payments |
 
-Card numbers are not an asset of the platform: they are entered in the provider's hosted fields and never reach it [@checkout-assumptions]. That keeps the platform outside the card-data environment, and it is the most important control in this model.
+Card numbers are not an asset of the platform: they are entered in the provider's hosted fields and never reach it [@checkout-assumptions]. That is the most important control in this model. The page that embeds the hosted fields can still be attacked, by a script that shows a false form; it stays in PCI DSS scope and in the storefront programme's own threat model.
 
 <!-- standards -->
 
@@ -128,7 +132,7 @@ Mitigations are grouped by the area of the security baseline they implement [@ch
 | Data protection (F.6) | Hosted fields keep card data out; TLS 1.2 or later everywhere; encrypted backups with managed keys; append-only log store | T-04, T-09, T-22 | Security engineering |
 | Application security (F.7) | Server-side price recomputation; state-machine checks; problem details without internals; static analysis, dependency scanning and authenticated dynamic scans in the pipeline | T-02, T-13, T-14, T-16, T-23 | Checkout team |
 | System security (F.5) | Hardened container images; patching by criticality; logged administrative sessions; continuous security monitoring | T-14, T-18, T-28 | Platform team |
-| Resilience | Rate limits and load shedding; zone-redundant database; dead-letter queues; reconciliation of unknown payments | T-05, T-17, T-19, T-21, T-24 | Checkout and Payments teams |
+| Resilience | Rate limits and load shedding; zone-redundant database; dead-letter queues; circuit breaker before the provider; reconciliation of unknown payments | T-05, T-17, T-19, T-21, T-24 | Checkout and Payments teams |
 | Idempotency | Client idempotency key; consumer inboxes; `payment_attempt_id` as the provider's idempotency key | T-07, T-08 | Payments team |
 
 # Residual Risk {#sec-residual_risk}
@@ -142,13 +146,14 @@ Four residual risks remain medium:
 | Threat | Why it stays medium | Owner | Decision |
 | :--- | :--- | :--- | :--- |
 | T-05 order flood at peak | Load shedding bounds it but turns some customers away | Head of engineering | Accepted; durability ranks above availability of acknowledgment |
-| T-09 backups readable | Backup encryption is not yet configured | Security engineering | Open; must close before go-live (readiness review) |
+| T-09 backups readable | Backups are encrypted with the cloud platform's keys, so anyone with restore rights can read them; the customer-managed key that would separate the two is not in place | Security engineering | Open; a launch condition (SE-04), because the managed database takes such a key only when a server is created |
 | T-19 database exhaustion | A zone-redundant standby does not help if storage fills | Checkout team | Accepted with storage alerts and load shedding |
-| T-24 provider stall at peak | The platform cannot make the provider answer | Payments team lead | Accepted; customers see "payment pending" and reconciliation resolves |
+| T-24 provider stall at peak | The platform cannot make the provider answer | Payments team lead | Accepted; the circuit breaker limits unknown outcomes, customers see "payment pending" and reconciliation resolves |
 
 # Assumptions and Out of Scope {#sec-assumptions}
 
 - The payment provider authenticates the platform with mutual TLS and honours the idempotency key.
+- The provider's hosted fields authenticate the cardholder with 3-D Secure before the order is placed.
 - The Order service is the only writer to the order store.
 - Card data never reaches the platform; the provider's hosted fields collect it [@checkout-assumptions].
 - The storefront, customer accounts and their login are out of scope; this model starts at the gateway and trusts its session validation.
@@ -157,4 +162,4 @@ Four residual risks remain medium:
 
 # Validation {#sec-validation}
 
-Security engineering reviewed the diagram and the threat list with the checkout and payments teams. The readiness review checks that every mitigation marked mitigated has evidence and that open ones have a date. The model is reviewed again when PAYMENT-AUTH-v1 changes major version, a new element joins the diagram, or a security incident touches the checkout.
+Security engineering reviewed the diagram and the threat list with the checkout and payments teams in March, and in September checked the evidence behind each status: a test, a configuration or a scan report for every threat marked mitigated. The readiness review checks that every mitigation marked mitigated has evidence and that open ones have a date. The model is reviewed again when PAYMENT-AUTH-v1 changes major version, a new element joins the diagram, or a security incident touches the checkout.

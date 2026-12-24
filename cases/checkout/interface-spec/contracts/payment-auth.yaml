@@ -95,7 +95,9 @@ paths:
             type: string
       responses:
         "202":
-          description: The void was accepted
+          description: The void was accepted; the status inquiry then returns VOIDED
+        "404":
+          $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
         "429":
@@ -144,13 +146,13 @@ components:
         order_id: {type: string, maxLength: 64}
         amount: {type: integer, minimum: 1, description: "Minor units"}
         currency: {type: string, pattern: "^[A-Z]{3}$", description: "ISO 4217"}
-        payment_token: {type: string, description: "Token from the provider's hosted fields; never card data"}
+        payment_token: {type: string, description: "Single-use token from the provider's hosted fields, with the 3-D Secure result; never card data"}
     AuthorizationResult:
       type: object
       required: [payment_attempt_id, status]
       properties:
         payment_attempt_id: {type: string}
-        status: {type: string, enum: [AUTHORIZED, DECLINED, VOIDED]}
+        status: {type: string, enum: [PROCESSING, AUTHORIZED, DECLINED, VOIDED]}
         provider_reference: {type: string}
         decline_code: {type: string, description: "Present when DECLINED; not shown to customers verbatim"}
     Problem:
@@ -177,7 +179,7 @@ components:
           schema:
             $ref: "#/components/schemas/Problem"
     NotFound:
-      description: The provider never received the attempt
+      description: The provider has not received the attempt
       content:
         application/problem+json:
           schema:

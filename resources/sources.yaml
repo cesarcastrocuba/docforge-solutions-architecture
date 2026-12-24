@@ -33,6 +33,11 @@ sources:
     publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
     date: "2026-12-05"
     url: "https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.0.3/manuscript/appendices/appendix-f-security-requirements-baseline.qmd"
+  - id: checkout-sca-rts
+    title: "Commission Delegated Regulation (EU) 2018/389: regulatory technical standards for strong customer authentication"
+    publisher: "European Union"
+    date: "2018-03-13"
+    url: "https://eur-lex.europa.eu/eli/reg_del/2018/389/oj"
   - id: checkout-assumptions
     title: "Checkout case: illustrative assumptions (cases/checkout/assumptions.yaml)"
     publisher: "DocForge solutions architecture examples"

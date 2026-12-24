@@ -28,9 +28,9 @@ assumptions:
     why: "Ratings are a judgement for the example, not measurements."
     status: approved
   - id: document-dates
-    value: "dates and versions in document control"
-    used_in: [sad, adr, threat-model, interface-spec, readiness]
-    why: "The handbook gives no dates; the examples use 2026-12 dates."
+    value: "brief January 2026; SAD and ADRs approved 2026-03-06; interface specification approved and threat model reviewed 2026-03-13; build April to September 2026; threat model updated 2026-09-25; readiness review 2026-10-01; deck 2026-10-06; evidence check 2026-10-16; launch 2026-10-19; all customers 2026-11-02"
+    used_in: [case, sad, adr, threat-model, interface-spec, readiness, deck]
+    why: "The handbook gives no dates. The review follows the build, and the launch falls before Black Friday."
     status: approved
   - id: azure-placement
     value: "Azure products in the deployment view"
@@ -64,12 +64,12 @@ assumptions:
     why: "The handbook gives no client; the brief needs one to state business context, scope and stakeholders."
     status: approved
   - id: ordinary-load
-    value: "about 15 order submissions per second on an ordinary day; four peak events a year"
+    value: "about 0.2 order submissions per second on average (6 million orders a year); four peak events a year, with the 500-per-second peak lasting about ten minutes"
     used_in: [case]
     why: "Contrasts the handbook's 500 per second at peak with normal load, which explains why capacity is sized for peaks."
     status: approved
   - id: last-peak-incident
-    value: "40-minute provider degradation at the last Black Friday; about 1,900 double-charge complaints; a few hundred lost order events; three people for two weeks of refunds"
+    value: "40-minute provider degradation on Black Friday 2025; about 1,900 double-charge complaints; a few hundred lost order events; three people for two weeks of refunds"
     used_in: [case, deck]
     why: "The drivers of the programme; the handbook describes the failure modes, not an incident."
     status: approved
@@ -79,7 +79,7 @@ assumptions:
     why: "Shows why the synchronous checkout cannot meet the 2-second objective during provider degradation."
     status: approved
   - id: suite-contract-end
-    value: "hosted commerce suite contract ends in 18 months; go-live at least four months before"
+    value: "hosted commerce suite contract ends in July 2027, 18 months after the brief; go-live at least four months before"
     used_in: [case, readiness]
     why: "The timeline constraint of the programme."
     status: approved
@@ -94,7 +94,7 @@ assumptions:
     why: "Measurable target for reconciliation; the handbook asks to monitor the backlog but gives no target."
     status: approved
   - id: card-data-scope
-    value: "card numbers entered in the provider's hosted fields; the platform is outside the card-data environment"
+    value: "card numbers entered in the provider's hosted fields; card data never reaches the platform; the payment page stays in PCI DSS scope with the storefront programme"
     used_in: [case, threat-model]
     why: "Keeps card data out of scope, consistent with the threat model's 'no card data in logs'."
     status: approved
@@ -129,7 +129,7 @@ assumptions:
     why: "Makes the handbook's 'agreed migration window' concrete."
     status: approved
   - id: readiness-evidence
-    value: "test results quoted as evidence: backlog drained in 4 minutes after a 10-minute broker block; writes paused 52 seconds in a zonal failover; outbox storage sized for one hour of peak rows"
+    value: "test results quoted as evidence: backlog drained in 4 minutes after a 10-minute broker block; writes paused 52 seconds in a zonal failover; outbox storage sized for one hour of peak rows (1.8 million)"
     used_in: [readiness]
     why: "Illustrates what evidence a readiness item cites; the handbook gives the tests, not their results."
     status: approved
@@ -138,3 +138,28 @@ assumptions:
     used_in: [readiness]
     why: "A gradual launch makes rollback cheap; the handbook gives no rollout plan."
     status: approved
+  - id: circuit-breaker
+    value: "opens when 20% of authorizations time out within 30 seconds; one trial call every 10 seconds; at most about 15,000 unknown attempts; status inquiries held to 80 per second"
+    used_in: [sad, adr, interface-spec, threat-model]
+    why: "Without it, a 40-minute degradation at peak would leave more unknown outcomes than reconciliation can resolve in an hour."
+    status: proposed
+  - id: unknown-attempt-rules
+    value: "an attempt without an outcome after one minute counts as unknown; a 'not found' answer counts only when the attempt is 10 minutes old; the payment token is single-use; manual review after four hours; ACCEPTED for over five minutes counts as stuck"
+    used_in: [sad, adr, interface-spec]
+    why: "Closes the race between a late authorization request and a new attempt."
+    status: proposed
+  - id: region-loss
+    value: "asynchronous read replica in a second EU region: RTO 4 hours, RPO 5 minutes for the loss of a region; yearly failover drill"
+    used_in: [sad, readiness]
+    why: "The handbook asks for a regional failover test; the values are typical of an asynchronous replica and a redeployment from code."
+    status: proposed
+  - id: cardholder-authentication
+    value: "the provider's hosted fields run 3-D Secure before the order, and the payment token carries the result"
+    used_in: [case, sad, adr, interface-spec]
+    why: "European card payments need strong customer authentication, and the authorization runs without the customer."
+    status: proposed
+  - id: after-launch
+    value: "Black Friday 2026: peak of 430 submissions per second, p99 acknowledgment 0.9 s, provider slow for eleven minutes, 2,150 unknown attempts, 2,139 resolved within the hour, eleven reviewed by hand, 64 repeated orders after a misread pending message"
+    used_in: [case]
+    why: "Shows how the design behaved and which accepted risk came true."
+    status: proposed
