@@ -214,6 +214,13 @@ The architecture review board accepted the RFC on 17 December and closed one of 
 open questions: the head of platform decides when a stamp is full, up to the tested
 maximum. Filling one beyond 200 tenants needs a new load test, and finance is told.
 
+The first result came in February 2027. A week of sampled production queries was replayed
+on a restored copy with the row-level policies on, and a nightly job of the Usage Meter
+failed: it read every tenant in one query, and no code review had listed it as a path to
+tenant data. The job now runs tenant by tenant, each time with that tenant set. It takes
+longer, and it already gives the count per tenant that metering needs. The policies went
+live in production in March, inside phase 1 *(assumed)*.
+
 ## Principles the design is reviewed against
 
 The six principles of the case, each a rule a design review can test: tenancy is

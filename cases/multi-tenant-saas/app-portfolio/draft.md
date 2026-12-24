@@ -80,7 +80,7 @@ The scores that drive a decision other than Invest, with the reason the board ac
 | Usage Meter | 3 | 2 | Meters requests only, not storage or job minutes, so cost per tier is unknown | Migrate |
 | Billing Spreadsheet Export | 2 | 3 | Works, but only bridges the meter to finance by hand | Tolerate, then retire |
 
-Two scores of 3 are at the threshold. The Identity Gateway signs users in for the whole product and has no tenant context or quotas yet; its standard interfaces can carry both, so the decision is to extend it. The Key Service holds one key for the deployment today and can hold one per tenant.
+Three applications are in Invest with a fit of 3, exactly at the threshold. The Identity Gateway signs users in for the whole product and has no tenant context or quotas yet; its standard interfaces can carry both, so the decision is to extend it. The Search Service keeps one index for all tenants and relies on the caller to filter it; the same engine can enforce a credential limited to one tenant and can run a separate index for a regulated tenant. The Key Service holds one key for the deployment today and can hold one per tenant.
 
 # Recommendations {#sec-recommendations}
 

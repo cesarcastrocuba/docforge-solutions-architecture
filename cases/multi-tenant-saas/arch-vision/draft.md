@@ -104,7 +104,7 @@ Pooled stamps run in Azure West Europe; a regulated stamp runs in the region its
 
 Today's single database holds about 780 pooled tenants, more than three times the tested maximum of a stamp. The target therefore has four pooled stamps of about 195 tenants each: the current deployment becomes the first, and about 585 tenants move to three new ones.
 
-These counts place the tenants of today and leave little room. Four pooled stamps have about 20 free places, and two regulated stamps have none. The fifth pooled stamp is ordered when fewer than 20 places are left. The third regulated stamp is ordered when the next regulated contract enters negotiation, in the region that contract names. It costs about EUR 90,000 a year, against about EUR 500,000 a year from an average regulated tenant [@mtsaas-assumptions].
+These counts place the tenants of today and leave little room. Four pooled stamps have about 20 free places, and two regulated stamps have none. The fifth pooled stamp is ordered when fewer than 20 places are left. The third regulated stamp is ordered when the next regulated contract enters negotiation, in the region that contract names. A full one costs about EUR 90,000 a year, against about EUR 500,000 a year from an average regulated tenant [@mtsaas-assumptions].
 
 # Value Proposition and KPIs {#sec-value_proposition_and_kpis}
 

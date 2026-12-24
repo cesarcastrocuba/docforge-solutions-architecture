@@ -44,6 +44,8 @@ The RFC is written for the engineers who build the change and for the architectu
 
 : Tenancy per layer and tier {#tbl-tenancy}
 
+For a regulated tenant, a dedicated database means a database server of its own. Azure's managed PostgreSQL applies a customer-managed key to a whole server, and only when the server is created [@mtsaas-azure-cmk]. Two tenants on one server would share a key. A regulated stamp therefore runs up to ten database servers.
+
 A verified application-tenant context comes from the identity token and the tenant registry, and it is carried through requests, events and background jobs [@mtsaas-handbook-a7].
 
 ## Tenant context {#sec-tenant_context}
@@ -106,7 +108,7 @@ A stamp is created from code in about ten working days. The head of platform ord
 | Pooled | About 20: four stamps filled to 200 have 800 places for today's 780 tenants | Fewer than 20 places are left, which the tenants signed during 2027 are likely to cause before the split ends | West Europe |
 | Regulated | None: two stamps of 10 hold the 20 tenants of today | A regulated contract enters negotiation. The contract allows 20 working days for onboarding, twice what the stamp needs | The one the contract names |
 
-A regulated stamp costs about EUR 90,000 a year to run. A regulated tenant pays about EUR 500,000 a year on average, so the first tenant on a new stamp covers it. Business tenants that move up to Regulated count as new regulated contracts.
+A full regulated stamp costs about EUR 90,000 a year to run: about EUR 30,000 for what its tenants share and about EUR 6,000 for each of ten database servers. A regulated tenant pays about EUR 500,000 a year on average, so the first tenant on a new stamp covers it [@mtsaas-assumptions]. Business tenants that move up to Regulated count as new regulated contracts.
 
 Quotas apply at the identity gateway and on report generation (illustrative values):
 

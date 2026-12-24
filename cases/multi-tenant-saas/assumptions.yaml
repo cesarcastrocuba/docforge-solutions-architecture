@@ -1,5 +1,5 @@
 # Figures the handbook does not give. Each one is illustrative and needs the
-# author's approval before a document uses it (status: approved -> approved).
+# author's approval before a document uses it (status: proposed -> approved).
 case: multi-tenant-saas
 assumptions:
   - id: tiers
@@ -88,8 +88,13 @@ assumptions:
     used_in: [case]
     why: "Closes an open question of the brief."
     status: proposed
+  - id: replay-result
+    value: "the replay of a week of sampled queries, in February 2027, finds one nightly job of the Usage Meter that reads every tenant in one query; it is changed to run tenant by tenant, and the policies go live in March 2027"
+    used_in: [case]
+    why: "Shows the first step of the rollout changing something."
+    status: proposed
   - id: next-stamp
-    value: "a stamp is created from code in about ten working days; the next pooled stamp is ordered when fewer than 20 places are left; the next regulated stamp when a regulated contract enters negotiation, and the contract allows 20 working days for onboarding; a regulated stamp costs about EUR 90,000 a year; an average regulated tenant pays about EUR 500,000 a year (a third of EUR 31 million over 20 tenants)"
+    value: "a stamp is created from code in about ten working days; the next pooled stamp is ordered when fewer than 20 places are left; the next regulated stamp when a regulated contract enters negotiation, and the contract allows 20 working days for onboarding; a full regulated stamp costs about EUR 90,000 a year, EUR 30,000 for what its tenants share and EUR 6,000 for each of ten database servers; an average regulated tenant pays about EUR 500,000 a year (a third of EUR 31 million over 20 tenants)"
     used_in: [case, arch-vision, rfc]
     why: "Two regulated stamps of ten are full with today's twenty tenants, and winning regulated deals is a goal."
     status: proposed
