@@ -8,17 +8,17 @@ assumptions:
     why: "The handbook gives no schedule; the plan needs one to show gates."
     status: approved
   - id: erp-rate-limit
-    value: "20 orders per second into the vendor adapter"
-    used_in: [migration-plan, arch-review, arch-contract]
+    value: "20 orders in any minute into the vendor adapter, one at a time; each order takes two to three seconds of stock, price and credit checks"
+    used_in: [case, migration-plan, arch-review, arch-contract]
     why: "The handbook says a rate limit is agreed with the ERP team, not its value."
     status: approved
   - id: parallel-period
-    value: "four weeks of parallel reconciliation before cut-over"
+    value: "four weeks of parallel reconciliation, 2027-04-26 to 2027-05-21, with real orders from about 200 invited customers; the store is announced to every customer on 2027-06-01"
     used_in: [migration-plan, roadmap]
     why: "The handbook requires a parallel period, not its length."
     status: approved
   - id: outage-drill
-    value: "an ERP outage of six hours in the drain test"
+    value: "an ERP outage of six hours in the drain test: about 300 orders at 50 an hour, drained in about 15 minutes"
     used_in: [migration-plan, arch-review]
     why: "The handbook says several hours."
     status: approved
@@ -38,13 +38,13 @@ assumptions:
     why: "The findings follow the handbook's trade-offs; their ratings are a judgement for the example."
     status: approved
   - id: document-dates
-    value: "dates and versions in document control"
-    used_in: [migration-plan, roadmap, arch-review, arch-contract]
-    why: "The handbook gives no dates; the examples use 2026-12 dates."
+    value: "brief October 2026; review verdict 2026-12-02, report updated 2026-12-05; migration plan and roadmap 2026-12-05; board 2026-12-09; contract drafted 2026-12-04, changed 2026-12-09, signed 2026-12-11"
+    used_in: [case, migration-plan, roadmap, arch-review, arch-contract, deck]
+    why: "The handbook gives no dates."
     status: approved
   # Case brief (2026-12-05): the fictitious client and its context. Approved by the owner on 2026-12-05.
   - id: client-profile
-    value: "Kestrel Industrial Supply: B2B distributor, about 9,000 business customers, two warehouses, about EUR 180 million revenue, about 1,100 order lines a day, an order desk of fourteen, IT of twelve (ERP four, integration three)"
+    value: "Kestrel Industrial Supply: B2B distributor, about 9,000 business customers, two warehouses, about EUR 180 million revenue, about 400 orders and 1,100 order lines a day, an order desk of fourteen, IT of twelve (ERP four, integration three); an order team of one integration engineer and two contractors"
     used_in: [case]
     why: "The handbook gives the scenario, not the company."
     status: approved
@@ -78,3 +78,13 @@ assumptions:
     used_in: [arch-contract, arch-review]
     why: "Thresholds for the contract's measures."
     status: approved
+  - id: export-content
+    value: "the nightly export gains order and invoice totals and the carriers' dispatch list; carriers collect the next morning"
+    used_in: [case, migration-plan, roadmap, deck]
+    why: "The export is a supported interface; reading the ERP's database is not."
+    status: proposed
+  - id: idempotency-key
+    value: "the store's order identifier is written as the ERP's external document number, which the ERP accepts once"
+    used_in: [case, migration-plan, arch-review, arch-contract]
+    why: "Makes the handbook's idempotent write possible without a record of our own."
+    status: proposed

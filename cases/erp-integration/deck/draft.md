@@ -1,11 +1,11 @@
 ---
-title: "An online store on a three-year-old promise"
+title: "An online store in front of an eleven-year-old ERP"
 subtitle: "Connecting the store and two partners to an ERP that stays the system of record"
 author: "Integration architecture"
 doc_type: "presentation"
 language: "en"
 template: "modern"
-date: "2026-12-05"
+date: "2026-12-09"
 topic: "Legacy ERP integration through an integration platform"
 variants: [full, condensed]
 diagram_style: "outline"
@@ -13,7 +13,7 @@ diagram_style: "outline"
 
 <!-- layout: title -->
 Kicker: Architecture briefing · order integration
-# An online store on a three-year-old promise
+# An online store in front of an eleven-year-old ERP
 Connecting the store and two partners to an ERP that stays the system of record
 
 Note:
@@ -63,7 +63,7 @@ type: c4-container
 id: deck-target
 min_text: 8
 title: "Order path"
-alt: "The online store submits orders to the order service, which keeps them with an outbox in the order store; the ERP adapter reads the outbox and submits the orders to the ERP; reconciliation compares totals between the order store and the ERP."
+alt: "The online store submits orders to the order service, which keeps them with an outbox in the order store; the ERP adapter reads the outbox and submits the orders to the ERP; every night the ERP's export gives reconciliation the totals to compare with the order store."
 relation_labels: technology
 elements:
   - {id: store, kind: system, external: true, label: "Online store", description: "New web shop", at: [0, 0]}
@@ -78,11 +78,11 @@ relations:
   - {from: adapter, to: order-db, label: "Reads outbox", technology: "SQL"}
   - {from: adapter, to: erp, label: "Submits orders", technology: "Messages"}
   - {from: recon, to: order-db, label: "Compares totals", technology: "SQL"}
-  - {from: recon, to: erp, label: "Compares totals", technology: "Read-only SQL"}
+  - {from: erp, to: recon, label: "Order and invoice totals", technology: "Nightly file"}
 ```
 
 Note:
-Only the ERP adapter calls the ERP. It writes idempotently with the order identifier and never exceeds the agreed rate, even while draining a backlog.
+Only the ERP adapter calls the ERP. The ERP accepts each order identifier once, so a repeat has no effect. The adapter never sends more than 20 orders in any minute [@erp-assumptions]: after a six-hour outage about 300 orders wait, and they are in the ERP a quarter of an hour later.
 
 ---
 
@@ -101,16 +101,16 @@ type: c4-container
 id: deck-partner-flow
 min_text: 8
 title: "Partner shipment flow"
-alt: "The partner flows read reference data from the nightly export, send shipment updates to both logistics partners, and route malformed documents to a dead-letter queue."
+alt: "The partner flows read the dispatch list from the nightly export, send shipment updates to both logistics partners, and route malformed documents to a dead-letter queue."
 relation_labels: technology
 elements:
-  - {id: export, kind: database, label: "Nightly export", technology: "Flat file", description: "Reference data", at: [0, 0]}
+  - {id: export, kind: database, label: "Nightly export", technology: "Flat file", description: "Dispatch list", at: [0, 0]}
   - {id: flows, kind: container, label: "Partner flows", technology: "iPaaS mappings", description: "Mapping and connectivity", at: [0, 1]}
   - {id: partner-a, kind: system, external: true, label: "Logistics partner A", description: "Ships orders", at: [0, 2]}
   - {id: dlq, kind: database, label: "Dead-letter queue", technology: "iPaaS", description: "Malformed documents", at: [1, 1]}
   - {id: partner-b, kind: system, external: true, label: "Logistics partner B", description: "Ships orders", at: [1, 2]}
 relations:
-  - {from: export, to: flows, label: "Reference data", technology: "SFTP"}
+  - {from: export, to: flows, label: "Dispatch list", technology: "SFTP"}
   - {from: flows, to: partner-a, label: "Shipment updates", technology: "AS2"}
   - {from: flows, to: partner-b, label: "Shipment updates", technology: "HTTPS"}
   - {from: flows, to: dlq, label: "Malformed document"}
@@ -129,13 +129,13 @@ Four plateaus, a parallel period, and an exit plan
 
 <!-- layout: cards -->
 Kicker: Rollout
-# Nothing goes live before reconciliation is quiet
+# The store opens to everyone after four clean weeks
 
 ## Plateaus
 - Foundations: rate limit and mapping pipeline
 - Partner flows with their own identities
-- Online orders for test traffic
-- Target after the parallel period
+- Online orders for 200 invited customers
+- Every customer from 1 June 2027
 
 ## Proof before cut-over
 - A duplicate leaves one ERP order
@@ -143,7 +143,7 @@ Kicker: Rollout
 - A malformed document reaches the dead-letter path
 
 Note:
-The tests are the handbook's verification list for A.6. Dates are illustrative.
+The tests are the handbook's verification list for A.6. Dates are illustrative [@erp-assumptions].
 
 ---
 
@@ -189,7 +189,7 @@ Kicker: Review
 Source: [@erp-assumptions]
 
 Note:
-Eleven findings in all; these four gate online orders. The architecture contract makes them binding, and the board checks the evidence at the go-live gate. If a condition is open, the go-live date moves, not the condition.
+Eleven findings in all; these four gate online orders. The architecture contract makes them binding, and the review board checks the evidence on 16 April. The first live order waits until all four are closed.
 
 ---
 
@@ -217,5 +217,5 @@ Approving the plan starts the foundations wave: the rate limit with the ERP team
 ---
 
 <!-- layout: closing -->
-# The store stays open, the ERP stays in charge
-Questions and next steps
+# Next: sign the contract, start the foundations
+The first wave starts on 11 January 2027

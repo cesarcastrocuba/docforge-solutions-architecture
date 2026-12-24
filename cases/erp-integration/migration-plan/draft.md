@@ -50,7 +50,7 @@ In scope: order submission, partner shipment exchange, partner credentials and r
 type: deployment
 id: fig-today
 title: "Order integration today"
-alt: "Today the ERP, its nightly export and the vendor message adapter sit in the distributor's data centre; the integration cloud holds the licensed iPaaS tenant with no flows; the logistics partners have no connection."
+alt: "Today the ERP, its nightly export and the vendor message adapter sit in the distributor's data centre; the integration cloud holds the licensed iPaaS tenant with no partner flows; the logistics partners have no connection."
 orientation: landscape
 spacing: compact
 key: right
@@ -62,18 +62,20 @@ view: {as_of: today, level: 3}
 | Area | Baseline | Constraint |
 | :--- | :--- | :--- |
 | ERP interfaces | Nightly flat-file export and vendor message adapter | No other supported interface [@erp-handbook-a6] |
-| Orders | No online channel | The store needs near real-time submission |
-| Partners | No integration | Two partners need shipment updates |
+| Orders | About 400 a day, keyed by the order desk; no online channel | The store needs near real-time submission |
+| Partners | E-mail | Two partners need shipment updates |
 
 # Target {#sec-target}
 
-@fig-target shows the target. Orders are accepted into the order service's store and published through an outbox, so the store stays available when the ERP is down. The ERP adapter is the only component that calls the ERP; it applies the rate limit agreed with the ERP team and writes idempotently using the order identifier. The iPaaS handles partner connectivity and mapping, with mappings kept in version control and promoted through environments.
+@fig-target shows the target. Orders are accepted into the order service's store and published through an outbox, so the store stays available when the ERP is down. The ERP adapter is the only component that calls the ERP; it applies the rate limit agreed with the ERP team. It writes the store's order identifier as the ERP's external document number. The ERP refuses a number it already holds, and the adapter treats that answer as success, so a repeated delivery leaves one order.
+
+The iPaaS handles partner connectivity and mapping, with mappings kept in version control and promoted through environments. The dispatch list leaves with the nightly export and reaches the carriers before the morning collection; their status messages go through the partner flows to the order service, where the customer sees them (the figure leaves this return path out). Reconciliation reads the order and invoice totals in the same export, because the ERP's database is not a supported interface.
 
 ```diagram
 type: deployment
 id: fig-target
 title: "Order integration target"
-alt: "In the target, the online store submits orders to the order service, which keeps orders and outbox rows in the order store; the ERP adapter reads the outbox and submits orders through the vendor adapter; reconciliation compares totals between the order store and the ERP; the iPaaS partner flows read the nightly export and exchange shipment updates with both partners, using credentials from a managed store."
+alt: "In the target, the online store submits orders to the order service, which keeps orders and outbox rows in the order store; the ERP adapter reads the outbox and submits orders through the vendor adapter; the ERP writes the nightly export; reconciliation compares its totals with the order store; the iPaaS partner flows read the dispatch list from the export, and exchange shipment updates with both partners, using credentials from a managed store."
 orientation: landscape
 spacing: compact
 key: right
@@ -109,19 +111,19 @@ model: ../model/erp.yaml
 view: {transition: true, level: 3, at: {store: [0, 0], orders: [0, 1], order-db: [0, 2], secrets: [0, 3], partner-b: [0, 4], adapter: [1, 1], recon: [1, 2], ipaas: [1, 3], partner-a: [1, 4], vendor-adapter: [2, 1], erp: [2, 2], export: [2, 3]}}
 ```
 
-Wave 1 agrees the ERP adapter's rate limit with the ERP team and sets up the iPaaS environments and promotion pipeline. Wave 2 moves the partner credentials and builds the partner flows. Wave 3 builds order submission and runs reconciliation in a parallel period before cut-over.
+Wave 1 agrees the ERP adapter's rate limit with the ERP team and sets up the iPaaS environments and promotion pipeline. Wave 2 moves the partner credentials and builds the partner flows. Wave 3 is online orders. Its build overlaps the first two waves, from February, because a separate team does it; live orders wait for the go/no-go of 16 April. Reconciliation then runs in a parallel period before cut-over.
 
 <!-- migration-waves -->
 
 ## Entry and exit criteria {#sec-wave_criteria}
 
-Dates are the plan; criteria decide. The four conditions of the architecture review gate wave 3 [@erp-assumptions].
+Dates are the plan; criteria decide. The four conditions of the architecture review gate the first live order [@erp-assumptions].
 
 | Wave | Entry criteria | Exit criteria (acceptance) | Decision date |
 | :--- | :--- | :--- | :--- |
 | 1 Foundations | Programme approved; ERP team available in its change window | Rate limit signed by the ERP team (DEL-01); one mapping promoted from test to production (DEL-02); the two payroll mappings in version control | 2027-02-26 |
 | 2 Partner flows | Wave 1 accepted; partners' test endpoints available | Each partner exchanges shipment updates in production for two weeks with no e-mail; dead-letter path tested with a malformed document; one identity per flow (DEL-03) | 2027-04-09 |
-| 3 Online orders | Wave 2 accepted; review conditions AR-01, AR-02, AR-08 and AR-09 closed; go/no-go on 2027-04-16 | Four weeks of parallel period with every reconciliation difference explained; six-hour outage drill passed in production-like test; head of customer service signs | 2027-06-25 |
+| 3 Online orders | For the build: rate limit signed. For live orders: wave 2 accepted; review conditions AR-01, AR-02, AR-08 and AR-09 closed; go/no-go on 2027-04-16 | Four weeks of parallel period with every reconciliation difference explained; six-hour outage drill passed in production-like test; head of customer service signs | 2027-06-25 |
 
 # Dependencies {#sec-dependencies}
 
@@ -133,32 +135,34 @@ Dates are the plan; criteria decide. The four conditions of the architecture rev
 
 # Parallel Period {#sec-parallel_period}
 
-For four weeks the online store takes real orders through the order service and the ERP adapter, while the order desk keeps its manual process for every other channel [@erp-assumptions]. Nothing is keyed twice: an online order reaches the ERP only through the adapter.
+For four weeks, from 26 April to 21 May 2027, the online store takes real orders from about 200 invited customers through the order service and the ERP adapter, while the order desk keeps its manual process for everyone else [@erp-assumptions]. Nothing is keyed twice: an online order reaches the ERP only through the adapter.
 
 | Check | How | When | Pass condition |
 | :--- | :--- | :--- | :--- |
-| Order totals | Nightly reconciliation: order store against ERP, by count and value | Every night | Every difference explained and owned by the next morning |
+| Order totals | Nightly reconciliation: order store against the totals in the ERP's export, by count and value | Every night | Every difference explained and owned by the next morning |
 | Invoice totals | Same job, invoices raised against orders accepted | Every night | Same |
 | Outbox age | Alert at 15 minutes | Continuously | No alert left unanswered |
-| Adapter rate | Measured per minute | Continuously | Never above 20 orders per second |
+| Adapter rate | Measured per minute | Continuously | Never above 20 orders in any minute |
 | Confirmations | Store receives the ERP's confirmation | Every order | Within one hour in ERP working hours |
 
 # Cutover {#sec-cutover}
 
-Order submission goes live after the parallel period: the online store is then announced to every customer, and the order desk moves to exceptions. The go-live runbook:
+Order submission goes live after the parallel period: on 1 June 2027 the online store is announced to every customer, and in the second week the order desk moves to exceptions. The wave is accepted on 25 June. The go-live runbook:
 
 | Time | Step | Owner | Go/no-go check |
 | :--- | :--- | :--- | :--- |
-| Day −2 | Go/no-go: parallel period result, open findings, staffing | Programme manager | Reconciliation clean for four weeks |
-| Day 0, 07:00 | Confirm the adapter's rate cap and alerts in production | Order team | Configuration matches the signed rate |
+| 28 May | Go/no-go: parallel period result, open findings, staffing | Programme manager | Reconciliation clean for four weeks |
+| 1 June, 07:00 | Confirm the adapter's rate cap and alerts in production | Order team | Configuration matches the signed rate |
 | 08:00 | Announce the store to all customers | Head of customer service | — |
 | 08:00–18:00 | Watch outbox age, adapter rate and confirmations hourly | Order team | Within thresholds |
-| Day 1, 08:00 | First full reconciliation after go-live | Finance systems | Every difference owned |
+| 2 June, 08:00 | First full reconciliation after go-live | Finance systems | Every difference owned |
 | Week 2 | Order desk moves to exceptions only | Head of customer service | Orders keyed by hand: none from the store |
 
 # Rollback {#sec-rollback}
 
 The store keeps accepting orders during a rollback, because orders wait in the order store's outbox. Rolling back means pausing the ERP adapter, fixing the cause and draining the backlog within the rate limit. No order is re-entered by hand.
+
+The pause has a cost the desk must know: while the adapter is stopped, stock in the ERP does not move, so the store widens its availability bands and confirmations wait. After four working hours, the head of customer service tells the customers affected.
 
 | Wave | What is rolled back | How | Data effect |
 | :--- | :--- | :--- | :--- |
@@ -176,7 +180,7 @@ Tests cover duplicate delivery to the adapter, an ERP outage of several hours fo
 | Test | Wave | Pass condition |
 | :--- | :--- | :--- |
 | Duplicate delivery | 3 | One ERP order per order identifier |
-| Six-hour ERP outage and drain | 3 | Every order reaches the ERP; rate never above the cap [@erp-assumptions] |
+| Six-hour ERP outage and drain | 3 | About 300 orders reach the ERP in about 15 minutes; never above 20 in any minute [@erp-assumptions] |
 | Mapping promotion | 1 | Change reaches production only through test |
 | Malformed partner document | 2 | Dead-letter path, owner alerted |
 | Acknowledgment at three times today's peak | 3 | Within two seconds, without the ERP |
@@ -184,7 +188,7 @@ Tests cover duplicate delivery to the adapter, an ERP outage of several hours fo
 
 # Decommissioning {#sec-decommissioning}
 
-Partner files from the nightly export stop once both partner flows are accepted. The export itself stays in use for reference data, whose daily freshness has been accepted by the business [@erp-handbook-a6]. The e-mail mailboxes used for shipment updates are kept read-only for one year, then closed. The order desk's manual keying of store orders ends in week 2 after go-live; the desk keeps the exceptions the reconciliation raises and the channels that are not online.
+Nothing in the ERP is retired. The nightly export stays in use for reference data, whose daily freshness has been accepted by the business [@erp-handbook-a6], and now carries the totals and the dispatch list too. What ends is e-mail and manual keying. The e-mail mailboxes used for shipment updates are kept read-only for one year, then closed. The order desk's manual keying of store orders ends in week 2 after go-live; the desk keeps the exceptions the reconciliation raises and the channels that are not online.
 
 # Risks {#sec-risks}
 

@@ -10,25 +10,25 @@ parties:
   - "ERP team"
   - "iPaaS owner"
 version: "1.1.0"
-status: "Draft"
+status: "Signed"
 signatories:
   - name: "Chair, architecture review board"
     role: "Architecture review board"
-    date: "2026-12-02"
+    date: "2026-12-11"
   - name: "Integration team lead"
     role: "Integration team"
-    date: "2026-12-02"
+    date: "2026-12-11"
   - name: "ERP team lead"
     role: "ERP team"
-    date: "2026-12-02"
+    date: "2026-12-11"
   - name: "iPaaS owner"
     role: "iPaaS owner"
-    date: "2026-12-05"
+    date: "2026-12-11"
 language: "en"
-date: "2026-12-02"
+date: "2026-12-11"
 document_control:
   version: "1.1.0"
-  status: "Draft"
+  status: "Signed"
   owner: "Architecture review board"
   reviewers:
     - "Integration team lead"
@@ -37,13 +37,13 @@ document_control:
     - "Head of IT"
   history:
     - version: "1.0.0"
-      date: "2026-12-02"
+      date: "2026-12-04"
       author: "Architecture review board"
       changes: "Contract drafted from the review's recommendations"
     - version: "1.1.0"
-      date: "2026-12-05"
+      date: "2026-12-09"
       author: "Architecture review board"
-      changes: "iPaaS owner as a party; responsibilities; the review's four conditions; measures with thresholds; conformance checkpoints; non-conformance and dispensation register"
+      changes: "Rate limit stated for any single minute, at the ERP team's request; iPaaS owner as a party; measures with thresholds; exit export due before go-live. Signed on 2026-12-11"
 ---
 
 # Parties {#sec-parties}
@@ -55,9 +55,8 @@ This contract is agreed between four parties of the distributor:
 3. **The ERP team**, which owns the ERP and its vendor message adapter.
 4. **The iPaaS owner**, who runs the licensed integration platform for the whole company and sets its standards.
 
-The contract exists because the review approved the design with conditions, and because the design's protection of the ERP depends on four groups doing their part: a rate limit that the ERP team states and the integration team enforces, on a platform the iPaaS owner runs, checked by the board. Without it, each condition would rest on goodwill.
-
-The dates in this draft are illustrative [@erp-assumptions].
+The contract exists because the review approved the design with conditions, and because the design's protection of the ERP depends on four groups doing their part: a rate limit that the ERP team states and the integration team enforces, on a platform the iPaaS owner runs, checked by the board. 
+The dates in this contract are illustrative [@erp-assumptions].
 
 <!-- standards -->
 
@@ -78,10 +77,9 @@ The integration team commits to these principles:
 
 1. **One door to the ERP**: only the ERP adapter calls the ERP, through the vendor message adapter.
 2. **Accept first, write later**: the store's orders are accepted into the order store and published through an outbox.
-3. **Idempotent writes**: the adapter writes to the ERP using the order identifier, so a redelivery has no second effect.
-4. **Agreed rate**: the adapter never exceeds the rate limit agreed with the ERP team, including while draining a backlog.
+3. **Idempotent writes**: the adapter writes the order identifier as the ERP's external document number, which the ERP accepts once, so a redelivery has no second effect.
+4. **Agreed rate**: the adapter submits one order at a time and at most 20 in any minute, including while draining a backlog. An average does not count.
 5. **Portable mappings**: partner mappings live in version control and are promoted through environments; the canonical order contract stays outside the iPaaS.
-
 6. **One identity per flow**: every partner flow has its own credential in the managed credentials store.
 7. **Owned differences**: every reconciliation difference has an owner the next morning.
 
@@ -93,7 +91,7 @@ The integration team commits to these principles:
 | Enforce the rate limit in the adapter | Informed | Accountable | Consulted | — |
 | Build and run partner flows | Informed | Accountable | — | Consulted |
 | Run the iPaaS tenant and its promotion pipeline | Informed | Consulted | — | Accountable |
-| Issue partner credentials | — | Responsible | — | Accountable |
+| Issue partner credentials | Informed | Responsible | — | Accountable |
 | Check conformance | Accountable | Responsible | Consulted | Consulted |
 
 # Conditions from the Review {#sec-review_conditions}
@@ -102,10 +100,10 @@ The review approved the design on four conditions, which this contract makes bin
 
 | Condition | Finding | Evidence that closes it | Due |
 | :--- | :--- | :--- | :--- |
-| The adapter caps its drain rate | AR-01 | A six-hour outage test report within the agreed rate | 2027-03-31 |
-| ERP writes are idempotent | AR-02 | A duplicate-delivery test report: one ERP order per identifier | 2027-03-31 |
+| The adapter caps its drain rate | AR-01 | A six-hour outage test report: about 300 orders, never above 20 in any minute | 2027-04-09 |
+| ERP writes are idempotent | AR-02 | A duplicate-delivery test report: one ERP order per identifier | 2027-04-09 |
 | Every reconciliation difference has an owner | AR-08 | A signed ownership table by kind of difference | 2027-03-15 |
-| Outbox age and drain rate are monitored | AR-09 | An alert fired in test and received by on-call | 2027-03-15 |
+| Outbox age and drain rate are monitored | AR-09 | An alert fired in test and received by on-call | 2027-04-09 |
 
 # Deliverables {#sec-deliverables}
 
@@ -115,7 +113,7 @@ The review approved the design on four conditions, which this contract makes bin
 | DEL-02 | Mapping promotion pipeline | P1 Foundations | A mapping promoted from test to production |
 | DEL-03 | Partner flows with one identity each | P2 Partner flows | Credential inventory |
 | DEL-04 | Order service, outbox and ERP adapter | P3 Online orders | Duplicate and outage test reports |
-| DEL-05 | Exit plan export | P4 Target | Exported mappings and interface definitions |
+| DEL-05 | Exit plan export | P3 Online orders | Exported mappings and interface definitions |
 
 : Contract deliverables {#tbl-erp-deliverables}
 
@@ -136,7 +134,7 @@ The measures run from the first wave and are reported to the board monthly.
 | Measure | Threshold | Action when breached | Reported by |
 | :--- | :--- | :--- | :--- |
 | Outbox age | Older than 15 minutes | Page on-call; incident if older than one hour | Integration team |
-| Adapter rate | Above 20 orders per second for any minute | Incident; the ERP team is told the same day | Integration team |
+| Adapter rate | Above 20 orders in any minute | Incident; the ERP team is told the same day | Integration team |
 | Reconciliation differences | Any open after one working day | Escalate to the finance director | Integration team |
 | Dead-letter documents | Any older than one working day | Escalate to the partner's owner | Integration team |
 | Mappings changed outside the pipeline | Any | Non-conformance (below) | iPaaS owner |
@@ -150,8 +148,8 @@ The thresholds come from the review's scenarios and the case's objectives [@erp-
 | End of P1 Foundations | Before partner flows | DEL-01 and DEL-02 |
 | End of P2 Partner flows | Before online orders | DEL-03; dead-letter path tested |
 | Go/no-go for P3 | 2027-04-16 | The four review conditions; DEL-04 |
-| End of the parallel period | Before the order desk moves to exceptions | Reconciliation clean for four weeks |
-| Six months after P4 | Steady state | Measures within threshold; DEL-05 |
+| End of the parallel period, 2027-05-28 | Before the store is announced to every customer | Reconciliation clean for four weeks; DEL-05 |
+| Six months after P4 | Steady state | Measures within threshold; the yearly exit export planned |
 
 # Governance and Dispensations {#sec-governance_and_dispensations}
 
