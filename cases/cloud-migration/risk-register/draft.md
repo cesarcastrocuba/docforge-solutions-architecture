@@ -102,7 +102,7 @@ Each treatment names its actions with dates, the trigger that says the risk is m
 | :--- | :--- | :--- | :--- |
 | R-01 | Start the bulk copy by 2027-02-08; copy only changes in the window; rehearse the delta copy by 2027-03-05 | The rehearsal's delta copy takes more than one hour | 1 × 4 = 4 |
 | R-02 | Fix a rollback point and a decision date for each wave; report slippage weekly to the steering committee | A wave's decision date passes undecided | 2 × 3 = 6 |
-| R-03 | Read the reporting server's connection logs from 2027-03-01 to 2027-03-31; name a replacement for each reader by 2027-05-14 | A reader without a replacement two weeks before wave 3 | 1 × 3 = 3 |
+| R-03 | Read the reporting server's connection logs from 2027-03-01 to 2027-03-31; name a replacement for each reader by 2027-04-30 | A reader without a replacement on 2027-05-08, two weeks before wave 3 | 1 × 3 = 3 |
 | R-04 | Continuous replication, a schema freeze from 2027-03-01, a final sync and checksums in the window; daily claims totals compared during the parallel run | Row counts or checksums differ before the switch | 1 × 5 = 5 |
 | R-05 | Avoided: the API, the database and the documents move together in wave 2 | — | Closed |
 | R-06 | Quarterly export in open formats, first by 2027-09-30; one restore a year outside Azure, first by 2027-12-31 | A quarterly export missed, or a restore not completed | 2 × 3 = 6 |
