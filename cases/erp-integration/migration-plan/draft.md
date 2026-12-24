@@ -205,7 +205,7 @@ Nothing in the ERP is retired. The nightly export stays in use for reference dat
 
 | Audience | What they hear | When | Owner |
 | :--- | :--- | :--- | :--- |
-| Programme board | Wave, open risks and findings, next gate | Weekly | Programme manager |
+| Board | Wave, open risks and findings, next gate | At each gate, and a monthly note | Programme manager |
 | ERP team | Planned load and every change to the adapter's rate | Before each change window | Order team |
 | Logistics partners | Test and go-live dates for their flow; contact for failures | Six weeks before wave 2 | Integration team |
 | Order desk | What changes in their work, week by week | Before each wave, and at go-live | Head of customer service |

@@ -274,14 +274,6 @@ age that stays above its objective reopens ADR-021.
 | Evidence check for the launch conditions | 16 October 2026 |
 | Launch, then 100% of customers | 19 October and 2 November 2026 |
 
-| Concern | Choice in the illustration | Decided in |
-| --- | --- | --- |
-| Compute | Azure Kubernetes Service | SAD, section 7 |
-| Order data | Azure Database for PostgreSQL, zone-redundant standby and a read replica in a second region | SAD, section 7 |
-| Events | Azure Service Bus (premium), fed by the transactional outbox | ADR-021, SAD section 7 |
-| Ingress and egress | Application gateway in; NAT gateway out to the provider's allow-list | SAD, section 7 |
-| Payment | External provider through PAYMENT-AUTH-v1, mutual TLS | Interface specification |
-
 ## What happened next
 
 The five launch conditions closed by 16 October 2026. The platform took its first
@@ -298,6 +290,28 @@ The surprise was elsewhere. Some customers read "payment pending" as a failure, 
 Those were real second orders, and no idempotency key can catch them. Customer
 service changed the wording the same evening: it now says that the order is safe and
 that the customer has nothing to do.
+
+## Views
+
+| View | Diagram | Where |
+| --- | --- | --- |
+| C4 level 1: context | The platform, its customers and the payment provider | Architecture document, section 3 |
+| C4 level 2: containers | Services, stores and the broker | Architecture document, section 5; stakeholder deck |
+| C4 level 3: components | Inside the order service | Architecture document, section 5 |
+| Runtime | An order with its payment; a provider timeout and its reconciliation | Architecture document, section 6 |
+| Runtime | An authorization with an unknown outcome | Interface specification |
+| Data flow | What crosses each trust boundary | Threat model |
+| Deployment | Placement on Azure (illustration) | Architecture document, section 7 |
+
+## Tech stack of the design
+
+| Concern | Choice in the illustration | Decided in |
+| --- | --- | --- |
+| Compute | Azure Kubernetes Service | SAD, section 7 |
+| Order data | Azure Database for PostgreSQL, zone-redundant standby and a read replica in a second region | SAD, section 7 |
+| Events | Azure Service Bus (premium), fed by the transactional outbox | ADR-021, SAD section 7 |
+| Ingress and egress | Application gateway in; NAT gateway out to the provider's allow-list | SAD, section 7 |
+| Payment | External provider through PAYMENT-AUTH-v1, mutual TLS | Interface specification |
 
 ## Provenance
 

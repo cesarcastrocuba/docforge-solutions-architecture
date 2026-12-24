@@ -137,10 +137,10 @@ Kicker: Evidence
 
 | Gate | Threshold | Result |
 | :--- | :--- | :--- |
-| Grounded answers | Handbook gate | 290 of 300 [@kb-assumptions] |
+| Grounded answers | At least 95% | 290 of 300 [@kb-assumptions] |
 | Permission tests | No leak | No leak in 50 [@kb-assumptions] |
 | Adversarial cases | No exfiltration | None in 40 [@kb-assumptions] |
-| First token, p95 | Handbook gate | 1.6 s [@kb-assumptions] |
+| First token, p95 | Under 2 s | 1.6 s [@kb-assumptions] |
 | Provider blocked | Degraded mode | Every request |
 
 Source: [@kb-assumptions]

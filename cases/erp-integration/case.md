@@ -236,6 +236,15 @@ quarter of an hour would have met it. The signed version, of 11 December, limits
 single minute and allows one order at a time. The agreed number did not change; how it
 is measured did.
 
+## Views
+
+| View | Diagram | Where |
+| --- | --- | --- |
+| Deployment, today, target and transition | The order integration, from one model | Migration plan |
+| Around the adapter | What may call the ERP, and how | Architecture review |
+| Swimlanes | The order process today and in the target | Roadmap |
+| C4 level 2: containers | The order path and the partner shipment flow | Stakeholder deck |
+
 ## Tech stack of the design
 
 | Concern | Choice | Decided in |
