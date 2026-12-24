@@ -5,7 +5,7 @@ author: "Platform architecture"
 doc_type: "presentation"
 language: "en"
 template: "modern"
-date: "2026-12-03"
+date: "2026-12-11"
 topic: "Streaming telemetry platform"
 variants: [full, condensed]
 ---
@@ -16,7 +16,7 @@ Kicker: Architecture review · telemetry
 The stream decision, the design and what a hot partition taught us
 
 Note:
-Three parts: why a partitioned stream, how the platform uses it, and the incident that tested the partition key.
+The platform has carried the whole fleet since the end of October. Three parts: why it is a partitioned stream, how it works, and the incident of 24 November, which is why we are here.
 
 ---
 
@@ -88,7 +88,7 @@ The hot store for alerting is kept apart from the analytical store for history, 
 
 <!-- layout: cards -->
 Kicker: Design rules
-# Three rules keep the stream honest
+# Three rules make the stream safe to read twice
 
 ## Partition by device
 - Order holds within a partition, not across the stream [@telemetry-handbook-10-1-6]
@@ -106,34 +106,34 @@ Kicker: Design rules
 
 <!-- layout: section -->
 # What a hot partition taught us
-One incident, three fixes
+One gateway, one partition, 41 late alerts
 
 ---
 
 <!-- layout: cards -->
 Kicker: Incident
-# Gateways broke the one-device-per-key assumption
+# One gateway made alerts late for 26 customers
 
 ## What happened
-- Reconnecting gateways resent a backlog under one key each
-- One partition lagged; alerts arrived late (illustrative)
+- A firmware update made a gateway resend a day of data
+- 1 of 256 partitions lagged; alerts up to 27 minutes late
 
 ## Why it hurt
-- A few keys dominated traffic [@telemetry-handbook-10-1-6]
-- Lag was alerted as an average
+- One key dominated a partition [@telemetry-handbook-10-1-6]
+- The evaluation named this risk; nobody owned it
 
 ## What changed
 - Lag alerted per partition
-- Rate limit per key; gateways keyed by sensor
+- Rate limit per device identifier
 
 Note:
-Nothing was lost: the stream held the backlog and a replay confirmed the alert state.
+Nothing was lost: the stream held the backlog and a replay confirmed the alert state. 41 alerts from 26 customers were late, three of them from a cold store, and no harm was reported. The lag alert watched an average, so operators noticed before we did. Four fixes are still open, and gateway firmware is on hold until two of them close.
 
 ---
 
 <!-- layout: section -->
 # What we ask the board
-The platform, its staffing, and the fixes from the incident
+Finish the fixes, keep the engineer, release firmware in rings
 
 ---
 
@@ -141,25 +141,25 @@ The platform, its staffing, and the fixes from the incident
 Kicker: Decision
 # We ask the board for three approvals today
 
-## The platform
-- A partitioned event stream for ingestion
-- Replaces synchronous ingestion
+## The open fixes
+- Gateways keyed by sensor, by 15 January
+- Hot-partition test before every release
 
 ## The staffing
-- One more platform engineer
-- For the first year of operation
+- Keep the extra platform engineer
+- From September to the end of 2027
 
-## The incident fixes
-- Re-key gateway measurements
-- Hot-partition test before every release
+## The firmware
+- Gateway updates in rings
+- On hold until resends are paced
 
 Source: [@telemetry-assumptions]
 
 Note:
-The proof of concept drained a reconnect burst of 600,000 measurements in three minutes and rebuilt a day of alert state in 25 minutes [@telemetry-assumptions]. The stream is the hardest option to run, which is why the staffing is part of the decision.
+The extra engineer was approved for the first year of operation, which ends in September 2027 [@telemetry-assumptions]. The stream is the hardest option to run, and the incident showed what happens when a known risk has no one to work on it, so we ask to keep the post to the end of 2027. Holding the firmware delays two features that customers have asked for by about two months.
 
 ---
 
 <!-- layout: closing -->
-# Partition for order, watch every partition, replay to prove it
-Next: the hot-partition load test joins the release checks
+# Next: the first firmware ring, after both fixes close
+Progress on the open actions is reviewed on 15 February 2027

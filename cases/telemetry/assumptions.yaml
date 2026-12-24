@@ -33,8 +33,8 @@ assumptions:
     why: "Scores are a judgement for the example, following the handbook's trade-offs."
     status: approved
   - id: incident
-    value: "the hot-partition incident: its dates, times, durations, affected devices and action items"
-    used_in: [postmortem, deck]
+    value: "the hot-partition incident of 2026-11-24: its times, durations, affected devices and action items. One gateway relaying 1,200 sensors (120 measurements a second) resends a 24-hour buffer of about 10.4 million at 3,140 a second; its partition receives 3,900 a second instead of 780, and its consumer, shared with seven other partitions, can read about 2,500"
+    used_in: [case, postmortem, lld, deck]
     why: "The handbook names skew as the risk; the incident shows it happening and is invented."
     status: approved
   - id: data-owners
@@ -43,9 +43,9 @@ assumptions:
     why: "The handbook gives no organisation."
     status: approved
   - id: document-dates
-    value: "dates and versions in document control"
-    used_in: [data-architecture, tech-eval, lld, postmortem, deck]
-    why: "The handbook gives no dates; the examples use 2026-12 dates."
+    value: "brief January 2026; technology evaluation approved 2026-02-27; data architecture 2026-03-13 and low-level design 2026-03-20, both updated 2026-12-10; build April to August; first devices in September, whole fleet by the end of October 2026; incident 2026-11-24; postmortem 2026-12-03, updated 2026-12-05; board 2026-12-11"
+    used_in: [case, data-architecture, tech-eval, lld, postmortem, deck]
+    why: "The handbook gives no dates. The incident has to follow the launch."
     status: approved
   # Case brief (2026-12-05): the fictitious client and its context. Approved by the owner on 2026-12-05.
   - id: client-profile
@@ -54,7 +54,7 @@ assumptions:
     why: "The handbook gives the scenario, not the company."
     status: approved
   - id: business-drivers
-    value: "a reconnect burst last winter overloaded the current platform for two hours; a cold-store customer lost stock worth about EUR 80,000 after an alert arrived forty minutes late; two retail contracts add about 600,000 devices over eighteen months"
+    value: "a reconnect burst in February 2025 overloaded the current platform for two hours; a cold-store customer lost stock worth about EUR 80,000 after an alert arrived forty minutes late; two retail contracts add about 600,000 devices over eighteen months"
     used_in: [case, tech-eval, deck]
     why: "The drivers behind the programme."
     status: approved
@@ -64,22 +64,22 @@ assumptions:
     why: "The current state the design replaces."
     status: approved
   - id: proof-of-concept
-    value: "two-week proof of concept replaying one day of traffic at three times its rate; burst of 600,000 measurements drained in 4 minutes (queue) and 3 minutes (stream); about 2% of devices out of order on the queue; one day of alert state rebuilt in 25 minutes; operating effort about half a day (queue) and three days (stream); one extra platform engineer for the first year"
-    used_in: [tech-eval]
+    value: "two-week proof of concept replaying one day of traffic at three times its rate; burst of 600,000 measurements a second for one minute drained in 4 minutes (queue, workers at 280,000 a second) and 3 minutes (stream, consumers at 300,000 a second); about 2% of devices out of order on the queue; one day of one partition (67.5 million measurements) rebuilt in 2 hours 20 minutes at 8,000 a second; operating effort about half a day (queue) and three days (stream); one extra platform engineer for the first year, September 2026 to September 2027"
+    used_in: [tech-eval, lld, deck]
     why: "Evidence behind the approved scores."
     status: approved
   - id: incident-impact
-    value: "1 of 256 partitions; about 7,800 devices; one retail distribution centre; 41 late alerts, 3 cold-store; worst lag 27 minutes; action review on 2027-02-15"
+    value: "1 of 256 partitions; about 7,800 devices of several hundred customers; 41 late alerts from 26 customers, 3 of them cold-store alerts at the distribution centre whose gateway caused the load; worst lag 27 minutes; action review on 2027-02-15"
     used_in: [postmortem, deck]
     why: "Quantifies the invented incident consistently with its approved timeline."
     status: approved
   - id: data-volumes
-    value: "about 200 bytes per measurement; stream about 24 TB for 7 days; archive about 500 TB at 5:1 compression; analytical store about 400 TB with per-minute aggregation after 90 days; quality thresholds (dead letters under 0.1% a day, schema version above 1% alerts); erasure by removing the customer link, agreed with the data protection officer"
+    value: "about 200 bytes per measurement; stream about 24 TB for 7 days; archive about 500 TB at 5:1 compression; analytical store about 400 TB with per-minute aggregation after 90 days; quality thresholds (dead letters under 0.1% a day, schema version above 1% alerts); erasure by removing the customer link and, for a home, deleting the device's rows and destroying the key of its archive files, agreed with the data protection officer"
     used_in: [data-architecture]
     why: "Sizing and quality thresholds for the example."
     status: approved
   - id: processor-sizing
-    value: "32 instances normally, up to 256; about 8,000 measurements a second per instance; batches of up to 500 measurements or 100 ms; hot store retry backoff 100 ms to 30 s"
+    value: "32 instances normally, up to 256; about 8,000 measurements a second per instance; batches of up to 500 measurements or 100 ms; hot store retry backoff 100 ms to 30 s; hot store sized for 600,000 writes a second; longest rule window 60 minutes; limit of 200 measurements a second per identifier"
     used_in: [lld]
     why: "Sizing and configuration of the alerting processor."
     status: approved
