@@ -52,7 +52,7 @@ Sizing follows from 200,000 measurements a second at about 200 bytes each [@tele
 | :--- | :--- | :--- | :--- |
 | Measurement stream | 7 days | About 24 TB, before replication | Devices, linearly |
 | Raw archive | 2 years, compressed about 5:1 | About 500 TB | Devices and time |
-| Analytical store | 5 years, aggregated to one row per device and minute after 90 days | About 400 TB | Devices and time |
+| Analytical store | 5 years: every measurement for 90 days (about 310 TB of rows), then one row per device and minute (about 1,000 TB) | About 400 TB, compressed about 3.3:1 by column | Devices and time |
 | Hot store | Device state and 90 days of alerts | Under 1 TB | Devices |
 | Device registry | Every device and its customer link | A few GB | Devices |
 

@@ -108,7 +108,7 @@ Adopt a **partitioned event stream**, keyed by device identifier for per-device 
 | A few devices, or a gateway that sends for many sensors, dominate traffic and overload one partition | Per-device rate limits at ingestion; skew monitoring per partition; load tests of hot partitions [@telemetry-handbook-a3] |
 | Retention shorter than a backfill needs | Raw archive as the backfill path beyond retention |
 | Incompatible schema change breaks consumers | Schema registry with backward-compatibility checks |
-| Operational effort exceeds the team | Managed control plane for the stream; runbooks for rebalancing |
+| Operational effort exceeds the team | A managed stream service, which runs the brokers, their storage and patches; runbooks for what stays with the team: partitions, consumer rebalancing, lag and retention |
 | Eventual consistency surprises readers | Alerts carry the measurement's time; the customer applications show it |
 | The team lacks stream experience | Training before build; the proof of concept's engineers join the platform team's on-call |
 

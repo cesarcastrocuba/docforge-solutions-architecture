@@ -228,13 +228,13 @@ The hold lasts as long as the old partition's lag, about 30 seconds in normal ru
 
 # Resources {#sec-resources}
 
-@fig-lld-deployment shows the processor on Google Cloud in europe-west1 (Belgium), as an illustration. Devices reach ingestion through the load balancer; the stream and both processors run on GKE; the hot store is Bigtable, the analytical store BigQuery and the raw archive Cloud Storage, which the history loader both writes and reads back for backfill. Cloud Monitoring collects consumer lag per partition.
+@fig-lld-deployment shows the processor on Google Cloud in europe-west1 (Belgium), as an illustration. Devices reach ingestion through the load balancer; the stream runs on a managed Kafka service, so the team does not operate brokers; ingestion and both processors run on GKE; the hot store is Bigtable, the analytical store BigQuery and the raw archive Cloud Storage, which the history loader both writes and reads back for backfill. Cloud Monitoring collects consumer lag per partition.
 
 ```diagram
 type: deployment
 id: fig-lld-deployment
 title: "Deployment on Google Cloud (illustration)"
-alt: "Devices reach ingestion on GKE through Cloud Load Balancing; ingestion appends to the measurement stream on GKE; the alerting processor on GKE reads it and writes Bigtable; the history loader on GKE reads it, writes BigQuery and exchanges files with Cloud Storage for archive and backfill; Cloud Monitoring collects consumer lag."
+alt: "Devices reach ingestion on GKE through Cloud Load Balancing; ingestion appends to the measurement stream on a managed Kafka service; the alerting processor on GKE reads it and writes Bigtable; the history loader on GKE reads it, writes BigQuery and exchanges files with Cloud Storage for archive and backfill; Cloud Monitoring collects consumer lag."
 orientation: landscape
 relation_labels: technology
 merge_reverse: true
@@ -245,7 +245,7 @@ elements:
   - {id: devices, kind: system, external: true, label: "Devices", description: "Millions of devices", at: [0, 0]}
   - {id: lb, kind: container, label: "Load balancer", technology: "Cloud Load Balancing", description: "Device TLS endpoint", icon: gcp/cloud-load-balancing, at: [0, 1]}
   - {id: ingest, kind: container, label: "Ingestion", technology: "GKE", description: "Validates and appends", icon: gcp/gke, at: [0, 2]}
-  - {id: stream, kind: queue, label: "Measurement stream", technology: "Partitioned log on GKE", icon: gcp/gke, at: [0, 3]}
+  - {id: stream, kind: queue, label: "Measurement stream", technology: "Managed Kafka", at: [0, 3]}
   - {id: alerting, kind: container, label: "Alerting processor", technology: "GKE", description: "This design", icon: gcp/gke, at: [1, 3]}
   - {id: hot, kind: database, label: "Hot store", technology: "Bigtable", icon: gcp/bigtable, at: [1, 2]}
   - {id: loader, kind: container, label: "History loader", technology: "GKE", description: "History and archive", icon: gcp/gke, at: [0, 4]}

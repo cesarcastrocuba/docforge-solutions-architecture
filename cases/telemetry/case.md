@@ -194,7 +194,8 @@ to be explained and paid for:
 - Event streams keep order within a partition, not across the stream, and the
   partition key decides ordering, parallelism and hotspot risk.
 - The stream is the hardest option to operate; the effort is accepted and
-  staffed, with a managed control plane.
+  staffed. A managed service runs the brokers; partitions, consumer lag and
+  retention stay with the team.
 - The device's customer link stays only in the device registry; the analytical
   store sees a pseudonymous device identifier.
 
@@ -241,7 +242,8 @@ Google Cloud, region europe-west1, as one illustration.
 | Concern | Role | On Google Cloud (illustration) |
 | --- | --- | --- |
 | Entry | Load balancing in front of ingestion | Cloud Load Balancing |
-| Compute | Ingestion, the stream, the alerting processor, the history loader | GKE |
+| Compute | Ingestion, the alerting processor, the history loader | GKE |
+| Measurement stream | Durable log, partitioned by device | Managed Service for Apache Kafka |
 | Hot store | Device state and alerts | Bigtable |
 | Analytical store | History for analysts | BigQuery |
 | Raw archive | Backfill beyond stream retention | Cloud Storage |

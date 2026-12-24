@@ -1,5 +1,5 @@
 # Figures the handbook does not give. Each one is illustrative and needs the
-# author's approval before a document uses it (status: approved -> approved).
+# author's approval before a document uses it (status: proposed -> approved).
 case: telemetry
 assumptions:
   - id: fleet-size
@@ -23,8 +23,8 @@ assumptions:
     why: "The handbook asks for end-to-end lag SLOs, not their value."
     status: approved
   - id: gcp-placement
-    value: "Google Cloud products in the deployment view, in region europe-west1: GKE, Bigtable, BigQuery, Cloud Storage, Cloud Monitoring"
-    used_in: [lld]
+    value: "Google Cloud products in the deployment view, in region europe-west1: GKE, Managed Service for Apache Kafka for the measurement stream, Bigtable, BigQuery, Cloud Storage, Cloud Monitoring"
+    used_in: [case, lld]
     why: "The handbook leaves products open; Google Cloud is one illustration."
     status: approved
   - id: evaluation-scores
@@ -74,7 +74,7 @@ assumptions:
     why: "Quantifies the invented incident consistently with its approved timeline."
     status: approved
   - id: data-volumes
-    value: "about 200 bytes per measurement; stream about 24 TB for 7 days; archive about 500 TB at 5:1 compression; analytical store about 400 TB with per-minute aggregation after 90 days; quality thresholds (dead letters under 0.1% a day, schema version above 1% alerts); erasure by removing the customer link and, for a home, deleting the device's rows and destroying the key of its archive files, agreed with the data protection officer"
+    value: "about 200 bytes per measurement; stream about 24 TB for 7 days; archive about 500 TB at 5:1 compression; analytical store about 1,310 TB of rows (310 TB of measurements for 90 days, then 1,000 TB of minute rows of 200 bytes to five years), about 400 TB at 3.3:1 columnar compression; quality thresholds (dead letters under 0.1% a day, schema version above 1% alerts); erasure by removing the customer link and, for a home, deleting the device's rows and destroying the key of its archive files, agreed with the data protection officer"
     used_in: [data-architecture]
     why: "Sizing and quality thresholds for the example."
     status: approved
