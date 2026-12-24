@@ -63,7 +63,7 @@ The checklist follows the handbook's worked example: the golden set with answera
 | :--- | :--- |
 | Operational excellence | Dashboard, release manifest, escalation queues, review sample, runbooks, training |
 | Security | Permission and adversarial tests, source check and its failure mode, permission feeds, redaction, provider terms, DPIA, works councils, applicability assessment, output links, tracing of an answer to its source, escalation of reworded questions |
-| Reliability | Release gate, degraded mode, deletion path, exit model |
+| Reliability | Release gate, wording versions, degraded mode, deletion path, exit model |
 | Performance efficiency | First token at peak; cost of the permission check |
 | Cost optimization | Cost per resolved question, its reporting and the abuse limits |
 | Sustainability | The exit model's environment between runs |
@@ -74,7 +74,7 @@ Statuses are `met`, `partial`, `not-met` or `n/a`; risks are `high`, `medium` or
 
 <!-- readiness-summary -->
 
-Security carries the most weight and the most open work. Every threat of the threat model has at least one item here, named by its number, and four of those items are not fully met. The intranet connector must treat a missing answer as a denial before launch (SE-09). In three adversarial cases a planted instruction changed the wording of an answer (SE-15); the threat model accepted that residual, and the desks' weekly review looks for it. The escalation rule caught 28 of 30 reworded questions (SE-17); the two it missed got the general rule, marked as guidance, instead of a desk. No test can list every wording, so the desks' own experts use the assistant first, and the pilot widens only if their review finds no answer presented as a decision. The fourth is the permission feed of two repositories (SE-04). It costs freshness, not confidentiality, because the source check runs before the prompt. What else remains is the group CIO's decision on the DPIA. Reliability is complete. Operational excellence depends on people: the compliance queue must be staffed before a question about regulatory interpretation can be escalated.
+Security carries the most weight and the most open work. Every threat of the threat model has at least one item here, named by its number, and four of those items are not fully met. The intranet connector must treat a missing answer as a denial before launch (SE-09). In three adversarial cases a planted instruction changed the wording of an answer (SE-15); the threat model accepted that residual, and the desks' weekly review looks for it. The escalation rule caught 28 of 30 reworded questions (SE-17); the two it missed got the general rule, marked as guidance, instead of a desk. No test can list every wording, so the desks' own experts use the assistant first, and the pilot widens only if their review finds no answer presented as a decision. The fourth is the permission feed of two repositories (SE-04). It costs freshness, not confidentiality, because the source check runs before the prompt. What else remains is the group CIO's decision on the DPIA. Reliability is complete, including the error that started this programme: all 24 golden-set questions on wording versions gave the wording in force on the policy's date, or the candidates side by side when no date was given (RE-05). Operational excellence depends on people: the compliance queue must be staffed before a question about regulatory interpretation can be escalated.
 
 # Open Items and Conditions {#sec-open_items}
 

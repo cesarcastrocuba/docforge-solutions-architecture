@@ -25,7 +25,7 @@ document_control:
     - version: "1.1.0"
       date: "2026-10-09"
       author: "Solutions architect, knowledge assistant"
-      changes: "Version and currency rules for the two legacy policy libraries; permission check at the source before the prompt; propagation targets; deletion path through derived stores; redaction before the model; retention agreed with the data protection officer"
+      changes: "Version and validity rules for the two legacy policy libraries; permission check at the source before the prompt; propagation targets; deletion path through derived stores; redaction before the model; retention agreed with the data protection officer"
 ---
 
 # Scope {#sec-scope}
@@ -101,16 +101,25 @@ Lineage runs from the chunk to the document id and version it came from, and fro
 
 # Master and Reference Data {#sec-master_and_reference_data}
 
-Each repository is the master for its documents and their permissions; the identity provider is the master for group membership. The product catalogue is reference data: it maps each policy wording to its product, its legacy insurer and its validity dates, so the index can tell a current wording from a withdrawn one. Ingestion rejects a document whose product is not in the catalogue, and the content owner is told.
+Each repository is the master for its documents and their permissions; the identity provider is the master for group membership. The product catalogue is reference data: it maps each policy wording to its product, its legacy insurer and its validity dates, so the index can tell the wording of a product on sale from one no longer sold. Ingestion rejects a document whose product is not in the catalogue, and the content owner is told.
 
-Both legacy insurers' wordings stay in the index, because claims under old policies are still handled under them. A chunk carries its validity dates; retrieval prefers the wording valid on the date the user gives, and the answer always names the product, version and validity it cites.
+Both legacy insurers' wordings stay in the index, because claims under old policies are still handled under them. The word *withdrawn* covers two events, and they have opposite effects:
+
+| Event | Effect in the index | Who records it |
+| :--- | :--- | :--- |
+| A product is withdrawn from sale, or a wording is replaced by a new version for new policies | The old wording stays, with the end of its validity set from the product catalogue | Owner of the policy library |
+| A document is withdrawn because it is wrong, or a guideline, procedure or page is superseded | Its chunks are deleted within one working day; a corrected or new version is indexed in its place | Owner of the repository |
+
+A wording leaves the index only when its owner deletes it from the policy library, once no claim can arise under it.
+
+The wording that applies is the one in force when the policy was issued or last renewed. If the question gives the product, the insurer and that date, retrieval keeps the wording valid then. If something is missing and more than one wording could apply, the assistant does not choose: the answer shows the candidate wordings side by side, each with its insurer, product and validity dates, and asks for what is missing. The answer always names the product, version and validity it cites. In the golden set, 24 of the 300 answerable questions turn on the version of a wording, and 8 of them give no date; there, an answer that shows a single wording fails [@kb-assumptions].
 
 # Data Quality {#sec-data_quality}
 
 | Dimension | Measure | Threshold | Owner |
 | :--- | :--- | :--- | :--- |
 | Timeliness | Time from a permission change in a repository to the index | 15 minutes at p95 | Knowledge platform team |
-| Timeliness | Time from a deletion or withdrawal to removal from the index | Within one working day | Knowledge platform team |
+| Timeliness | Time from the deletion of a document, or its withdrawal as wrong or superseded, to removal from the index | Within one working day | Knowledge platform team |
 | Consistency | Chunks whose access groups differ from their document's in the nightly reconciliation | Zero after the reconciliation run | Knowledge platform team |
 | Validity | Policy wordings without product and validity dates | Zero; ingestion rejects them | Content owners |
 | Accuracy | Reviewed answers grounded in their citations | At least 95% | Heads of the two desks |
@@ -145,13 +154,13 @@ Prompts and conversations are personal data of the staff who ask, and sometimes 
 
 | Store | How data leaves it | Checked by |
 | :--- | :--- | :--- |
-| Retrieval index | Chunks deleted when their document is deleted or withdrawn; rebuilt from the repositories when chunking changes | Nightly reconciliation against the repositories |
+| Retrieval index | Chunks deleted when their document is deleted, or withdrawn as wrong or superseded; a policy wording that was once in force stays (@sec-master_and_reference_data); rebuilt from the repositories when chunking changes | Nightly reconciliation against the repositories |
 | Conversation store | Deleted after 30 days | Expiry setting; monthly count of conversations past their age |
 | Review store | Deleted after 12 months | Quarterly retention review |
 | Trace data | Deleted after 90 days; never holds message text | Configuration review |
 | Managed model | Nothing kept beyond the request, under the enterprise terms | Terms reviewed each year with the DPIA |
 
-A deletion in a repository reaches the index within a working day, and the nightly reconciliation proves it; conversations that cited the deleted document keep only its id and version until they expire. Thirty days is short for a claim, so when an answer informs a claim decision the handler copies the citation, document id and version, into the claim file with one action; the claim file keeps it for as long as claim records are kept [@kb-assumptions].
+Such a deletion or withdrawal in a repository reaches the index within a working day, and the nightly reconciliation proves it; conversations that cited the deleted document keep only its id and version until they expire. Thirty days is short for a claim, so when an answer informs a claim decision the handler copies the citation, document id and version, into the claim file with one action; the claim file keeps it for as long as claim records are kept [@kb-assumptions].
 
 # Integration and Interoperability {#sec-integration_and_interoperability}
 

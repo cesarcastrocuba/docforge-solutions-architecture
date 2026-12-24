@@ -25,12 +25,12 @@ assumptions:
     why: "The handbook asks for a measured and budgeted cost, not its value."
     status: proposed
   - id: golden-set
-    value: "450 questions: 300 answerable with expected sources, 60 to be refused, 50 permission tests and 40 adversarial cases; 120 production answers reviewed a week"
-    used_in: [case, tech-eval, threat-model, readiness, deck]
+    value: "450 questions: 300 answerable with expected sources, 60 to be refused, 50 permission tests and 40 adversarial cases; 24 of the 300 turn on the version of a wording, 8 of them without a policy date, and the release candidate answers all 24 as expected; 120 production answers reviewed a week"
+    used_in: [case, tech-eval, data-architecture, threat-model, readiness, deck]
     why: "The handbook describes the golden set's contents, not its size."
     status: proposed
   - id: evaluation-results
-    value: "bake-off for managed, self-hosted and hybrid: grounded 288, 273 and 285 of 300 (confidential slice 77, 70 and 72 of 80); correct refusals 56, 53 and 55 of 60; first token p95 at 40 concurrent users 1.4 s, 1.8 s and 1.5 s; model and retrieval cost per resolved question about EUR 0.04, 3.90 and 2.00; two reserved GPU nodes about EUR 13,000 a month for a 70-billion-parameter open-weight model; an expert day EUR 450, so eight days a month are EUR 3,600; full cost with review about EUR 1.13; weights and scores of the evaluation; release candidate (golden set version 3) 290 of 300 grounded and 57 of 60 correct refusals; first token 1.6 s at 60 concurrent users; exit model 273 of 300 on 2026-11-20; dry-run cost EUR 0.05; three adversarial cases changed the wording of an answer"
+    value: "bake-off for managed, self-hosted and hybrid: grounded 288, 273 and 285 of 300 (confidential slice 77, 70 and 72 of 80); correct refusals 56, 53 and 55 of 60; first token p95 at 40 concurrent users 1.4 s, 1.8 s and 1.5 s; model and retrieval cost per resolved question about EUR 0.04, 3.90 and 2.00; two reserved GPU nodes about EUR 13,000 a month for a 70-billion-parameter open-weight model; an expert day EUR 450, so eight days a month are EUR 3,600; model, retrieval and review about EUR 1.13; at most EUR 2.00 with the whole run budget (6,600 over 3,300 questions); weights and scores of the evaluation; release candidate (golden set version 3) 290 of 300 grounded and 57 of 60 correct refusals; first token 1.6 s at 60 concurrent users; exit model 273 of 300 on 2026-11-20; dry-run cost EUR 0.05; three adversarial cases changed the wording of an answer"
     used_in: [tech-eval, adr, threat-model, readiness, deck]
     why: "Every result is invented to illustrate the method of Sections 19.4 and 19.6."
     status: proposed
@@ -50,8 +50,8 @@ assumptions:
     why: "The handbook says to start managed only if terms and residency are acceptable; the terms are the example's."
     status: proposed
   - id: design-figures
-    value: "permission changes in the index within 15 minutes at p95; deletions within one working day; nightly reconciliation; conversations 30 days; reviews 12 months pseudonymised; traces 90 days without message text; the source check of the top 20 candidates adds 180 ms; group membership cached five minutes; claims procedures and intranet pages without a permission feed until January 2027; customer names and numbers replaced before the model call; the citation copied into the claim file when an answer informs a claim decision; the DPIA reviewed if confidential content passes a third of the index; index and store volumes"
-    used_in: [data-architecture, threat-model, readiness]
+    value: "permission changes in the index within 15 minutes at p95; documents deleted, or withdrawn as wrong or superseded, out of the index within one working day; wordings of products no longer sold, and earlier versions of a wording, kept with validity dates until the content owner deletes them; versions shown side by side when no policy date is given; nightly reconciliation; conversations 30 days; reviews 12 months pseudonymised; traces 90 days without message text; the source check of the top 20 candidates adds 180 ms; group membership cached five minutes; claims procedures and intranet pages without a permission feed until January 2027; customer names and numbers replaced before the model call; the citation copied into the claim file when an answer informs a claim decision; the DPIA reviewed if confidential content passes a third of the index; index and store volumes"
+    used_in: [case, data-architecture, threat-model, readiness]
     why: "The handbook asks for propagation, retention and query-time authorization, not their values."
     status: proposed
   - id: triggers

@@ -45,7 +45,7 @@ Kicker: The problem
 Source: [@kb-assumptions]
 
 Note:
-The figures are illustrative. The complaint review is the reason every answer names the document version it cites.
+The figures are illustrative. The complaint review is the reason every answer names the document version it cites, and shows the possible wordings side by side when the question gives no policy date.
 
 ---
 
@@ -55,7 +55,8 @@ Kicker: Model decision
 
 | Criterion | Managed, EU region | Self-hosted | Hybrid routing |
 | :--- | :--- | :--- | :--- |
-| Grounded answers | 96% [@kb-assumptions] | 91% [@kb-assumptions] | 95%, weaker on confidential [@kb-assumptions] |
+| Grounded answers | 96% [@kb-assumptions] | 91% [@kb-assumptions] | 95%, a tie [@kb-assumptions] |
+| Model and retrieval, per resolved question | EUR 0.04 [@kb-assumptions] | EUR 3.90 [@kb-assumptions] | EUR 2.00 [@kb-assumptions] |
 | First token, p95 | 1.4 s [@kb-assumptions] | 1.8 s [@kb-assumptions] | 1.5 s [@kb-assumptions] |
 | Content leaves the estate | Yes, under terms | No | Internal only |
 | Operations | Provider | Our team | Both |
@@ -64,7 +65,7 @@ Kicker: Model decision
 Source: [@kb-assumptions]
 
 Note:
-Golden set of 450 questions written with the two desks before any option ran [@kb-assumptions]. Restricted content, such as claim files, would reopen the decision.
+Golden set of 450 questions written with the two desks before any option ran [@kb-assumptions]. Managed and hybrid are level on quality, so cost and operations decide between them. Restricted content, such as claim files, would reopen the decision.
 
 ---
 

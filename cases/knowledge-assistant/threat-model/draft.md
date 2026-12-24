@@ -95,6 +95,8 @@ relations:
 | D1 Retrieval index | Chunks with document id, version, classification, validity and access groups | Restricted content; conversations |
 | D2 Conversations | Questions, answers, cited ids and versions, for 30 days | Passages beyond what the answer quotes |
 
+The figure leaves out the review store, with pseudonymised answers kept for 12 months, and the evaluation repository. Both are open only to the desks' reviewers and the data scientist by role, as the data architecture sets out; the platform team reads the evaluation repository to run the release gate.
+
 # Trust Boundaries {#sec-trust_boundaries}
 
 - **Staff boundary**, between the user and the answer service: everything typed is untrusted, although the user is an employee.

@@ -6,8 +6,9 @@ status: "accepted"
 date: "2026-09-25"
 decision_makers:
   - "Group CIO"
-  - "Solutions architect, knowledge assistant"
 consulted:
+  - "Architecture board"
+  - "Solutions architect, knowledge assistant"
   - "Data protection officer"
   - "Security architecture"
   - "Group cloud platform lead"
@@ -52,11 +53,11 @@ In order of weight, as agreed before the evaluation [@kb-handbook-19-4]:
 
 # Decision Outcome {#sec-decision_outcome}
 
-Chosen option: "Managed model in an EU region", because it scored highest on the weighted criteria and leads on groundedness, latency and cost, while its terms exclude training on inputs and keep processing in the EU [@kb-assumptions]. Restricted content stays out of the index, and the self-hosted model is kept as an evaluated exit rather than a running second stack.
+Chosen option: "Managed model in an EU region", because it scored highest on the weighted criteria. On groundedness it is level with hybrid routing, within sampling error, and ahead of the self-hosted model; it costs a small fraction of either and leaves the team no production model to run. Its terms exclude training on inputs and keep processing in the EU [@kb-assumptions]. Restricted content stays out of the index, and the self-hosted model is kept as an evaluated exit rather than a running second stack.
 
 ## Consequences {#sec-consequences}
 
-- Good, because the pilot can start with the best-measured quality and the lowest cost per resolved question.
+- Good, because the pilot can start with a quality no other option beat and the lowest cost per resolved question.
 - Good, because the provider carries the model's capacity, patching and serving, which a team of six could not staff alongside the retrieval path.
 - Bad, because internal and confidential content leaves the group's own estate for each request; the DPIA must accept it under the enterprise terms, and a refusal reopens this record [@kb-assumptions].
 - Bad, because the provider can change behaviour or retire the version; the pinned version in the release manifest and the release gate catch a change before staff see it [@kb-handbook-19-6].
@@ -79,7 +80,8 @@ Review triggers: restricted content comes into scope; the provider's terms chang
 
 A large model from the managed model service of the group's cloud provider, in an EU region, under enterprise terms.
 
-- Good, because it was the most grounded on the golden set, including the confidential slice.
+- Good, because it was the most grounded on the golden set, level with hybrid routing and clearly ahead of the self-hosted model.
+- Good, because it costs cents per resolved question at pilot volume.
 - Good, because the provider runs the model; the team runs retrieval, permissions and evaluation, where the risk is.
 - Bad, because content leaves the estate for each request, so restricted content must stay out.
 - Bad, because behaviour can change on the provider's schedule.
@@ -97,7 +99,8 @@ An open-weight model of about 70 billion parameters on two reserved GPU nodes.
 
 The managed model for internal content, the self-hosted model for confidential content.
 
-- Good, because confidential content would stay in the estate.
+- Good, because confidential content would stay in the estate, at an overall quality within sampling error of the managed model.
+- Bad, because it costs about EUR 2.00 in model and retrieval per resolved question, fifty times the managed model.
 - Bad, because the team would run both stacks and a router whose misclassification would send confidential content to the managed model anyway.
 - Bad, because the confidential share of questions in the pilot does not justify the second stack; it is what restricted content would justify.
 

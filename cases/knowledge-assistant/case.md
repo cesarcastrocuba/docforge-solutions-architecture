@@ -102,6 +102,7 @@ or acceptance; actions in the claims or policy systems; customers.
 | Data protection officer | Prompts and logs as personal data | Advises on the DPIA in writing and monitors it (C) |
 | Content owners | Current, correct documents | Own their repositories' metadata (R) |
 | Security architecture | Permissions, injection, exfiltration | Approves the threat model (A) |
+| Architecture board | One defensible choice of model and hosting | Advises the group CIO on it (C) |
 | Works councils | Monitoring of staff | Consultation or agreement before launch in each country, as national law requires (C) |
 
 ## 8. Requirements
@@ -119,7 +120,7 @@ conversation attached; every answer shows the version of the document it cites.
 | 3 | Privacy | Confidential content is not used for training; prompts are personal data *(handbook 19.9, 19.5.4)* |
 | 4 | Performance | First token under 2 seconds at p95 *(handbook 19.9)* |
 | 5 | Cost | Cost per resolved question measured and budgeted *(handbook 19.9)* |
-| 6 | Freshness | A withdrawn or changed document stops being cited within a day *(assumed)* |
+| 6 | Freshness | A document that its owner deletes, or withdraws because it is wrong or superseded, stops being cited within a working day; a policy wording that was once in force stays, with its dates *(assumed)* |
 
 ## 9. Constraints
 
@@ -153,8 +154,8 @@ Open questions for the steering committee:
 
 | Deliverable | Audience | Decision it supports |
 | --- | --- | --- |
-| Technology evaluation of models and hosting | Architecture board | Which model and hosting option, on which evidence |
-| ADR: model and hosting | Architecture board | The decision, its exit path and the triggers that reopen it |
+| Technology evaluation of models and hosting | Group CIO, advised by the architecture board | Which model and hosting option, on which evidence |
+| ADR: model and hosting | Group CIO, advised by the architecture board | The decision, its exit path and the triggers that reopen it |
 | Data architecture | Content owners, data protection officer | Which content goes in, how permissions and deletions follow it |
 | Threat model | Security architecture | Which threats are controlled, and how that is tested |
 | Production readiness review | Steering committee | Whether the pilot may start, and on what conditions |
@@ -175,8 +176,8 @@ Open questions for the steering committee:
 
 1. **Choose the model on the workload.** A golden set of 450
    questions written with the two desks scores three options before anyone
-   argues for one *(assumed)*. A managed model in an EU region wins on cost and
-   on the confidential slice, and ties hybrid routing overall; a self-hosted
+   argues for one *(assumed)*. A managed model in an EU region ties hybrid
+   routing on quality, and wins on cost and on what the team has to run; a self-hosted
    open-weight model stays evaluated as the exit path *(handbook 19.4)*.
 2. **Keep permissions in the retrieval path.** Every chunk carries its document's
    access groups, and retrieval considers only those the asker's groups match.
@@ -185,13 +186,18 @@ Open questions for the steering committee:
    model unless the asker may read it *(handbook 19.3.5, 19.5)*. The check fails
    closed, and the index follows permission changes from a feed and is
    reconciled nightly.
-3. **Treat content as data.** Retrieved passages are marked as untrusted, the
+3. **Keep old wordings, with their dates.** Claims under an old policy still need the
+   wording it was sold with, so that wording stays in the index with its product, insurer and
+   validity dates. When a question gives no policy date and more than one wording could
+   apply, the answer shows them side by side. A document that is wrong, or a guideline or
+   procedure that is superseded, is deleted from the index.
+4. **Treat content as data.** Retrieved passages are marked as untrusted, the
    model has no tools that act, and the output is checked for citations before
    it is shown *(handbook 19.9)*.
-4. **Escalate rather than guess.** A question about the coverage of a specific
+5. **Escalate rather than guess.** A question about the coverage of a specific
    claim, an underwriting decision outside the asker's authority or a regulatory
    interpretation goes to the right desk with the conversation attached.
-5. **Launch small, on evidence.** The readiness review checks the golden set,
+6. **Launch small, on evidence.** The readiness review checks the golden set,
    the permission tests, the escalation rules, the fallback and the DPIA. The pilot starts with the
    desks' own experts and widens to 180 users in the two countries whose works
    councils have been consulted.
