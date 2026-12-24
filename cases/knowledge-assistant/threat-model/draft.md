@@ -84,8 +84,8 @@ relations:
   - {from: answer, to: sources, label: "permission check"}
   - {from: answer, to: conv, label: "conversation"}
   - {from: answer, to: desks, label: "escalation"}
-  - {from: answer, to: index, label: "query, groups"}
-  - {from: index, to: answer, label: "permitted chunks"}
+  - {from: answer, to: index, label: "query"}
+  - {from: index, to: answer, label: "chunks"}
   - {from: sources, to: ingest, label: "documents, permissions"}
   - {from: ingest, to: index, label: "chunks, groups"}
 ```
