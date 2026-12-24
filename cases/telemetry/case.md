@@ -215,9 +215,10 @@ and 27 minutes late at worst *(assumed)*. Nothing was lost, and a replay confirm
 the state.
 
 The lag alert watched the consumer group's average, so it never fired. Lag is now
-alerted per partition and ingestion limits each identifier. Three fixes were still
+alerted per partition and ingestion limits each identifier. Four fixes were still
 open when the board met: a new key for gateways, a hot-partition test in the release
-checks, and firmware released in rings. The lesson the client drew is about the
+checks, firmware released in rings, and firmware that keeps its send position across an
+update. The lesson the client drew is about the
 evaluation, not about streams: a mitigation in a risk table does nothing until it is
 a piece of work with an owner and a date.
 
@@ -229,6 +230,7 @@ a piece of work with an owner and a date.
 | C4 level 3: components | Inside the alerting processor | Low-level design |
 | Data flow | Ingestion, stream, consumer groups, stores and archive | Data architecture |
 | Runtime | A rebuild into a new projection | Low-level design |
+| Runtime | A gateway moves to its new partition key | Low-level design |
 | Deployment | Placement on Google Cloud (illustration) | Low-level design |
 
 ## Tech stack of the design

@@ -79,7 +79,7 @@ assumptions:
     why: "Sizing and quality thresholds for the example."
     status: approved
   - id: processor-sizing
-    value: "32 instances normally, up to 256; about 8,000 measurements a second per instance; batches of up to 500 measurements or 100 ms; hot store retry backoff 100 ms to 30 s; hot store sized for 600,000 writes a second; longest rule window 60 minutes; limit of 200 measurements a second per identifier"
+    value: "32 instances normally, up to 256; about 8,000 measurements a second per instance; batches of up to 500 measurements or 100 ms; hot store retry backoff 100 ms to 30 s; hot store sized for 600,000 writes a second; longest rule window 60 minutes; limit of 200 measurements a second per identifier; a gateway keeps up to 24 hours of measurements in its buffer; a gateway is held for about 30 seconds while its key changes, and at most two minutes"
     used_in: [lld]
     why: "Sizing and configuration of the alerting processor."
     status: approved
