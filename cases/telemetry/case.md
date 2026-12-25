@@ -256,3 +256,9 @@ Derived from Appendix A.3 of the *Solutions Architecture Handbook* by Franz Cés
 release v6.0.3, with section 10.1.6 that it cites, under CC BY-SA 4.0. Every figure that the
 handbook does not give is listed in `assumptions.yaml` and marked illustrative.
 Veltrix Energy Services, its people and every figure marked *(assumed)* are fictitious.
+
+## Related cases in the library
+
+These cases of other handbooks take up a related subject.
+
+- *Detection and incident response cases*: [Halving SIEM ingest without losing coverage](https://cesarcastrocuba.github.io/docforge-detection-response/site/telemetry-half-cost/index.html)

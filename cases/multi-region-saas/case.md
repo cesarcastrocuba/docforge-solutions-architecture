@@ -255,3 +255,9 @@ Derived from Appendix A.2 of the *Solutions Architecture Handbook* by Franz Cés
 Castro Cuba, release v6.0.3, with sections 11.7.4 and 12.4.2 that it cites, under
 CC BY-SA 4.0. Lumenvault, its people and every figure marked *(assumed)* are
 fictitious and listed in `assumptions.yaml`.
+
+## Related cases in the library
+
+These cases of other handbooks take up a related subject.
+
+- *Enterprise architecture cases*: [Keeping important business services within tolerance](https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/operational-resilience/index.html)
