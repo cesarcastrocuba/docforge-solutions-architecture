@@ -253,3 +253,11 @@ Handbook* by Franz César Castro Cuba, release v6.2.0, under CC BY-SA 4.0. The
 handbook gives the method and the requirements, not this scenario: Norvane
 Insurance Group, its people and every figure are fictitious and listed in
 `assumptions.yaml`.
+
+## Related cases in the library
+
+These cases of other handbooks take up a related subject.
+
+- *AI systems architecture cases*: [A reliable answer in the store](https://cesarcastrocuba.github.io/docforge-ai-systems-architecture/site/store-assistant/index.html)
+- *AI systems architecture cases*: [Seven degrees for minced meat](https://cesarcastrocuba.github.io/docforge-ai-systems-architecture/site/food-safety-knowledge/index.html)
+- *Enterprise architecture cases*: [Governing generative AI in customer service](https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/generative-ai/index.html)

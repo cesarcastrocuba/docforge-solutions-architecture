@@ -318,3 +318,10 @@ that the customer has nothing to do.
 Derived from Appendix A.1, A.4 and A.5 of the *Solutions Architecture Handbook*
 by Franz César Castro Cuba, release v6.0.3, under CC BY-SA 4.0. Harbourline
 Outfitters, its people and every figure marked *(assumed)* are fictitious.
+
+## Related cases in the library
+
+These cases of other handbooks take up a related subject.
+
+- *Software architecture cases*: [The Order service, from prototype to reference design](https://cesarcastrocuba.github.io/docforge-software-architecture/site/order-service/index.html)
+- *Software architecture cases*: [The annual sale](https://cesarcastrocuba.github.io/docforge-software-architecture/site/annual-sale/index.html)

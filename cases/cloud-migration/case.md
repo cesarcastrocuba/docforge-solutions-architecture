@@ -287,3 +287,10 @@ Derived from Sections 18.1.1, 18.1.4, 18.2.3 and 18.2.4 of the *Solutions
 Architecture Handbook* by Franz César Castro Cuba, release v6.0.3, under CC BY-SA
 4.0. The handbook gives the method, not this scenario: Norvane Insurance Group, its
 people and every figure are fictitious and listed in `assumptions.yaml`.
+
+## Related cases in the library
+
+These cases of other handbooks take up a related subject.
+
+- *Enterprise architecture cases*: [Retiring the ERP and leaving the data centre](https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/erp-datacentre-exit/index.html)
+- *Security architecture cases*: [Security guardrails for the first cloud migration wave](https://cesarcastrocuba.github.io/docforge-security-architecture/site/cloud-wave-guardrails/index.html)
