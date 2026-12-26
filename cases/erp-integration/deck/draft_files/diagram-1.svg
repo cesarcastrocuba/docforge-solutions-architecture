@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860.2 266.0" width="860.2pt" height="266.0pt" role="img">
+<title>Diagram</title>
+<desc>The online store submits orders to the order service, which keeps them with an outbox in the order store; the ERP adapter reads the outbox and submits the orders to the ERP; every night the ERP's export gives reconciliation one line per store order to compare with the order store.</desc>
+<g font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+<line x1="166.0" y1="56.0" x2="235.4" y2="56.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="235.4,56.0 227.4,60.0 227.4,52.0" fill="#424242"/>
+<line x1="395.4" y1="56.0" x2="464.8" y2="56.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="464.8,56.0 456.8,60.0 456.8,52.0" fill="#424242"/>
+<line x1="544.8" y1="138.0" x2="544.8" y2="106.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="544.8,106.0 548.8,114.0 540.8,114.0" fill="#424242"/>
+<line x1="624.8" y1="188.0" x2="694.2" y2="188.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="694.2,188.0 686.2,192.0 686.2,184.0" fill="#424242"/>
+<line x1="694.2" y1="56.0" x2="624.8" y2="56.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="624.8,56.0 632.8,52.0 632.8,60.0" fill="#424242"/>
+<line x1="774.2" y1="138.0" x2="774.2" y2="106.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="774.2,106.0 778.2,114.0 770.2,114.0" fill="#424242"/>
+<rect x="6.0" y="6.0" width="160.0" height="100.0" rx="6" ry="6" fill="#FFFFFF" stroke="#B71C1C" stroke-width="2"/>
+<text x="86.0" y="48.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#B71C1C">Online store</text>
+<text x="86.0" y="60.6" font-size="9.0" text-anchor="middle" fill="#B71C1C">[Software System]</text>
+<text x="86.0" y="71.9" font-size="9.0" text-anchor="middle" fill="#B71C1C">New web shop</text>
+<rect x="235.4" y="6.0" width="160.0" height="100.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="315.4" y="48.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">Order service</text>
+<text x="315.4" y="60.6" font-size="9.0" text-anchor="middle" fill="#1565C0">[Container: Container]</text>
+<text x="315.4" y="71.9" font-size="9.0" text-anchor="middle" fill="#1565C0">Owns the order lifecycle</text>
+<path d="M 464.8,18.0 L 464.8,94.0 A 80.0,12.0 0 0 0 624.8,94.0 L 624.8,18.0 Z" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<ellipse cx="544.8" cy="18.0" rx="80.0" ry="12.0" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="544.8" y="48.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">Order store</text>
+<text x="544.8" y="60.6" font-size="9.0" text-anchor="middle" fill="#1565C0">[Database: Relational]</text>
+<text x="544.8" y="71.9" font-size="9.0" text-anchor="middle" fill="#1565C0">Orders and outbox</text>
+<rect x="694.2" y="6.0" width="160.0" height="100.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="774.2" y="48.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">Reconciliation</text>
+<text x="774.2" y="60.6" font-size="9.0" text-anchor="middle" fill="#1565C0">[Container: Nightly job]</text>
+<text x="774.2" y="71.9" font-size="9.0" text-anchor="middle" fill="#1565C0">Compares each order</text>
+<rect x="464.8" y="138.0" width="160.0" height="100.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="544.8" y="180.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">ERP adapter</text>
+<text x="544.8" y="192.6" font-size="9.0" text-anchor="middle" fill="#1565C0">[Container: Anti-corruption]</text>
+<text x="544.8" y="203.9" font-size="9.0" text-anchor="middle" fill="#1565C0">Only caller of the ERP</text>
+<rect x="694.2" y="138.0" width="160.0" height="100.0" rx="6" ry="6" fill="#FFFFFF" stroke="#B71C1C" stroke-width="2"/>
+<text x="774.2" y="180.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#B71C1C">ERP</text>
+<text x="774.2" y="192.6" font-size="9.0" text-anchor="middle" fill="#B71C1C">[Software System]</text>
+<text x="774.2" y="203.9" font-size="9.0" text-anchor="middle" fill="#B71C1C">System of record</text>
+<rect x="185.7" y="50.0" width="30.0" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="200.7" y="59.5" font-size="8.0" text-anchor="middle" fill="#222222">HTTPS</text>
+<rect x="419.5" y="50.0" width="21.2" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="430.1" y="59.5" font-size="8.0" text-anchor="middle" fill="#222222">SQL</text>
+<rect x="534.2" y="120.0" width="21.2" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="544.8" y="129.5" font-size="8.0" text-anchor="middle" fill="#222222">SQL</text>
+<rect x="637.9" y="182.0" width="43.2" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="659.5" y="191.5" font-size="8.0" text-anchor="middle" fill="#222222">Messages</text>
+<rect x="648.9" y="50.0" width="21.2" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="659.5" y="59.5" font-size="8.0" text-anchor="middle" fill="#222222">SQL</text>
+<rect x="743.8" y="120.0" width="60.8" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="774.2" y="129.5" font-size="8.0" text-anchor="middle" fill="#222222">Nightly file</text>
+<g class="diagram-legend">
+<rect x="20.0" y="246.0" width="26.0" height="14.0" rx="6" ry="6" fill="#FFFFFF" stroke="#B71C1C" stroke-width="2"/>
+<text x="51.0" y="256.0" font-size="8.0" text-anchor="start" fill="#444444">External Software System</text>
+<rect x="172.6" y="246.0" width="26.0" height="14.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="203.6" y="256.0" font-size="8.0" text-anchor="start" fill="#444444">Container</text>
+<path d="M 259.2,249.5 L 259.2,256.5 A 13.0,3.5 0 0 0 285.2,256.5 L 285.2,249.5 Z" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<ellipse cx="272.2" cy="249.5" rx="13.0" ry="3.5" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="290.2" y="256.0" font-size="8.0" text-anchor="start" fill="#444444">Database</text>
+<line x1="341.4" y1="253.0" x2="367.4" y2="253.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="367.4,253.0 359.4,257.0 359.4,249.0" fill="#424242"/>
+<text x="372.4" y="256.0" font-size="8.0" text-anchor="start" fill="#444444">Relationship</text>
+</g>
+</g>
+</svg>

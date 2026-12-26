@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 696.0 626.0" width="696.0pt" height="626.0pt" role="img">
+<title>Diagram</title>
+<desc>Staff send questions to the answer service, which reads the asker's group membership from the identity provider's directory, sends passages and the question to the managed model and receives a draft answer, checks candidate documents against the source repositories before the prompt, writes conversations to the conversation store, escalates to the expert desks and queries the retrieval index with the asker's groups. Ingestion reads documents and permission changes from the repositories and writes chunks to the index.</desc>
+<g font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+<rect x="20.0" y="20.0" width="196.0" height="136.0" fill="none" stroke="#C0392B" stroke-width="1" stroke-dasharray="5 3"/>
+<rect x="480.0" y="20.0" width="196.0" height="136.0" fill="none" stroke="#C0392B" stroke-width="1" stroke-dasharray="5 3"/>
+<rect x="20.0" y="170.0" width="656.0" height="286.0" fill="none" stroke="#C0392B" stroke-width="1" stroke-dasharray="5 3"/>
+<rect x="250.0" y="470.0" width="196.0" height="136.0" fill="none" stroke="#C0392B" stroke-width="1" stroke-dasharray="5 3"/>
+<line x1="125.8" y1="105.0" x2="294.6" y2="215.1" stroke="#707070" stroke-width="1"/>
+<polygon points="294.6,215.1 285.8,214.1 290.1,207.4" fill="#707070"/>
+<line x1="308.5" y1="200.3" x2="162.4" y2="105.0" stroke="#707070" stroke-width="1"/>
+<polygon points="162.4,105.0 171.3,106.0 166.9,112.7" fill="#707070"/>
+<line x1="348.0" y1="105.0" x2="348.0" y2="188.0" stroke="#707070" stroke-width="1"/>
+<polygon points="348.0,188.0 344.0,180.0 352.0,180.0" fill="#707070"/>
+<line x1="387.5" y1="200.3" x2="533.6" y2="105.0" stroke="#707070" stroke-width="1"/>
+<polygon points="533.6,105.0 529.1,112.7 524.7,106.0" fill="#707070"/>
+<line x1="570.2" y1="105.0" x2="401.4" y2="215.1" stroke="#707070" stroke-width="1"/>
+<polygon points="401.4,215.1 405.9,207.4 410.2,214.1" fill="#707070"/>
+<line x1="348.0" y1="288.0" x2="348.0" y2="521.0" stroke="#707070" stroke-width="1"/>
+<polygon points="348.0,521.0 344.0,513.0 352.0,513.0" fill="#707070"/>
+<line x1="288.0" y1="238.0" x2="198.0" y2="238.0" stroke="#707070" stroke-width="1"/>
+<polygon points="198.0,238.0 206.0,234.0 206.0,242.0" fill="#707070"/>
+<line x1="315.7" y1="280.1" x2="131.0" y2="521.0" stroke="#707070" stroke-width="1"/>
+<polygon points="131.0,521.0 132.7,512.2 139.1,517.1" fill="#707070"/>
+<line x1="406.8" y1="228.0" x2="498.0" y2="228.0" stroke="#707070" stroke-width="1"/>
+<polygon points="498.0,228.0 490.0,232.0 490.0,224.0" fill="#707070"/>
+<line x1="498.0" y1="248.0" x2="406.8" y2="248.0" stroke="#707070" stroke-width="1"/>
+<polygon points="406.8,248.0 414.8,244.0 414.8,252.0" fill="#707070"/>
+<line x1="374.1" y1="521.0" x2="530.7" y2="418.8" stroke="#707070" stroke-width="1"/>
+<polygon points="530.7,418.8 526.2,426.5 521.9,419.8" fill="#707070"/>
+<line x1="578.0" y1="338.0" x2="578.0" y2="255.0" stroke="#707070" stroke-width="1"/>
+<polygon points="578.0,255.0 582.0,263.0 574.0,263.0" fill="#707070"/>
+<rect x="38.0" y="71.0" width="160.0" height="34.0" fill="#FFFFFF" stroke="#999999" stroke-width="1"/>
+<text x="118.0" y="92.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#333333">Staff</text>
+<rect x="268.0" y="71.0" width="160.0" height="34.0" fill="#FFFFFF" stroke="#999999" stroke-width="1"/>
+<text x="348.0" y="92.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#333333">Identity provider</text>
+<rect x="498.0" y="71.0" width="160.0" height="34.0" fill="#FFFFFF" stroke="#999999" stroke-width="1"/>
+<text x="578.0" y="92.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#333333">Managed model</text>
+<path d="M 198.0,221.0 L 38.0,221.0 L 38.0,255.0 L 198.0,255.0" fill="none" stroke="#444444" stroke-width="1"/>
+<text x="118.0" y="242.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#333333">D2 Conversations</text>
+<ellipse cx="348.0" cy="238.0" rx="60.0" ry="50.0" fill="#438DD5" stroke="#1168BD" stroke-width="1"/>
+<text x="348.0" y="235.2" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">1. Answer</text>
+<text x="348.0" y="249.0" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">service</text>
+<rect x="268.0" y="521.0" width="160.0" height="34.0" fill="#FFFFFF" stroke="#999999" stroke-width="1"/>
+<text x="348.0" y="542.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#333333">Source repositories</text>
+<rect x="38.0" y="521.0" width="160.0" height="34.0" fill="#FFFFFF" stroke="#999999" stroke-width="1"/>
+<text x="118.0" y="542.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#333333">Expert desks</text>
+<path d="M 658.0,221.0 L 498.0,221.0 L 498.0,255.0 L 658.0,255.0" fill="none" stroke="#444444" stroke-width="1"/>
+<text x="578.0" y="242.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#333333">D1 Retrieval index</text>
+<ellipse cx="578.0" cy="388.0" rx="60.0" ry="50.0" fill="#438DD5" stroke="#1168BD" stroke-width="1"/>
+<text x="578.0" y="392.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">2. Ingestion</text>
+<rect x="141.4" y="130.4" width="39.2" height="12.0" fill="#FFFFFF"/>
+<text x="161.0" y="139.4" font-size="8.0" text-anchor="middle" fill="#444444">question</text>
+<rect x="223.8" y="133.9" width="43.6" height="22.0" fill="#FFFFFF"/>
+<text x="245.6" y="142.9" font-size="8.0" text-anchor="middle" fill="#444444">answer or</text>
+<text x="245.6" y="152.9" font-size="8.0" text-anchor="middle" fill="#444444">refusal</text>
+<rect x="310.8" y="131.5" width="74.4" height="12.0" fill="#FFFFFF"/>
+<text x="348.0" y="140.5" font-size="8.0" text-anchor="middle" fill="#444444">group membership</text>
+<rect x="428.6" y="133.9" width="43.6" height="22.0" fill="#FFFFFF"/>
+<text x="450.4" y="142.9" font-size="8.0" text-anchor="middle" fill="#444444">passages,</text>
+<text x="450.4" y="152.9" font-size="8.0" text-anchor="middle" fill="#444444">question</text>
+<rect x="520.0" y="121.6" width="56.8" height="12.0" fill="#FFFFFF"/>
+<text x="548.4" y="130.6" font-size="8.0" text-anchor="middle" fill="#444444">draft answer</text>
+<rect x="310.8" y="366.0" width="74.4" height="12.0" fill="#FFFFFF"/>
+<text x="348.0" y="375.0" font-size="8.0" text-anchor="middle" fill="#444444">permission check</text>
+<rect x="214.6" y="232.0" width="56.8" height="12.0" fill="#FFFFFF"/>
+<text x="243.0" y="241.0" font-size="8.0" text-anchor="middle" fill="#444444">conversation</text>
+<rect x="224.3" y="362.1" width="48.0" height="12.0" fill="#FFFFFF"/>
+<text x="248.3" y="371.1" font-size="8.0" text-anchor="middle" fill="#444444">escalation</text>
+<rect x="439.4" y="215.0" width="26.0" height="12.0" fill="#FFFFFF"/>
+<text x="452.4" y="224.0" font-size="8.0" text-anchor="middle" fill="#444444">query</text>
+<rect x="437.2" y="249.0" width="30.4" height="12.0" fill="#FFFFFF"/>
+<text x="452.4" y="258.0" font-size="8.0" text-anchor="middle" fill="#444444">chunks</text>
+<rect x="383.8" y="486.5" width="52.4" height="22.0" fill="#FFFFFF"/>
+<text x="410.0" y="495.5" font-size="8.0" text-anchor="middle" fill="#444444">documents,</text>
+<text x="410.0" y="505.5" font-size="8.0" text-anchor="middle" fill="#444444">permissions</text>
+<rect x="545.2" y="290.5" width="65.6" height="12.0" fill="#FFFFFF"/>
+<text x="578.0" y="299.5" font-size="8.0" text-anchor="middle" fill="#444444">chunks, groups</text>
+<rect x="24.0" y="137.8" width="28.8" height="13.2" fill="#FFFFFF"/>
+<text x="26.0" y="150.0" font-size="9.0" text-anchor="start" fill="#C0392B">Staff</text>
+<rect x="484.0" y="137.8" width="73.3" height="13.2" fill="#FFFFFF"/>
+<text x="486.0" y="150.0" font-size="9.0" text-anchor="start" fill="#C0392B">Model provider</text>
+<rect x="24.0" y="437.8" width="48.6" height="13.2" fill="#FFFFFF"/>
+<text x="26.0" y="450.0" font-size="9.0" text-anchor="start" fill="#C0392B">Assistant</text>
+<rect x="254.0" y="587.8" width="63.4" height="13.2" fill="#FFFFFF"/>
+<text x="256.0" y="600.0" font-size="9.0" text-anchor="start" fill="#C0392B">Repositories</text>
+</g>
+</svg>

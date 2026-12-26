@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488.9 156.1" width="488.9pt" height="156.1pt" role="img">
+<title>Diagram</title>
+<desc>The ERP adapter reads the outbox in the order store and submits orders through the vendor adapter, which writes them to the ERP.</desc>
+<g font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+<rect x="345.3" y="6.0" width="137.6" height="122.1" fill="none" stroke="#424242" stroke-width="1.25"/>
+<rect x="6.0" y="6.0" width="283.2" height="122.1" fill="none" stroke="#424242" stroke-width="1.25"/>
+<rect x="353.7" y="24.2" width="120.8" height="95.4" fill="none" stroke="#424242" stroke-width="1.25"/>
+<rect x="14.4" y="24.2" width="266.4" height="95.4" fill="none" stroke="#424242" stroke-width="1.25"/>
+<line x1="168.4" y1="76.9" x2="126.8" y2="76.9" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="126.8,76.9 134.8,72.9 134.8,80.9" fill="#424242"/>
+<line x1="272.4" y1="76.9" x2="362.1" y2="76.9" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="362.1,76.9 354.1,80.9 354.1,72.9" fill="#424242"/>
+<rect x="362.1" y="42.5" width="104.0" height="68.8" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="414.1" y="58.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">Vendor adapter</text>
+<text x="414.1" y="70.2" font-size="9.0" text-anchor="middle" fill="#1565C0">[Container: Vendor</text>
+<text x="414.1" y="81.5" font-size="9.0" text-anchor="middle" fill="#1565C0">messages]</text>
+<text x="414.1" y="92.8" font-size="9.0" text-anchor="middle" fill="#1565C0">Real-time entry to</text>
+<text x="414.1" y="104.0" font-size="9.0" text-anchor="middle" fill="#1565C0">the ERP</text>
+<path d="M 22.8,48.1 L 22.8,105.6 A 52.0,4.0 0 0 0 126.8,105.6 L 126.8,48.1 Z" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<ellipse cx="74.8" cy="48.1" rx="52.0" ry="4.0" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="74.8" y="68.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">Order store</text>
+<text x="74.8" y="79.9" font-size="9.0" text-anchor="middle" fill="#1565C0">[Database:</text>
+<text x="74.8" y="91.1" font-size="9.0" text-anchor="middle" fill="#1565C0">Relational]</text>
+<text x="74.8" y="102.4" font-size="9.0" text-anchor="middle" fill="#1565C0">Orders and outbox</text>
+<rect x="168.4" y="42.5" width="104.0" height="68.8" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="220.4" y="58.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">ERP adapter</text>
+<text x="220.4" y="70.2" font-size="9.0" text-anchor="middle" fill="#1565C0">[Container:</text>
+<text x="220.4" y="81.5" font-size="9.0" text-anchor="middle" fill="#1565C0">Anti-corruption]</text>
+<text x="220.4" y="92.8" font-size="9.0" text-anchor="middle" fill="#1565C0">Only caller of the</text>
+<text x="220.4" y="104.0" font-size="9.0" text-anchor="middle" fill="#1565C0">ERP</text>
+<rect x="141.0" y="70.9" width="21.2" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="151.6" y="80.4" font-size="8.0" text-anchor="middle" fill="#222222">SQL</text>
+<rect x="291.3" y="70.9" width="52.0" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="317.3" y="80.4" font-size="8.0" text-anchor="middle" fill="#222222">Vendor API</text>
+<rect x="349.3" y="11.0" width="117.9" height="13.2" fill="#FFFFFF"/>
+<text x="351.3" y="21.0" font-size="9.0" text-anchor="start" fill="#424242">Distributor data centre</text>
+<rect x="10.0" y="11.0" width="88.2" height="13.2" fill="#FFFFFF"/>
+<text x="12.0" y="21.0" font-size="9.0" text-anchor="start" fill="#424242">Integration cloud</text>
+<rect x="357.7" y="29.2" width="58.4" height="13.2" fill="#FFFFFF"/>
+<text x="359.7" y="39.2" font-size="9.0" text-anchor="start" fill="#424242">ERP network</text>
+<rect x="18.4" y="29.2" width="68.3" height="13.2" fill="#FFFFFF"/>
+<text x="20.4" y="39.2" font-size="9.0" text-anchor="start" fill="#424242">Order network</text>
+<g class="diagram-legend">
+<rect x="20.0" y="136.1" width="26.0" height="14.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="51.0" y="146.1" font-size="8.0" text-anchor="start" fill="#444444">Container</text>
+<path d="M 106.6,139.6 L 106.6,146.6 A 13.0,3.5 0 0 0 132.6,146.6 L 132.6,139.6 Z" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<ellipse cx="119.6" cy="139.6" rx="13.0" ry="3.5" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="137.6" y="146.1" font-size="8.0" text-anchor="start" fill="#444444">Database</text>
+<rect x="188.8" y="137.1" width="26.0" height="12.0" fill="none" stroke="#424242" stroke-width="1.25"/>
+<text x="219.8" y="146.1" font-size="8.0" text-anchor="start" fill="#444444">Deployment node</text>
+<line x1="301.8" y1="143.1" x2="327.8" y2="143.1" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="327.8,143.1 319.8,147.1 319.8,139.1" fill="#424242"/>
+<text x="332.8" y="146.1" font-size="8.0" text-anchor="start" fill="#444444">Relationship</text>
+</g>
+</g>
+</svg>

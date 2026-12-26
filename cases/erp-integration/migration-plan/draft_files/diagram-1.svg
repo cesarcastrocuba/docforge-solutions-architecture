@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 928.4 301.1" width="928.4pt" height="301.1pt" role="img">
+<title>Diagram</title>
+<desc>Today the ERP, its nightly export and the vendor message adapter sit in the distributor's data centre; the integration cloud holds the licensed iPaaS tenant with no partner flows; the logistics partners have no connection.</desc>
+<g font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+<rect x="6.0" y="6.0" width="483.2" height="130.1" fill="none" stroke="#424242" stroke-width="1.25"/>
+<rect x="14.4" y="185.8" width="120.8" height="95.4" fill="none" stroke="#424242" stroke-width="1.25"/>
+<rect x="14.4" y="24.2" width="466.4" height="103.4" fill="none" stroke="#424242" stroke-width="1.25"/>
+<line x1="302.8" y1="80.9" x2="368.4" y2="80.9" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="368.4,80.9 360.4,84.9 360.4,76.9" fill="#424242"/>
+<line x1="126.8" y1="80.9" x2="198.8" y2="80.9" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="198.8,80.9 190.8,84.9 190.8,76.9" fill="#424242"/>
+<path d="M 198.8,52.1 L 198.8,109.6 A 52.0,4.0 0 0 0 302.8,109.6 L 302.8,52.1 Z" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<ellipse cx="250.8" cy="52.1" rx="52.0" ry="4.0" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="250.8" y="72.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">ERP</text>
+<text x="250.8" y="83.9" font-size="9.0" text-anchor="middle" fill="#1565C0">[Database:</text>
+<text x="250.8" y="95.1" font-size="9.0" text-anchor="middle" fill="#1565C0">On-premises ERP]</text>
+<text x="250.8" y="106.4" font-size="9.0" text-anchor="middle" fill="#1565C0">System of record</text>
+<path d="M 368.4,46.5 L 368.4,115.2 A 52.0,4.0 0 0 0 472.4,115.2 L 472.4,46.5 Z" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<ellipse cx="420.4" cy="46.5" rx="52.0" ry="4.0" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="420.4" y="66.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">Nightly export</text>
+<text x="420.4" y="78.2" font-size="9.0" text-anchor="middle" fill="#1565C0">[Database: Flat</text>
+<text x="420.4" y="89.5" font-size="9.0" text-anchor="middle" fill="#1565C0">file]</text>
+<text x="420.4" y="100.8" font-size="9.0" text-anchor="middle" fill="#1565C0">Reference, order</text>
+<text x="420.4" y="112.0" font-size="9.0" text-anchor="middle" fill="#1565C0">lines, dispatch</text>
+<rect x="22.8" y="46.5" width="104.0" height="68.8" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="74.8" y="62.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">Vendor adapter</text>
+<text x="74.8" y="74.2" font-size="9.0" text-anchor="middle" fill="#1565C0">[Container: Vendor</text>
+<text x="74.8" y="85.5" font-size="9.0" text-anchor="middle" fill="#1565C0">messages]</text>
+<text x="74.8" y="96.8" font-size="9.0" text-anchor="middle" fill="#1565C0">Real-time entry to</text>
+<text x="74.8" y="108.0" font-size="9.0" text-anchor="middle" fill="#1565C0">the ERP</text>
+<rect x="514.1" y="208.4" width="104.0" height="60.0" rx="6" ry="6" fill="#FFFFFF" stroke="#B71C1C" stroke-width="2"/>
+<text x="566.1" y="224.4" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#B71C1C">Logistics</text>
+<text x="566.1" y="238.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#B71C1C">partner A</text>
+<text x="566.1" y="249.9" font-size="9.0" text-anchor="middle" fill="#B71C1C">[Software System]</text>
+<text x="566.1" y="261.1" font-size="9.0" text-anchor="middle" fill="#B71C1C">Ships orders</text>
+<rect x="659.8" y="208.4" width="104.0" height="60.0" rx="6" ry="6" fill="#FFFFFF" stroke="#B71C1C" stroke-width="2"/>
+<text x="711.8" y="224.4" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#B71C1C">Logistics</text>
+<text x="711.8" y="238.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#B71C1C">partner B</text>
+<text x="711.8" y="249.9" font-size="9.0" text-anchor="middle" fill="#B71C1C">[Software System]</text>
+<text x="711.8" y="261.1" font-size="9.0" text-anchor="middle" fill="#B71C1C">Ships orders</text>
+<rect x="22.8" y="204.0" width="104.0" height="68.8" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="74.8" y="220.0" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">iPaaS tenant</text>
+<text x="74.8" y="231.8" font-size="9.0" text-anchor="middle" fill="#1565C0">[Software System:</text>
+<text x="74.8" y="243.0" font-size="9.0" text-anchor="middle" fill="#1565C0">Licensed iPaaS]</text>
+<text x="74.8" y="254.2" font-size="9.0" text-anchor="middle" fill="#1565C0">Licensed, no</text>
+<text x="74.8" y="265.5" font-size="9.0" text-anchor="middle" fill="#1565C0">partner flows yet</text>
+<rect x="314.0" y="74.9" width="43.2" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="335.6" y="84.4" font-size="8.0" text-anchor="middle" fill="#222222">File job</text>
+<rect x="132.8" y="74.9" width="52.0" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="158.8" y="84.4" font-size="8.0" text-anchor="middle" fill="#222222">Vendor API</text>
+<rect x="10.0" y="11.0" width="117.9" height="13.2" fill="#FFFFFF"/>
+<text x="12.0" y="21.0" font-size="9.0" text-anchor="start" fill="#424242">Distributor data centre</text>
+<rect x="18.4" y="190.8" width="88.2" height="13.2" fill="#FFFFFF"/>
+<text x="20.4" y="200.8" font-size="9.0" text-anchor="start" fill="#424242">Integration cloud</text>
+<rect x="18.4" y="29.2" width="58.4" height="13.2" fill="#FFFFFF"/>
+<text x="20.4" y="39.2" font-size="9.0" text-anchor="start" fill="#424242">ERP network</text>
+<g class="diagram-legend">
+<path d="M 771.8,9.5 L 771.8,16.5 A 13.0,3.5 0 0 0 797.8,16.5 L 797.8,9.5 Z" fill="#FFFFFF" stroke="#1565C0" stroke-width="1"/>
+<ellipse cx="784.8" cy="9.5" rx="13.0" ry="3.5" fill="#FFFFFF" stroke="#1565C0" stroke-width="1"/>
+<text x="802.8" y="16.0" font-size="8.0" text-anchor="start" fill="#444444">Database</text>
+<rect x="771.8" y="26.0" width="26.0" height="14.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="1"/>
+<text x="802.8" y="36.0" font-size="8.0" text-anchor="start" fill="#444444">Container</text>
+<rect x="771.8" y="46.0" width="26.0" height="14.0" rx="6" ry="6" fill="#FFFFFF" stroke="#B71C1C" stroke-width="1"/>
+<text x="802.8" y="56.0" font-size="8.0" text-anchor="start" fill="#444444">External Software System</text>
+<rect x="771.8" y="66.0" width="26.0" height="14.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="1"/>
+<text x="802.8" y="76.0" font-size="8.0" text-anchor="start" fill="#444444">Software System</text>
+<rect x="771.8" y="87.0" width="26.0" height="12.0" fill="none" stroke="#424242" stroke-width="1.25"/>
+<text x="802.8" y="96.0" font-size="8.0" text-anchor="start" fill="#444444">Deployment node</text>
+<line x1="771.8" y1="113.0" x2="797.8" y2="113.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="797.8,113.0 789.8,117.0 789.8,109.0" fill="#424242"/>
+<text x="802.8" y="116.0" font-size="8.0" text-anchor="start" fill="#444444">Relationship</text>
+</g>
+</g>
+</svg>

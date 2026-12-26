@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 858.4 466.5" width="858.4pt" height="466.5pt" role="img">
+<title>Diagram</title>
+<desc>The transition view shows both clouds, without the claims handler; the front end, the API, the database, the document store and the batch on AWS each move to their counterpart in Azure West Europe; the reporting server is retired without a counterpart.</desc>
+<g font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+<rect x="6.0" y="6.0" width="572.2" height="255.1" fill="none" stroke="#424242" stroke-width="1.25"/>
+<rect x="6.0" y="310.8" width="701.0" height="135.8" fill="none" stroke="#424242" stroke-width="1.25"/>
+<rect x="14.4" y="24.2" width="555.4" height="228.4" fill="none" stroke="#424242" stroke-width="1.25"/>
+<rect x="14.4" y="329.0" width="684.2" height="109.1" fill="none" stroke="#424242" stroke-width="1.25"/>
+<line x1="126.8" y1="87.8" x2="176.8" y2="87.8" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="176.8,87.8 168.8,91.8 168.8,83.8" fill="#424242"/>
+<line x1="280.8" y1="87.8" x2="317.1" y2="87.8" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="317.1,87.8 309.1,91.8 309.1,83.8" fill="#424242"/>
+<line x1="228.8" y1="123.4" x2="228.8" y2="165.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="228.8,165.0 224.8,157.0 232.8,157.0" fill="#424242"/>
+<polyline points="457.4,204.6 369.1,204.6 369.1,133.0" fill="none" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="369.1,133.0 373.1,141.0 365.1,141.0" fill="#424242"/>
+<line x1="457.4" y1="87.8" x2="421.1" y2="87.8" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="421.1,87.8 429.1,83.8 429.1,91.8" fill="#424242"/>
+<line x1="74.8" y1="123.4" x2="74.8" y2="352.9" stroke="#2B6CB0" stroke-width="1" stroke-dasharray="1 2"/>
+<polygon points="74.8,352.9 70.8,344.9 78.8,344.9" fill="#2B6CB0"/>
+<polyline points="245.4,123.4 245.4,142.8 349.9,142.8 349.9,347.2" fill="none" stroke="#2B6CB0" stroke-width="1" stroke-dasharray="1 2"/>
+<polygon points="349.9,347.2 345.9,339.2 353.9,339.2" fill="#2B6CB0"/>
+<polyline points="353.6,132.8 353.6,321.0 491.1,321.0 491.1,349.1" fill="none" stroke="#2B6CB0" stroke-width="1" stroke-dasharray="1 2"/>
+<polygon points="491.1,349.1 487.1,341.1 495.1,341.1" fill="#2B6CB0"/>
+<line x1="228.8" y1="244.2" x2="228.8" y2="348.9" stroke="#2B6CB0" stroke-width="1" stroke-dasharray="1 2"/>
+<polygon points="228.8,348.9 224.8,340.9 232.8,340.9" fill="#2B6CB0"/>
+<polyline points="534.4,240.2 534.4,248.2 613.3,248.2 613.3,352.9" fill="none" stroke="#2B6CB0" stroke-width="1" stroke-dasharray="1 2"/>
+<polygon points="613.3,352.9 609.3,344.9 617.3,344.9" fill="#2B6CB0"/>
+<rect x="22.8" y="52.1" width="104.0" height="71.2" rx="6" ry="6" fill="#FFFFFF" stroke="#B71C1C" stroke-width="2"/>
+<text x="74.8" y="68.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#B71C1C">Retired · Web</text>
+<text x="74.8" y="81.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#B71C1C">front end</text>
+<text x="74.8" y="93.6" font-size="9.0" text-anchor="middle" fill="#B71C1C">[Container:</text>
+<text x="74.8" y="104.9" font-size="9.0" text-anchor="middle" fill="#B71C1C">Virtual machines]</text>
+<text x="74.8" y="116.1" font-size="9.0" text-anchor="middle" fill="#B71C1C">Claim forms</text>
+<rect x="176.8" y="52.1" width="104.0" height="71.2" rx="6" ry="6" fill="#FFFFFF" stroke="#B71C1C" stroke-width="2"/>
+<text x="228.8" y="68.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#B71C1C">Retired ·</text>
+<text x="228.8" y="81.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#B71C1C">Claims API</text>
+<text x="228.8" y="93.6" font-size="9.0" text-anchor="middle" fill="#B71C1C">[Container:</text>
+<text x="228.8" y="104.9" font-size="9.0" text-anchor="middle" fill="#B71C1C">Virtual machines]</text>
+<text x="228.8" y="116.1" font-size="9.0" text-anchor="middle" fill="#B71C1C">Claim rules</text>
+<path d="M 317.1,46.5 L 317.1,129.0 A 52.0,4.0 0 0 0 421.1,129.0 L 421.1,46.5 Z" fill="#FFFFFF" stroke="#B71C1C" stroke-width="2"/>
+<ellipse cx="369.1" cy="46.5" rx="52.0" ry="4.0" fill="#FFFFFF" stroke="#B71C1C" stroke-width="2"/>
+<text x="369.1" y="66.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#B71C1C">Retired ·</text>
+<text x="369.1" y="80.2" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#B71C1C">Claims database</text>
+<text x="369.1" y="92.0" font-size="9.0" text-anchor="middle" fill="#B71C1C">[Database:</text>
+<text x="369.1" y="103.2" font-size="9.0" text-anchor="middle" fill="#B71C1C">PostgreSQL, 600</text>
+<text x="369.1" y="114.5" font-size="9.0" text-anchor="middle" fill="#B71C1C">GB]</text>
+<text x="369.1" y="125.8" font-size="9.0" text-anchor="middle" fill="#B71C1C">Claims</text>
+<path d="M 176.8,169.0 L 176.8,240.2 A 52.0,4.0 0 0 0 280.8,240.2 L 280.8,169.0 Z" fill="#FFFFFF" stroke="#B71C1C" stroke-width="2"/>
+<ellipse cx="228.8" cy="169.0" rx="52.0" ry="4.0" fill="#FFFFFF" stroke="#B71C1C" stroke-width="2"/>
+<text x="228.8" y="189.0" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#B71C1C">Retired ·</text>
+<text x="228.8" y="202.8" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#B71C1C">Document store</text>
+<text x="228.8" y="214.5" font-size="9.0" text-anchor="middle" fill="#B71C1C">[Database: Object</text>
+<text x="228.8" y="225.8" font-size="9.0" text-anchor="middle" fill="#B71C1C">storage, 4 TB]</text>
+<text x="228.8" y="237.0" font-size="9.0" text-anchor="middle" fill="#B71C1C">Claim files</text>
+<rect x="457.4" y="169.0" width="104.0" height="71.2" rx="6" ry="6" fill="#FFFFFF" stroke="#B71C1C" stroke-width="2"/>
+<text x="509.4" y="185.0" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#B71C1C">Retired ·</text>
+<text x="509.4" y="198.8" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#B71C1C">Nightly batch</text>
+<text x="509.4" y="210.5" font-size="9.0" text-anchor="middle" fill="#B71C1C">[Container: VM</text>
+<text x="509.4" y="221.8" font-size="9.0" text-anchor="middle" fill="#B71C1C">cron jobs]</text>
+<text x="509.4" y="233.0" font-size="9.0" text-anchor="middle" fill="#B71C1C">Reserve updates</text>
+<rect x="457.4" y="45.2" width="104.0" height="85.0" rx="6" ry="6" fill="#FFFFFF" stroke="#B71C1C" stroke-width="2"/>
+<text x="509.4" y="61.2" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#B71C1C">Retired ·</text>
+<text x="509.4" y="75.0" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#B71C1C">Reporting</text>
+<text x="509.4" y="88.8" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#B71C1C">server</text>
+<text x="509.4" y="100.5" font-size="9.0" text-anchor="middle" fill="#B71C1C">[Container: Legacy</text>
+<text x="509.4" y="111.8" font-size="9.0" text-anchor="middle" fill="#B71C1C">VM]</text>
+<text x="509.4" y="123.0" font-size="9.0" text-anchor="middle" fill="#B71C1C">Not moved</text>
+<rect x="22.8" y="352.9" width="104.0" height="71.2" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="74.8" y="368.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">New · Web front</text>
+<text x="74.8" y="382.6" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">end</text>
+<text x="74.8" y="394.4" font-size="9.0" text-anchor="middle" fill="#1565C0">[Container:</text>
+<text x="74.8" y="405.6" font-size="9.0" text-anchor="middle" fill="#1565C0">Virtual machines]</text>
+<text x="74.8" y="416.9" font-size="9.0" text-anchor="middle" fill="#1565C0">Claim forms</text>
+<rect x="317.1" y="347.2" width="104.0" height="82.5" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="369.1" y="363.2" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">New · Claims</text>
+<text x="369.1" y="377.0" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">API</text>
+<text x="369.1" y="388.8" font-size="9.0" text-anchor="middle" fill="#1565C0">[Container:</text>
+<text x="369.1" y="400.0" font-size="9.0" text-anchor="middle" fill="#1565C0">Managed</text>
+<text x="369.1" y="411.2" font-size="9.0" text-anchor="middle" fill="#1565C0">containers]</text>
+<text x="369.1" y="422.5" font-size="9.0" text-anchor="middle" fill="#1565C0">Claim rules</text>
+<path d="M 457.4,352.9 L 457.4,424.1 A 52.0,4.0 0 0 0 561.5,424.1 L 561.5,352.9 Z" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<ellipse cx="509.4" cy="352.9" rx="52.0" ry="4.0" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="509.4" y="372.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">New · Claims</text>
+<text x="509.4" y="386.6" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">database</text>
+<text x="509.4" y="398.4" font-size="9.0" text-anchor="middle" fill="#1565C0">[Database: Managed</text>
+<text x="509.4" y="409.6" font-size="9.0" text-anchor="middle" fill="#1565C0">PostgreSQL]</text>
+<text x="509.4" y="420.9" font-size="9.0" text-anchor="middle" fill="#1565C0">Claims</text>
+<path d="M 176.8,352.9 L 176.8,424.1 A 52.0,4.0 0 0 0 280.8,424.1 L 280.8,352.9 Z" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<ellipse cx="228.8" cy="352.9" rx="52.0" ry="4.0" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="228.8" y="372.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">New · Document</text>
+<text x="228.8" y="386.6" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">store</text>
+<text x="228.8" y="398.4" font-size="9.0" text-anchor="middle" fill="#1565C0">[Database: Blob</text>
+<text x="228.8" y="409.6" font-size="9.0" text-anchor="middle" fill="#1565C0">storage]</text>
+<text x="228.8" y="420.9" font-size="9.0" text-anchor="middle" fill="#1565C0">Claim files</text>
+<rect x="586.2" y="352.9" width="104.0" height="71.2" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="638.2" y="368.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">New · Nightly</text>
+<text x="638.2" y="382.6" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">batch</text>
+<text x="638.2" y="394.4" font-size="9.0" text-anchor="middle" fill="#1565C0">[Container:</text>
+<text x="638.2" y="405.6" font-size="9.0" text-anchor="middle" fill="#1565C0">Container jobs]</text>
+<text x="638.2" y="416.9" font-size="9.0" text-anchor="middle" fill="#1565C0">Reserve updates</text>
+<rect x="132.8" y="81.8" width="30.0" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="147.8" y="91.2" font-size="8.0" text-anchor="middle" fill="#222222">HTTPS</text>
+<rect x="284.4" y="81.8" width="21.2" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="295.0" y="91.2" font-size="8.0" text-anchor="middle" fill="#222222">SQL</text>
+<rect x="213.8" y="138.2" width="30.0" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="228.8" y="147.7" font-size="8.0" text-anchor="middle" fill="#222222">HTTPS</text>
+<rect x="402.7" y="198.6" width="21.2" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="413.3" y="208.1" font-size="8.0" text-anchor="middle" fill="#222222">SQL</text>
+<rect x="432.7" y="81.8" width="21.2" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="443.3" y="91.2" font-size="8.0" text-anchor="middle" fill="#222222">SQL</text>
+<rect x="10.0" y="11.0" width="167.4" height="13.2" fill="#FFFFFF"/>
+<text x="12.0" y="21.0" font-size="9.0" text-anchor="start" fill="#424242">Retired · AWS eu-west-1 (Ireland)</text>
+<rect x="86.8" y="315.8" width="117.9" height="13.2" fill="#FFFFFF"/>
+<text x="88.8" y="325.8" font-size="9.0" text-anchor="start" fill="#424242">New · Azure West Europe</text>
+<rect x="18.4" y="29.2" width="103.0" height="13.2" fill="#FFFFFF"/>
+<text x="20.4" y="39.2" font-size="9.0" text-anchor="start" fill="#424242">Retired · Claims VPC</text>
+<rect x="86.8" y="334.0" width="88.2" height="13.2" fill="#FFFFFF"/>
+<text x="88.8" y="344.0" font-size="9.0" text-anchor="start" fill="#424242">New · Claims VNet</text>
+<g class="diagram-legend">
+<rect x="715.0" y="6.0" width="26.0" height="14.0" rx="6" ry="6" fill="#FFFFFF" stroke="#B71C1C" stroke-width="1"/>
+<text x="746.0" y="16.0" font-size="8.0" text-anchor="start" fill="#444444">Retired container</text>
+<path d="M 715.0,29.5 L 715.0,36.5 A 13.0,3.5 0 0 0 741.0,36.5 L 741.0,29.5 Z" fill="#FFFFFF" stroke="#B71C1C" stroke-width="1"/>
+<ellipse cx="728.0" cy="29.5" rx="13.0" ry="3.5" fill="#FFFFFF" stroke="#B71C1C" stroke-width="1"/>
+<text x="746.0" y="36.0" font-size="8.0" text-anchor="start" fill="#444444">Retired database</text>
+<rect x="715.0" y="46.0" width="26.0" height="14.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="1"/>
+<text x="746.0" y="56.0" font-size="8.0" text-anchor="start" fill="#444444">Container</text>
+<path d="M 715.0,69.5 L 715.0,76.5 A 13.0,3.5 0 0 0 741.0,76.5 L 741.0,69.5 Z" fill="#FFFFFF" stroke="#1565C0" stroke-width="1"/>
+<ellipse cx="728.0" cy="69.5" rx="13.0" ry="3.5" fill="#FFFFFF" stroke="#1565C0" stroke-width="1"/>
+<text x="746.0" y="76.0" font-size="8.0" text-anchor="start" fill="#444444">Database</text>
+<rect x="715.0" y="87.0" width="26.0" height="12.0" fill="none" stroke="#424242" stroke-width="1.25"/>
+<text x="746.0" y="96.0" font-size="8.0" text-anchor="start" fill="#444444">Deployment node</text>
+<line x1="715.0" y1="113.0" x2="741.0" y2="113.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="746.0" y="116.0" font-size="8.0" text-anchor="start" fill="#444444">Migration</text>
+<line x1="715.0" y1="133.0" x2="741.0" y2="133.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="741.0,133.0 733.0,137.0 733.0,129.0" fill="#424242"/>
+<text x="746.0" y="136.0" font-size="8.0" text-anchor="start" fill="#444444">Relationship</text>
+<line x1="715.0" y1="153.0" x2="741.0" y2="153.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="741.0,153.0 733.0,157.0 733.0,149.0" fill="#424242"/>
+<text x="746.0" y="156.0" font-size="8.0" text-anchor="start" fill="#444444">Asynchronous relation</text>
+</g>
+</g>
+</svg>

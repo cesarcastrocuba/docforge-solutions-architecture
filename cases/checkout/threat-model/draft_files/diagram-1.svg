@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 908.0 425.0" width="908.0pt" height="425.0pt" role="img">
+<title>Diagram</title>
+<desc>Inside the checkout platform's trust boundary, the customer's order request reaches the checkout API, which writes traces to the logs and passes PlaceOrder to the order workflow; the workflow writes the order and outbox row to the order store and OrderAccepted to the event broker; payments takes the payment command from the broker, asks the external payment provider to authorize and receives the outcome.</desc>
+<g font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+<rect x="232.0" y="20.0" width="656.0" height="286.0" fill="none" stroke="#C0392B" stroke-width="1" stroke-dasharray="5 3"/>
+<line x1="180.0" y1="88.0" x2="270.0" y2="88.0" stroke="#707070" stroke-width="1"/>
+<polygon points="270.0,88.0 262.0,92.0 262.0,84.0" fill="#707070"/>
+<line x1="390.0" y1="88.0" x2="500.0" y2="88.0" stroke="#707070" stroke-width="1"/>
+<polygon points="500.0,88.0 492.0,92.0 492.0,84.0" fill="#707070"/>
+<line x1="620.0" y1="88.0" x2="710.0" y2="88.0" stroke="#707070" stroke-width="1"/>
+<polygon points="710.0,88.0 702.0,92.0 702.0,84.0" fill="#707070"/>
+<line x1="560.0" y1="138.0" x2="560.0" y2="221.0" stroke="#707070" stroke-width="1"/>
+<polygon points="560.0,221.0 556.0,213.0 564.0,213.0" fill="#707070"/>
+<line x1="640.0" y1="238.0" x2="730.0" y2="238.0" stroke="#707070" stroke-width="1"/>
+<polygon points="730.0,238.0 722.0,242.0 722.0,234.0" fill="#707070"/>
+<line x1="800.0" y1="287.3" x2="800.0" y2="371.0" stroke="#707070" stroke-width="1"/>
+<polygon points="800.0,371.0 796.0,363.0 804.0,363.0" fill="#707070"/>
+<line x1="780.0" y1="371.0" x2="780.0" y2="287.3" stroke="#707070" stroke-width="1"/>
+<polygon points="780.0,287.3 784.0,295.3 776.0,295.3" fill="#707070"/>
+<line x1="330.0" y1="138.0" x2="330.0" y2="221.0" stroke="#707070" stroke-width="1"/>
+<polygon points="330.0,221.0 326.0,213.0 334.0,213.0" fill="#707070"/>
+<rect x="20.0" y="71.0" width="160.0" height="34.0" fill="#FFFFFF" stroke="#999999" stroke-width="1"/>
+<text x="100.0" y="92.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#333333">Customer</text>
+<ellipse cx="330.0" cy="88.0" rx="60.0" ry="50.0" fill="#438DD5" stroke="#1168BD" stroke-width="1"/>
+<text x="330.0" y="85.2" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">1. Checkout</text>
+<text x="330.0" y="99.0" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">API</text>
+<ellipse cx="560.0" cy="88.0" rx="60.0" ry="50.0" fill="#438DD5" stroke="#1168BD" stroke-width="1"/>
+<text x="560.0" y="85.2" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">2. Order</text>
+<text x="560.0" y="99.0" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">workflow</text>
+<path d="M 870.0,71.0 L 710.0,71.0 L 710.0,105.0 L 870.0,105.0" fill="none" stroke="#444444" stroke-width="1"/>
+<text x="790.0" y="92.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#333333">D1 Orders and outbox</text>
+<path d="M 410.0,221.0 L 250.0,221.0 L 250.0,255.0 L 410.0,255.0" fill="none" stroke="#444444" stroke-width="1"/>
+<text x="330.0" y="242.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#333333">D3 Logs and traces</text>
+<path d="M 640.0,221.0 L 480.0,221.0 L 480.0,255.0 L 640.0,255.0" fill="none" stroke="#444444" stroke-width="1"/>
+<text x="560.0" y="242.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#333333">D2 Event broker</text>
+<ellipse cx="790.0" cy="238.0" rx="60.0" ry="50.0" fill="#438DD5" stroke="#1168BD" stroke-width="1"/>
+<text x="790.0" y="242.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">3. Payments</text>
+<rect x="710.0" y="371.0" width="160.0" height="34.0" fill="#FFFFFF" stroke="#999999" stroke-width="1"/>
+<text x="790.0" y="392.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#333333">Payment provider</text>
+<rect x="188.6" y="77.0" width="34.8" height="22.0" fill="#FFFFFF"/>
+<text x="206.0" y="86.0" font-size="8.0" text-anchor="middle" fill="#444444">order</text>
+<text x="206.0" y="96.0" font-size="8.0" text-anchor="middle" fill="#444444">request</text>
+<rect x="421.0" y="82.0" width="48.0" height="12.0" fill="#FFFFFF"/>
+<text x="445.0" y="91.0" font-size="8.0" text-anchor="middle" fill="#444444">PlaceOrder</text>
+<rect x="634.4" y="77.0" width="61.2" height="22.0" fill="#FFFFFF"/>
+<text x="665.0" y="86.0" font-size="8.0" text-anchor="middle" fill="#444444">order, outbox</text>
+<text x="665.0" y="96.0" font-size="8.0" text-anchor="middle" fill="#444444">row</text>
+<rect x="529.4" y="173.5" width="61.2" height="12.0" fill="#FFFFFF"/>
+<text x="560.0" y="182.5" font-size="8.0" text-anchor="middle" fill="#444444">OrderAccepted</text>
+<rect x="667.6" y="227.0" width="34.8" height="22.0" fill="#FFFFFF"/>
+<text x="685.0" y="236.0" font-size="8.0" text-anchor="middle" fill="#444444">payment</text>
+<text x="685.0" y="246.0" font-size="8.0" text-anchor="middle" fill="#444444">command</text>
+<rect x="785.2" y="332.5" width="43.6" height="12.0" fill="#FFFFFF"/>
+<text x="807.0" y="341.5" font-size="8.0" text-anchor="middle" fill="#444444">authorize</text>
+<rect x="755.6" y="316.5" width="34.8" height="12.0" fill="#FFFFFF"/>
+<text x="773.0" y="325.5" font-size="8.0" text-anchor="middle" fill="#444444">outcome</text>
+<rect x="317.0" y="173.5" width="26.0" height="12.0" fill="#FFFFFF"/>
+<text x="330.0" y="182.5" font-size="8.0" text-anchor="middle" fill="#444444">trace</text>
+<rect x="236.0" y="287.8" width="88.1" height="13.2" fill="#FFFFFF"/>
+<text x="238.0" y="300.0" font-size="9.0" text-anchor="start" fill="#C0392B">Checkout platform</text>
+</g>
+</svg>
