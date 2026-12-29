@@ -261,3 +261,4 @@ fictitious and listed in `assumptions.yaml`.
 These cases of other handbooks take up a related subject.
 
 - *Enterprise architecture cases*: [Keeping important business services within tolerance](https://cesarcastrocuba.github.io/docforge-enterprise-architecture/site/operational-resilience/index.html)
+- *Data architecture cases*: [Four stores and two regions for the order platform](https://cesarcastrocuba.github.io/docforge-data-architecture/site/order-platform-stores/index.html)
