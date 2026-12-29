@@ -262,3 +262,5 @@ Veltrix Energy Services, its people and every figure marked *(assumed)* are fict
 These cases of other handbooks take up a related subject.
 
 - *Detection and incident response cases*: [Halving SIEM ingest without losing coverage](https://cesarcastrocuba.github.io/docforge-detection-response/site/telemetry-half-cost/index.html)
+- *Data architecture cases*: [A product graph and four thousand fridges](https://cesarcastrocuba.github.io/docforge-data-architecture/site/specialized-stores/index.html)
+- *Data engineering cases*: [The cent that came back](https://cesarcastrocuba.github.io/docforge-data-engineering/site/store-sales-pipeline/index.html)
