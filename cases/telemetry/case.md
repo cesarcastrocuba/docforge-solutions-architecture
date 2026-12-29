@@ -2,8 +2,8 @@
 title: Streaming telemetry platform
 summary: A fleet of devices streams measurements into partitioned, durable streams that feed near-real-time alerts and a replayable history, and a hot-partition incident tests the design.
 source:
-  title: Solutions Architecture Handbook (release v6.0.3)
-  url: https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.0.3/manuscript/appendices/appendix-a-worked-architecture-cases.qmd
+  title: Solutions Architecture Handbook (release v6.14.0)
+  url: https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.14.0/manuscript/appendices/appendix-a-worked-architecture-cases.qmd
   section: "A.3"
 ---
 # Streaming telemetry platform
@@ -253,7 +253,7 @@ Google Cloud, region europe-west1, as one illustration.
 ## Provenance
 
 Derived from Appendix A.3 of the *Solutions Architecture Handbook* by Franz César Castro Cuba,
-release v6.0.3, with section 10.1.6 that it cites, under CC BY-SA 4.0. Every figure that the
+release v6.14.0, with section 10.1.6 that it cites, under CC BY-SA 4.0. Every figure that the
 handbook does not give is listed in `assumptions.yaml` and marked illustrative.
 Veltrix Energy Services, its people and every figure marked *(assumed)* are fictitious.
 

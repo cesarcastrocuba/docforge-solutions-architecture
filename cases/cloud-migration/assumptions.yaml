@@ -28,9 +28,9 @@ assumptions:
     why: "Costs in a typical range for this size; the saving comes from consolidated contracts and fewer licences."
     status: approved
   - id: one-off-costs
-    value: "migration effort EUR 240,000; a write-once copy of the AWS data (4.6 TB) in a separate Azure subscription for 90 days, about EUR 400; no egress charge, because the bulk copies start after 2027-01-12; at today's list price egress would be about EUR 400"
+    value: "migration effort EUR 240,000; a write-once copy of the AWS data (4.6 TB) in a separate Azure subscription for 90 days, about EUR 400; no egress charge for the switch, made under a Data Act switching request after 2027-01-12; data sent during the parallel run may be charged at cost (Article 34); at today's list price egress for all 4.6 TB would be about EUR 400"
     used_in: [case, tco, risk-register]
-    why: "About 2,000 engineering hours at EUR 120. The Data Act ends switching charges on 2027-01-12. Storage at about EUR 25 per TB a month for three months, plus writes and checks; egress at about EUR 0.09 per GB."
+    why: "About 2,000 engineering hours at EUR 120. The Data Act ends switching charges on 2027-01-12 (Article 29) but allows egress charges at cost for parallel use (Article 34). Storage at about EUR 25 per TB a month for three months, plus writes and checks; egress at about EUR 0.09 per GB."
     status: approved
   - id: cutover-objectives
     value: "cut-over window 4 hours per wave; data loss at cut-over 0 (continuous replication, then a final sync)"
@@ -88,26 +88,27 @@ assumptions:
     used_in: [risk-register]
     why: "Treatment details for the example."
     status: approved
+  # Approved by the owner on 2026-12-29 with the corrections of the 2026-12-29 review.
   - id: exit-plan-terms
     value: "first export by 2027-09-30, first restore by 2027-12-31 in a temporary account on AWS eu-west-1; effort about 2,000 hours and six months; three triggers; owner head of claims IT, approver chief risk officer"
     used_in: [case, migration-plan, risk-register, deck]
     why: "An exit strategy needs a place, a date and an owner; the effort is taken from this migration until it is measured."
-    status: proposed
+    status: approved
   - id: committee-decision
     value: "on 2026-12-10 the steering committee approves the plan and the budget; the chief risk officer signs the yearly restore test; a slip of wave 2 extends AWS month by month"
     used_in: [case]
     why: "Closes two open questions of the brief."
-    status: proposed
+    status: approved
   - id: api-replay
     value: "in the wave 2 rehearsal one recorded working day of API requests, writes included, is replayed on AWS and on Azure from the same database snapshot; answers and resulting claims are equal except for generated identifiers and times"
     used_in: [case, migration-plan]
     why: "Daily totals compare a database with its replica, so they cannot show that the service calculates the same on Azure."
-    status: proposed
+    status: approved
   - id: pilot-result
     value: "on 2027-01-26, the third night, the regulatory extract from Azure differs from the AWS one in the order of its rows, because the container image has another locale; fixed on 2027-01-27, 20 identical nights by 2027-02-16; wave 1 accepted on 2027-02-26"
     used_in: [case]
     why: "Shows the pilot finding a defect while it is cheap."
-    status: proposed
+    status: approved
   - id: exit-plan-cost
     value: "EUR 12,000 a year for the exit plan (quarterly exports and one restore test outside the provider), in either scenario"
     used_in: [tco]
@@ -127,4 +128,9 @@ assumptions:
     value: "runbook step times inside the 4-hour window; rollback in 30 minutes inside the window, under 2 hours during the parallel run, under 1 hour for wave 3; 20 nightly runs to accept wave 1; delta copy under one hour in rehearsal; documents changed in Azure copied back to AWS every 15 minutes until wave 2 is accepted, and the database until wave 3 is accepted; 200 Mbit/s reserved on the private link"
     used_in: [migration-plan, risk-register]
     why: "Makes the approved 4-hour window and parallel run operable."
+    status: approved
+  - id: link-resilience
+    value: "a second path between the clouds, such as an encrypted tunnel over the internet, with a failover tested by 2027-01-20; R-14 scored 2 x 5 before treatment and 1 x 3 after; reversing the move would cost about EUR 240,000 (2,000 hours at EUR 120)"
+    used_in: [risk-register, migration-plan, tco, case]
+    why: "The front end and the batch depend on one link while the service spans two clouds; the reversal cost follows the handbook's request to state the exit cost of a choice."
     status: approved

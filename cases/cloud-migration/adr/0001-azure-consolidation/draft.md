@@ -111,7 +111,7 @@ Replatform four workloads, rehost the front end, retire the reporting server.
 Rewrite the service on Azure-native components, for example functions and a document database, and replace it in one release.
 
 - Good, because the target would be designed for the cloud, with no constraints carried over [@cloudmig-handbook-18-1-1].
-- Bad, because the claims service is business-critical and large; the handbook keeps one-release rebuilds for small, well-understood capabilities where a short outage is acceptable [@cloudmig-handbook-18-1-1].
+- Bad, because the claims service is business-critical and large; the handbook keeps one-release rebuilds for small, well-understood capabilities where a short outage is acceptable [@cloudmig-handbook-18-1].
 - Bad, because it would not finish before the AWS agreement renews, so the group would pay for a second term while it rebuilds.
 - Bad, because a rewrite on provider-specific services makes the DORA exit harder, not easier.
 

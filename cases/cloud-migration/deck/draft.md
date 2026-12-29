@@ -43,7 +43,7 @@ Kicker: Drivers
 - Managed services remove their patching
 
 Note:
-The ADR records the decision and the options rejected: staying on AWS, and moving every virtual machine as it is.
+The ADR records the decision and the options rejected: staying on AWS, moving every virtual machine as it is, and rebuilding cloud-native.
 
 ---
 
@@ -152,7 +152,7 @@ Kicker: Cost
 | Consolidate on Azure {.highlight} | EUR 2,388,400 [@cloudmig-assumptions] | EUR 468,400 [@cloudmig-assumptions] | EUR 372,000 [@cloudmig-assumptions] |
 
 Note:
-The one-off cost includes six months of running both estates. AWS charges nothing for the data that leaves, because the copies start after the Data Act ends switching charges on 12 January 2027. After the move the service saves EUR 84,000 a year, so run cost alone pays the move back in the sixth year [@cloudmig-assumptions]. The case rests on one cloud, one operating model and one exit plan, which the ADR records; the committee reviews the TCO with measured cost after the core wave. Both totals include the exit plan DORA requires, about EUR 12,000 a year whichever provider runs the service [@cloudmig-assumptions]. The two options cost the same if consolidation frees about 13% of one engineer's time from year 2.
+The one-off cost includes six months of running both estates. No egress charge is expected for the switch, made under a Data Act switching request after 12 January 2027. Data sent during the parallel run may be charged at cost, at most about EUR 400 [@cloudmig-assumptions]. After the move the service saves EUR 84,000 a year, so run cost alone pays the move back in the sixth year [@cloudmig-assumptions]. The case rests on one cloud, one operating model and one exit plan, which the ADR records; the committee reviews the TCO with measured cost after the core wave. Both totals include the exit plan DORA requires, about EUR 12,000 a year whichever provider runs the service [@cloudmig-assumptions]. The two options cost the same if consolidation frees about 13% of one engineer's time from year 2.
 
 ---
 
@@ -160,22 +160,22 @@ The one-off cost includes six months of running both estates. AWS charges nothin
 Kicker: Risks
 # Three risks decide whether the waves hold their dates
 
-## Document copy
+## Document copy (R-01, 3 × 4)
 - 4 TB cannot move in a window [@cloudmig-assumptions]
 - Bulk copy from February; only changes move
 
-## Longer parallel run
+## Parallel run (R-02, 3 × 4)
 - Each extra month adds AWS cost
 - A decision date for every wave
 
-## Untested exit
-- DORA needs an exit that works
-- One restore a year outside Azure
+## Claims lost (R-04, 2 × 5)
+- Writes arrive until the window opens
+- Replication, final sync and checksums
 
 Source: [@cloudmig-assumptions]
 
 Note:
-The register holds thirteen risks, each with an owner, dated actions, a trigger and a residual score. A delay in any of the three tempts a programme to shorten the parallel run. The plan moves the date instead.
+The register holds fourteen risks, each with an owner, dated actions, a trigger and a residual score; the scores are likelihood × impact. A delay in any of the three tempts a programme to shorten the parallel run. The plan moves the date instead. The fourth risk for this committee is R-06, an untested exit from Azure (3 × 4): the exit plan you approve today treats it with one restore a year outside Azure [@cloudmig-assumptions].
 
 ---
 

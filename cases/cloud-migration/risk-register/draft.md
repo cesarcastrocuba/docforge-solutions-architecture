@@ -29,7 +29,7 @@ document_control:
     - version: "1.1.0"
       date: "2026-12-05"
       author: "Claims platform architecture"
-      changes: "Thirteen risks written as cause, event and consequence; triggers, dated actions and residual scores; categories; new assumptions, an issue and a dependency"
+      changes: "Fourteen risks written as cause, event and consequence; triggers, dated actions and residual scores; categories; new assumptions, an issue and a dependency"
 ---
 
 # Context and Scope {#sec-context_and_scope}
@@ -42,7 +42,7 @@ It is written for the steering committee and the chief risk officer, who decide 
 
 # Risk Criteria {#sec-risk_criteria}
 
-Risks and technical debt are scored from 1 to 5 on two dimensions. **Likelihood** runs from 1, remote, to 5, expected unless something changes. **Impact** runs from 1, absorbed without handlers noticing, to 5, claims lost or a regulatory breach. The score is their product; DocForge's bands are high from 15, medium from 6 to 14 and low up to 5. Assumptions, issues and dependencies are not scored; they carry an owner, a due date and a status.
+Risks and technical debt are scored from 1 to 5 on two dimensions. **Likelihood** runs from 1, remote, to 5, expected unless something changes. **Impact** runs from 1, absorbed without handlers noticing, to 5, claims lost or a breach the supervisor sanctions. The score is their product. The programme's bands: high 15–25, medium 6–14, low 1–5. No risk is high today; the steering committee also hears every risk with impact 5. Assumptions, issues and dependencies are not scored; they carry an owner, a due date and a status.
 
 Every score is a judgement for this example, not a measurement [@cloudmig-assumptions].
 
@@ -60,7 +60,7 @@ The programme's appetite, agreed with the chief risk officer: no residual risk m
 
 <!-- risk-register -->
 
-The handbook's pitfall is to treat the plan as a schedule: teams skip the parallel run to protect a date and find the gap in production [@cloudmig-handbook-18-1-4]. R-01, R-02 and R-04 are the risks that pitfall would turn into incidents.
+The handbook's pitfall is to treat the plan as a schedule: teams skip the parallel run to protect a date and find the gap in production [@cloudmig-handbook-18-1]. R-01, R-02 and R-04 are the risks that pitfall would turn into incidents.
 
 ## Categories {#sec-categories}
 
@@ -69,14 +69,14 @@ The handbook's pitfall is to treat the plan as a schedule: teams skip the parall
 | Data integrity | R-01, R-04 |
 | Schedule and cost | R-02, R-12, R-13 |
 | Technical | R-05, R-07, R-08 |
-| Dependencies | R-03 |
+| Dependencies | R-03, R-14 |
 | Operational | R-09, R-10 |
 | Security and compliance | R-06, R-11 |
 
 # Assumptions {#sec-assumptions}
 
 - **A-01** The group's landing zone serves the claims service from wave 1. If it does not, wave 1 waits, and R-02 grows.
-- **A-02** AWS charges nothing for the data that leaves, because the bulk copies start after 12 January 2027, when the Data Act ends switching charges [@cloudmig-data-act]. If AWS charged its list price after all, the bill would be about EUR 400.
+- **A-02** AWS charges no egress for the switch, made under a Data Act switching request after 12 January 2027, when switching charges end (Articles 25 and 29) [@cloudmig-data-act]. Data sent during the parallel run may still be charged at cost (Article 34). At list price all 4.6 TB would cost about EUR 400 (R-12).
 - **A-03** Managed PostgreSQL supports the claims schema's extensions and version. The schema is checked against the target by 12 February 2027, three weeks before the wave 2 rehearsal; if it fails, R-07 becomes an issue.
 - **A-04** The group's reporting service produces every report the legacy server does. The claims reporting lead compares the two report lists before wave 3.
 
@@ -86,7 +86,7 @@ The handbook's pitfall is to treat the plan as a schedule: teams skip the parall
 
 # Dependencies {#sec-dependencies}
 
-- **D-01** The private link between the two clouds, provided by the group cloud platform team, carries the pilot batch's queries in wave 1 and the replication in wave 2.
+- **D-01** The private link between the two clouds, provided by the group cloud platform team, carries the pilot batch's queries in wave 1, the replication in wave 2 and the front end's calls to the API until wave 3. Its failure is R-14.
 - **D-02** The claims service's alerts and dashboards move to the group's monitoring toolset before wave 2, so the parallel run is watched from one place.
 - **D-03** Before claims data reaches Azure, the group's agreement holds the terms DORA asks for a critical function, and the group has informed its supervisor of the planned use [@cloudmig-dora].
 
@@ -113,6 +113,7 @@ Each treatment names its actions with dates, the trigger that says the risk is m
 | R-11 | Run the group baseline checks on the target before each wave, first by 2027-01-20; security lead signs the gate | A failed baseline check at a wave gate | 1 × 4 = 4 |
 | R-12 | Ask AWS by 2027-01-31 for the renewal-period price and for any charge on data sent during the parallel run, which the Data Act still allows at cost; recompute the TCO | A quote above today's rate, or a charge the TCO does not hold | 1 × 3 = 3 |
 | R-13 | Schedule every cut-over on a weekend outside month-end [@cloudmig-assumptions] | A cut-over date within the last five working days of a month | 1 × 3 = 3 |
+| R-14 | A second path, such as an encrypted tunnel over the internet, with a failover tested by 2027-01-20; link alerts on the group toolset | A link alert, or a failover test that fails | 1 × 3 = 3 |
 
 R-06 follows the handbook, which accepts an exercised export and a named alternative as evidence of portability [@cloudmig-handbook-18-2-4].
 
@@ -120,4 +121,4 @@ R-04 is the only open risk whose residual impact stays at 5. The head of claims 
 
 # Monitoring and Review {#sec-monitoring_and_review}
 
-The programme manager reviews the register at every wave gate and every week during a parallel run, and reports high risks to the steering committee. An item closes only with the evidence named in its trigger or action. A risk whose trigger fires becomes an issue the same day, with the same owner, and the steering committee hears of it at its next meeting or sooner if its impact is 5.
+The programme manager reviews the register at every wave gate and every week during a parallel run, and reports high risks and every risk with impact 5 to the steering committee. An item closes only with the evidence named in its trigger or action. A risk whose trigger fires becomes an issue the same day, with the same owner, and the steering committee hears of it at its next meeting or sooner if its impact is 5.

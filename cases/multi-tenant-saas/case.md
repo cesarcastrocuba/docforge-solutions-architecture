@@ -2,8 +2,8 @@
 title: Multi-tenant SaaS
 summary: A B2B case-management product decides tenancy per layer, separates its control plane and rolls changes out by rings, so about 800 tenants share the cost while about twenty regulated ones keep their own data.
 source:
-  title: Solutions Architecture Handbook (release v6.0.3)
-  url: https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.0.3/manuscript/appendices/appendix-a-worked-architecture-cases.qmd
+  title: Solutions Architecture Handbook (release v6.14.0)
+  url: https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.14.0/manuscript/appendices/appendix-a-worked-architecture-cases.qmd
   section: "A.7"
 ---
 # Multi-tenant SaaS
@@ -256,6 +256,6 @@ and applications rather than inside one service.
 ## Provenance
 
 Derived from Appendix A.7 of the *Solutions Architecture Handbook* by Franz César
-Castro Cuba, release v6.0.3, with section 11.7 that it cites, under CC BY-SA 4.0.
+Castro Cuba, release v6.14.0, with section 11.7 that it cites, under CC BY-SA 4.0.
 Caseloom, its people and every figure marked *(assumed)* are fictitious and listed
 in `assumptions.yaml`.
