@@ -44,9 +44,9 @@ Three things can change the difference much: the measured run cost on Azure, how
 The comparison covers the six workloads of the claims service, over five years from January 2027; the handbook asks for a multi-year TCO, commonly over three to five years, with the same categories for every option [@cloudmig-handbook-18-2-3]. Five years matches the horizon of the group's infrastructure plans and covers the payback question.
 
 - Run cost on AWS today is EUR 38,000 a month, and the Azure target EUR 31,000 a month; the saving comes from the group's consolidated contracts and fewer licences [@cloudmig-assumptions].
-- Both estates run for six months during the move [@cloudmig-handbook-18-1-4]. Azure is charged in full from January, although only the batch runs there until March. That overstates year 1 by more than the private link costs, so the link has no line of its own.
+- Both estates run for six months during the move [@cloudmig-handbook-18-1-4]. Azure is charged in full from January, although only the batch runs there until March. That overstates year 1 by more than the private link and its backup path cost, so the link has no line of its own.
 - The migration takes about 2,000 engineering hours at EUR 120 [@cloudmig-assumptions].
-- AWS charges nothing for the data that leaves. From 12 January 2027 a provider may not charge a customer for switching, and that includes egress (Data Act, Article 29) [@cloudmig-data-act]. The bulk copies start on 8 February.
+- No egress charge is expected for the final switch, made under a Data Act switching request (Articles 25 and 29) [@cloudmig-data-act]. From 12 January 2027 a provider may not charge for switching, egress included. Traffic during the six months of parallel use may be charged at cost (Article 34). It is small and covered by R-12: at list price all 4.6 TB would cost about EUR 400. The bulk copies start on 8 February.
 - Closing the AWS account deletes its snapshots, so 4.6 TB of claims data and documents is copied to write-once storage in a separate Azure subscription and kept until 23 September 2027, for about EUR 400 [@cloudmig-assumptions].
 - The exit plan DORA requires costs about EUR 12,000 a year in either scenario: quarterly exports and one restore test a year outside the provider [@cloudmig-assumptions].
 - Prices are held flat and the totals are undiscounted. Discounting makes the move look worse, because its cost falls in year 1 and its savings later: at 5% a year the difference grows from EUR 48,400 to about EUR 82,400.
@@ -55,17 +55,19 @@ Out of scope: the claims process, the group's landing zone, which already exists
 
 # Cost Model {#sec-cost_model}
 
-Costs are in euros. The migration effort is capital expenditure; run cost, the retained copy and the exit plan are operating expenditure. Every category of the handbook's table is stated for both scenarios, priced or not, so a reader can see what was left out and why [@cloudmig-handbook-18-2-3].
+Costs are in euros. The migration effort is capital expenditure; run cost, the retained copy and the exit plan are operating expenditure. The handbook's four categories (one-time, recurring, risk and exit) are split into seven rows, stated for both scenarios, priced or not, so a reader can see what was left out and why [@cloudmig-handbook-18-2-3].
 
-| Category | Stay on AWS | Consolidate on Azure | How it is treated |
-| :--- | :--- | :--- | :--- |
-| Build | None | Included in the migration effort | The target is replatformed, not rebuilt |
-| Run (infrastructure and licences) | EUR 38,000 a month | EUR 31,000 a month, after six months of both | Priced; licences are inside run cost |
-| People | The claims team and a second-cloud operating model | The claims team on the group's operating model | Not priced in the base case: no role is removed; see sensitivity |
-| Migration | None | About 2,000 hours at EUR 120, and the 90-day copy | Priced; egress is free under the Data Act |
-| Parallel run | None | Six months of AWS beside Azure | Priced |
-| Exit | Exit plan for AWS, required either way | Exit plan for Azure | Priced equally in both |
-| Risk | Audit finding stays open until an AWS exit plan exists | Overrun of the parallel run | Covered by the sensitivity and the risk register |
+| Category | Handbook category | Stay on AWS | Consolidate on Azure | How it is treated |
+| :--- | :--- | :--- | :--- | :--- |
+| Build | One-time | None | Included in the migration effort | The target is replatformed, not rebuilt |
+| Run (infrastructure and licences) | Recurring | EUR 38,000 a month | EUR 31,000 a month, after six months of both | Priced; licences are inside run cost |
+| People | Recurring | The claims team and a second-cloud operating model | The claims team on the group's operating model | Not priced in the base case: no role is removed; see sensitivity |
+| Migration | One-time | None | About 2,000 hours at EUR 120, and the 90-day copy | Priced; no egress charge expected for the switch, at most about EUR 400 (sensitivity) |
+| Parallel run | Exit (of the old estate) | None | Six months of AWS beside Azure | Priced |
+| Exit | Exit | Exit plan for AWS, required either way | Exit plan for Azure | Priced equally in both |
+| Risk | Risk | Audit finding stays open until an AWS exit plan exists | Overrun of the parallel run | Covered by the sensitivity and the risk register |
+
+Reversing the choice would cost about EUR 240,000 (2,000 hours at EUR 120, as for this move) in either scenario. It is stated, not priced, because neither base case exits [@cloudmig-handbook-18-2-3].
 
 # Scenarios Compared {#sec-scenarios_compared}
 
@@ -99,7 +101,7 @@ The benefits that decide the case are not priced here: one cloud provider instea
 | Both estates run three months longer | +162,400 | Staying is cheaper |
 | Azure costs EUR 34,000 a month | +228,400 | Staying is cheaper |
 | Migration effort 10% higher | +72,400 | Staying is cheaper |
-| AWS charges for egress after all | +48,800 | Staying is cheaper |
+| AWS charges egress for all 4.6 TB at list price | +48,800 | Staying is cheaper |
 | Consolidation frees 13% of one engineer's time from year 2 (EUR 12,100 a year) | 0 | Break-even |
 | Consolidation frees half a person's operating time from year 2 | −131,600 | Moving is cheaper |
 

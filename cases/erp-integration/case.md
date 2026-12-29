@@ -2,8 +2,8 @@
 title: Legacy ERP integration through an integration platform
 summary: A distributor connects a new online store and two logistics partners to an on-premises ERP that stays the system of record, without letting the ERP's limits reach the customer.
 source:
-  title: Solutions Architecture Handbook (release v6.0.3)
-  url: https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.0.3/manuscript/appendices/appendix-a-worked-architecture-cases.qmd
+  title: Solutions Architecture Handbook (release v6.14.0)
+  url: https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.14.0/manuscript/appendices/appendix-a-worked-architecture-cases.qmd
   section: "A.6"
 ---
 # Legacy ERP integration through an integration platform
@@ -283,7 +283,7 @@ difference alone, and the evidence was ready for the go/no-go of 16 April *(assu
 ## Provenance
 
 Derived from Appendix A.6 of the *Solutions Architecture Handbook* by Franz César
-Castro Cuba, release v6.0.3, under CC BY-SA 4.0. Kestrel Industrial Supply, its
+Castro Cuba, release v6.14.0, under CC BY-SA 4.0. Kestrel Industrial Supply, its
 people and every figure marked *(assumed)* are fictitious and listed in
 `assumptions.yaml`.
 

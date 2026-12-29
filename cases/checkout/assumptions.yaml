@@ -59,12 +59,12 @@ assumptions:
     status: approved
   # Case brief (2026-12-05): the fictitious client and its context. Approved by the owner on 2026-12-05.
   - id: client-profile
-    value: "Harbourline Outfitters: online outdoor retailer, six European markets, about 85% of revenue online, twelve flagship stores, about EUR 420 million online revenue and 6 million orders a year, about 70 engineers in nine teams"
+    value: "Harbourline Outfitters: online outdoor retailer, six European markets, about 85% of revenue online, twelve flagship stores, about EUR 2.1 billion online revenue and 30 million orders a year, about 70 engineers in nine teams"
     used_in: [case]
     why: "The handbook gives no client; the brief needs one to state business context, scope and stakeholders."
     status: approved
   - id: ordinary-load
-    value: "about 0.2 order submissions per second on average (6 million orders a year); four peak events a year, with the 500-per-second peak lasting about ten minutes"
+    value: "about one order submission per second on average (30 million orders a year, as in the software architecture cases); four peak events a year, with the 500-per-second peak lasting about ten minutes"
     used_in: [case]
     why: "Contrasts the handbook's 500 per second at peak with normal load, which explains why capacity is sized for peaks."
     status: approved

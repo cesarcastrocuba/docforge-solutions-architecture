@@ -2,8 +2,8 @@
 title: Enterprise knowledge assistant
 summary: An insurer gives claims handlers and underwriters an assistant that answers from policy wordings, guidelines and procedures with citations, respects every document's permissions, escalates coverage and regulatory questions to experts, and launches as a pilot only after a readiness review.
 source:
-  title: Solutions Architecture Handbook (release v6.2.0)
-  url: https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.2.0/manuscript/chapters/ch19-ai-and-machine-learning-architecture.qmd
+  title: Solutions Architecture Handbook (release v6.14.0)
+  url: https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.14.0/manuscript/chapters/ch19-ai-and-machine-learning-architecture.qmd
   section: "19.9"
 ---
 # Enterprise knowledge assistant
@@ -249,7 +249,7 @@ twelve questions of that kind joined the golden set, which now holds 462 *(assum
 ## Provenance
 
 Derived from Sections 19.4 to 19.7 and 19.9 of the *Solutions Architecture
-Handbook* by Franz César Castro Cuba, release v6.2.0, under CC BY-SA 4.0. The
+Handbook* by Franz César Castro Cuba, release v6.14.0, under CC BY-SA 4.0. The
 handbook gives the method and the requirements, not this scenario: Norvane
 Insurance Group, its people and every figure are fictitious and listed in
 `assumptions.yaml`.

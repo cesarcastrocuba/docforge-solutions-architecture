@@ -2,8 +2,8 @@
 title: Resilient checkout with external payment
 summary: A new checkout for an online retailer that acknowledges orders at peak, reserves stock and takes payment from an external provider without losing an order or charging twice.
 source:
-  title: Solutions Architecture Handbook (release v6.0.3)
-  url: https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.0.3/manuscript/appendices/appendix-a-worked-architecture-cases.qmd
+  title: Solutions Architecture Handbook (release v6.14.0)
+  url: https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.14.0/manuscript/appendices/appendix-a-worked-architecture-cases.qmd
   section: "A.1"
 ---
 # Resilient checkout with external payment
@@ -18,14 +18,14 @@ Harbourline Outfitters sells outdoor clothing and equipment online in six
 European markets *(assumed)*. It started as a mail-order catalogue, moved to the
 web fifteen years ago and today takes about 85% of its revenue online, with the
 rest through twelve flagship stores that also hand out click-and-collect orders
-*(assumed)*. Online revenue is about EUR 420 million a year, from roughly
-6 million orders *(assumed)*.
+*(assumed)*. Online revenue is about EUR 2.1 billion a year, from roughly
+30 million orders *(assumed)*.
 
 The business is seasonal and promotional. Most days are quiet, but four planned
 events a year (the spring launch, the summer sale, Black Friday week and the
 winter sale) produce most of the margin. During those events traffic rises
 within minutes of a campaign e-mail to a peak of 500 order submissions per second *(handbook A.1)*, which lasts about ten minutes. The yearly average is
-about 0.2 per second *(assumed)*: the platform is sized for minutes, not for days.
+about one per second *(assumed)*: the platform is sized for minutes, not for days.
 
 Engineering has about 70 people in nine product teams *(assumed)*. Commerce
 runs today on a hosted commerce suite, with in-house services around it for
@@ -316,8 +316,11 @@ that the customer has nothing to do.
 ## Provenance
 
 Derived from Appendix A.1, A.4 and A.5 of the *Solutions Architecture Handbook*
-by Franz César Castro Cuba, release v6.0.3, under CC BY-SA 4.0. Harbourline
-Outfitters, its people and every figure marked *(assumed)* are fictitious.
+by Franz César Castro Cuba, release v6.14.0, under CC BY-SA 4.0. Harbourline
+Outfitters, its people and every figure marked *(assumed)* are fictitious. Harbourline
+is the same example company as in the software architecture cases, with the same
+30 million orders a year. It is separate from the omnichannel retailer of the
+enterprise architecture, security, data and cloud books.
 
 ## Related cases in the library
 

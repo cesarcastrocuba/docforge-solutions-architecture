@@ -120,7 +120,7 @@ A wave starts only when its entry criteria hold, and it is accepted only when it
 
 | Wave | Window | Entry criteria | Exit criteria (acceptance) | Decision date |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 Pilot: nightly batch | Weekend of 2027-01-23 | Landing zone confirmed (A-01); private link live (D-01); Azure contract terms and register entry in place (D-03); security baseline passed (R-11); rehearsal passed | 20 consecutive nightly runs with outputs identical to AWS; alerts seen on the group toolset; rollback rehearsed | 2027-02-26 |
+| 1 Pilot: nightly batch | Weekend of 2027-01-23 | Landing zone confirmed (A-01); private link live, with its second path and a tested failover (D-01, R-14); Azure contract terms and register entry in place (D-03); security baseline passed (R-11); rehearsal passed | 20 consecutive nightly runs with outputs identical to AWS; alerts seen on the group toolset; rollback rehearsed | 2027-02-26 |
 | 2 Core: database, documents, API | Weekend of 2027-03-20 | Wave 1 accepted; bulk document copy complete and in sync; schema checked against the target (A-03); load test p95 no worse than AWS; rehearsal passed inside 4 hours, with the API replay equal on both platforms; residual of R-04 accepted in writing by 2027-03-12 | Four-week parallel run with daily claims totals matching; no lost or altered claim; p95 on Azure no worse than AWS; owners' signatures | 2027-04-23 |
 | 3 Front end and retirement | Weekend of 2027-05-22 | Wave 2 accepted; every reader of the reporting server has a replacement (R-03); group reporting checked at one month-end | Front end serves handlers and the portal from Azure for four weeks; reporting server switched off with no complaint for one month-end | 2027-06-25 |
 
@@ -141,7 +141,7 @@ The two large data sets move by different methods, because their size and rate o
 
 | Data set | Method | Before the window | In the window | Validation |
 | :--- | :--- | :--- | :--- | :--- |
-| Claims database, about 600 GB | Continuous logical replication to managed PostgreSQL | Initial load from 2027-03-01; schema frozen from the same day; replication lag watched daily | Stop writes, wait for lag to reach zero, set the sequences ahead on the target | Row counts per table; checksums of every table the day before, and of rows changed since in the window; claims totals by status and by month |
+| Claims database, about 600 GB | Continuous logical replication to managed PostgreSQL | Initial load from 2027-03-01; schema frozen from 1 March until reverse replication stops at the acceptance of wave 3 (25 June 2027); replication lag watched daily | Stop writes, wait for lag to reach zero, set the sequences ahead on the target | Row counts per table; checksums of every table the day before, and of rows changed since in the window; claims totals by status and by month |
 | Documents, about 4 TB | Bulk copy, then changes only | Bulk copy from 2027-02-08; daily sync of new and changed files | Sync of the last changes | Object counts and total size; checksums of a 1% random sample and of every file changed in the last week; every document a claim names is in the target's inventory |
 | Batch outputs | Produced on Azure, rerun on AWS to compare | Wave 1 parallel runs | — | Byte-for-byte comparison of the payments file and the regulatory extracts |
 
@@ -185,7 +185,7 @@ After acceptance the plan no longer promises a rollback: a defect found later is
 
 # Validation and Acceptance {#sec-validation_and_acceptance}
 
-Each wave is rehearsed once in a test environment with a copy of production data before its window. Acceptance needs the checks of the wave to pass, the claims totals to match every day between the database in Azure and the copy that reverse replication keeps on AWS, and the owner of each workload to sign the acceptance record [@cloudmig-handbook-18-1-4]. The daily totals prove that replication loses nothing. They cannot prove that the claims service calculates correctly on Azure, because the AWS copy receives what Azure wrote. The wave 2 rehearsal covers that: one recorded working day of API requests, writes included, is replayed on both platforms from the same database snapshot [@cloudmig-assumptions]. A calculation that this day does not contain stays unproven, so the claims product owner chooses a day with payments and reserve changes. The handbook warns against skipping the parallel run to protect a date; if a check fails, this plan moves the date [@cloudmig-handbook-18-1-4].
+Each wave is rehearsed once in a test environment with a copy of production data before its window. Acceptance needs the checks of the wave to pass, the claims totals to match every day between the database in Azure and the copy that reverse replication keeps on AWS, and the owner of each workload to sign the acceptance record [@cloudmig-handbook-18-1-4]. The daily totals prove that replication loses nothing. They cannot prove that the claims service calculates correctly on Azure, because the AWS copy receives what Azure wrote. The wave 2 rehearsal covers that: one recorded working day of API requests, writes included, is replayed on both platforms from the same database snapshot [@cloudmig-assumptions]. A calculation that this day does not contain stays unproven, so the claims product owner chooses a day with payments and reserve changes. The handbook warns against skipping the parallel run to protect a date; if a check fails, this plan moves the date [@cloudmig-handbook-18-1].
 
 | Check | When | Pass condition |
 | :--- | :--- | :--- |
@@ -198,7 +198,7 @@ Each wave is rehearsed once in a test environment with a copy of production data
 
 # Decommissioning {#sec-decommissioning}
 
-The AWS workloads of a wave are switched off after its acceptance. The database is the exception: it stays until wave 3 is accepted, because the reporting server reads it. The AWS account closes at the end of June 2027, and closing it ends access to every snapshot in it, so the team first:
+The AWS workloads of a wave are switched off after its acceptance, following the handbook's retirement steps [@cloudmig-handbook-18-1-5]. The database is the exception: it stays until wave 3 is accepted, because the reporting server reads it. The AWS account closes at the end of June 2027, and closing it ends access to every snapshot in it, so the team first:
 
 1. writes a last PostgreSQL dump and a copy of the documents to write-once storage in a separate Azure subscription that the claims team cannot change, and checks both against the source;
 2. exports the account's audit logs for the retention period the group requires;
@@ -209,19 +209,19 @@ The retained copy is deleted on 23 September 2027, 90 days after the last accept
 
 # Risks {#sec-risks}
 
-The risk register lists and scores thirteen risks. The three that shape this plan:
+The risk register lists and scores fourteen risks. The three that shape this plan, with the register's scores (likelihood × impact):
 
-| Risk | Impact | Mitigation |
+| Risk | Score | Mitigation |
 | :--- | :--- | :--- |
-| The copy of the documents takes longer than planned | High | Bulk copy weeks before wave 2; only changes are copied in the window |
-| An undocumented dependency on the reporting server | Medium | Read its connection logs through March, before the readers are told in April |
-| Both estates run longer than six months | High | Each wave has a fixed rollback point and a decision date |
+| R-01 The copy of the documents overruns the window | 3 × 4 = 12 | Bulk copy weeks before wave 2; only changes are copied in the window |
+| R-02 Both estates run longer than six months | 3 × 4 = 12 | Each wave has a fixed rollback point and a decision date |
+| R-04 Claims lost at cut-over | 2 × 5 = 10 | Continuous replication, a schema freeze, a final sync and checksums; residual accepted in writing by 2027-03-12 |
 
 # Communication {#sec-communication}
 
 | Audience | What they hear | When | Channel | Owner |
 | :--- | :--- | :--- | :--- | :--- |
-| Steering committee | Wave status, open high risks, next gate | Weekly; at each go/no-go | Written note and meeting | Programme manager |
+| Steering committee | Wave status, open high risks and risks with impact 5, next gate | Weekly; at each go/no-go | Written note and meeting | Programme manager |
 | Claims handlers | Window dates, what changes for them, who to call | Two weeks before each window, and on the day | Team briefings and e-mail | Head of claims operations |
 | Customers using the portal | Planned maintenance | One week before each wave 2 and 3 window | Portal banner | Claims product owner |
 | Systems reading the reporting server | Switch-off date and replacement | Six weeks before wave 3 | Direct contact with each owner | Claims reporting lead |
@@ -236,6 +236,7 @@ DORA asks a financial entity for an exit strategy for each ICT service that supp
 | Protected boundary | Data formats: PostgreSQL dumps, documents as original files, the API's contract |
 | Export | Quarterly, to storage the group controls outside the provider; first by 2027-09-30 |
 | Tested restore | Yearly, in a temporary account at the named alternative; first by 2027-12-31. Its duration is recorded |
+| Restore test terms | Masked or contracted: the AWS test account is covered by DORA Article 30 terms and the register of information before the first restore [@cloudmig-dora] |
 | Named alternative | AWS eu-west-1, the setup this plan leaves: its deployment scripts, sizes and runbooks are archived with the programme records |
 | Contract terms | Return of data, help during the transition and the period for it, checked in the Azure agreement against DORA Article 30 and Data Act Article 25 before wave 1 (D-03) [@cloudmig-data-act] |
 | Regulatory record | The service and its critical function in the group's register of information; the supervisor informed of the planned use, as DORA Article 28(3) asks |

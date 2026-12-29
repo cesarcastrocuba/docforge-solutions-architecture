@@ -28,9 +28,9 @@ assumptions:
     why: "Costs in a typical range for this size; the saving comes from consolidated contracts and fewer licences."
     status: approved
   - id: one-off-costs
-    value: "migration effort EUR 240,000; a write-once copy of the AWS data (4.6 TB) in a separate Azure subscription for 90 days, about EUR 400; no egress charge, because the bulk copies start after 2027-01-12; at today's list price egress would be about EUR 400"
+    value: "migration effort EUR 240,000; a write-once copy of the AWS data (4.6 TB) in a separate Azure subscription for 90 days, about EUR 400; no egress charge for the switch, made under a Data Act switching request after 2027-01-12; data sent during the parallel run may be charged at cost (Article 34); at today's list price egress for all 4.6 TB would be about EUR 400"
     used_in: [case, tco, risk-register]
-    why: "About 2,000 engineering hours at EUR 120. The Data Act ends switching charges on 2027-01-12. Storage at about EUR 25 per TB a month for three months, plus writes and checks; egress at about EUR 0.09 per GB."
+    why: "About 2,000 engineering hours at EUR 120. The Data Act ends switching charges on 2027-01-12 (Article 29) but allows egress charges at cost for parallel use (Article 34). Storage at about EUR 25 per TB a month for three months, plus writes and checks; egress at about EUR 0.09 per GB."
     status: approved
   - id: cutover-objectives
     value: "cut-over window 4 hours per wave; data loss at cut-over 0 (continuous replication, then a final sync)"
@@ -128,3 +128,8 @@ assumptions:
     used_in: [migration-plan, risk-register]
     why: "Makes the approved 4-hour window and parallel run operable."
     status: approved
+  - id: link-resilience
+    value: "a second path between the clouds, such as an encrypted tunnel over the internet, with a failover tested by 2027-01-20; R-14 scored 2 x 5 before treatment and 1 x 3 after; reversing the move would cost about EUR 240,000 (2,000 hours at EUR 120)"
+    used_in: [risk-register, migration-plan, tco, case]
+    why: "The front end and the batch depend on one link while the service spans two clouds; the reversal cost follows the handbook's request to state the exit cost of a choice."
+    status: proposed

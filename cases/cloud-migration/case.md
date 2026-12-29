@@ -2,9 +2,9 @@
 title: Cloud-to-cloud migration of a claims service
 summary: A merged insurer moves its claims service from AWS to Azure workload by workload, with a five-year business case that shows the extra cost and the exit plan DORA requires.
 source:
-  title: Solutions Architecture Handbook (release v6.0.3)
-  url: https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.0.3/manuscript/chapters/ch18-architecture-evolution-and-economics.qmd
-  section: "18.1.4, 18.2.3, 18.2.4"
+  title: Solutions Architecture Handbook (release v6.14.0)
+  url: https://github.com/cesarcastrocuba/handbook-solutions-architecture/blob/v6.14.0/manuscript/chapters/ch18-architecture-evolution-and-economics.qmd
+  section: "18.1.4, 18.1.5, 18.2.3, 18.2.4"
 ---
 # Cloud-to-cloud migration of a claims service
 
@@ -45,7 +45,8 @@ function that reports to the chief risk officer *(assumed)*.
   insurer renews in July 2027 *(assumed)*; the move should finish before a
   renewal locks in another term. The Data Act (Regulation (EU) 2023/2854, Article 29)
   also helps: from 12 January 2027 a provider may no longer charge a customer for
-  switching, so the bulk copies start after that date.
+  switching, so the bulk copies start after that date. They are made under a
+  switching request. Data sent while both clouds run in parallel may still be charged at cost (Article 34).
 - **Not savings.** Run cost on Azure is lower, but the move costs more than it
   saves within five years. The business case is consolidation and compliance,
   and the board wants that said plainly.
@@ -115,7 +116,11 @@ from January to June 2027, then decommissioning.
 | Claims product owner | The application keeps its behaviour | Signs each workload's acceptance (R) |
 | Programme manager | Waves on their dates, or moved openly | Runs the gates and the risk register (R) |
 | Data team lead | Every claim and document accounted for | Runs replication, copies and checks (R) |
-| Cloud platform lead | A landing zone ready for managed services | Owns the target platform (R) |
+| Cloud platform lead | A landing zone ready for managed services | Owns the target platform and the private link (R) |
+| Claims platform team lead | Workloads that run and perform on the target | Leads the replatforming, the schema check and the load test (R) |
+| Claims reporting lead | Every report still produced after wave 3 | Finds each reader of the reporting server and its replacement (R) |
+| Group security lead | The group baseline on the new estate | Signs the security gate before each wave (A) |
+| Claims test team | Handlers' journeys still work after each switch | Runs the smoke tests in each window (R) |
 | Solutions architect | A plan that reduces risk wave by wave | Writes the documents (R) |
 | Finance business partner | A business case the board can defend | Consulted on the TCO (C) |
 | Internal audit | Evidence that the finding is closed | Informed (I) |
@@ -233,7 +238,8 @@ the risk register before wave 1; a go/no-go before every wave.
 - The rehosted front end keeps its manual patching, recorded as technical debt
   to revisit after wave 3.
 - Between waves 2 and 3 the front end on AWS calls the API in Azure, so every page
-  depends on the private link for two months.
+  depends on the private link for two months. A second path with a tested failover
+  treats that risk (R-14).
 
 ## What happened next
 
@@ -283,8 +289,8 @@ the same name in each.
 
 ## Provenance
 
-Derived from Sections 18.1.1, 18.1.4, 18.2.3 and 18.2.4 of the *Solutions
-Architecture Handbook* by Franz César Castro Cuba, release v6.0.3, under CC BY-SA
+Derived from Sections 18.1 (with 18.1.1, 18.1.4 and 18.1.5), 18.2.3 and 18.2.4 of the *Solutions
+Architecture Handbook* by Franz César Castro Cuba, release v6.14.0, under CC BY-SA
 4.0. The handbook gives the method, not this scenario: Norvane Insurance Group, its
 people and every figure are fictitious and listed in `assumptions.yaml`.
 

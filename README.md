@@ -67,9 +67,10 @@ reads the same way in every case.
 
 The cases are derived from Appendix A and chapters 18 and 19 of the *Solutions
 Architecture Handbook* by Franz César Castro Cuba, under CC BY-SA 4.0. Six cases
-were written from release v6.0.3 and the knowledge assistant from v6.2.0; the
-citations keep pointing to those releases. Each `case.md` names the sections it
-comes from, and every document cites them.
+were written from release v6.0.3 and the knowledge assistant from v6.2.0. All seven
+were checked again against release v6.14.0 on 29 December 2026, and the citations
+point to it. Each `case.md` names the sections it comes from, and every document
+cites them.
 
 The dates inside a case belong to its story: a brief, the documents in the order
 an architect would write them, and in most cases what happened next. They are not
