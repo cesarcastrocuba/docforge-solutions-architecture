@@ -92,22 +92,22 @@ assumptions:
     value: "first export by 2027-09-30, first restore by 2027-12-31 in a temporary account on AWS eu-west-1; effort about 2,000 hours and six months; three triggers; owner head of claims IT, approver chief risk officer"
     used_in: [case, migration-plan, risk-register, deck]
     why: "An exit strategy needs a place, a date and an owner; the effort is taken from this migration until it is measured."
-    status: proposed
+    status: approved
   - id: committee-decision
     value: "on 2026-12-10 the steering committee approves the plan and the budget; the chief risk officer signs the yearly restore test; a slip of wave 2 extends AWS month by month"
     used_in: [case]
     why: "Closes two open questions of the brief."
-    status: proposed
+    status: approved
   - id: api-replay
     value: "in the wave 2 rehearsal one recorded working day of API requests, writes included, is replayed on AWS and on Azure from the same database snapshot; answers and resulting claims are equal except for generated identifiers and times"
     used_in: [case, migration-plan]
     why: "Daily totals compare a database with its replica, so they cannot show that the service calculates the same on Azure."
-    status: proposed
+    status: approved
   - id: pilot-result
     value: "on 2027-01-26, the third night, the regulatory extract from Azure differs from the AWS one in the order of its rows, because the container image has another locale; fixed on 2027-01-27, 20 identical nights by 2027-02-16; wave 1 accepted on 2027-02-26"
     used_in: [case]
     why: "Shows the pilot finding a defect while it is cheap."
-    status: proposed
+    status: approved
   - id: exit-plan-cost
     value: "EUR 12,000 a year for the exit plan (quarterly exports and one restore test outside the provider), in either scenario"
     used_in: [tco]
@@ -132,4 +132,4 @@ assumptions:
     value: "a second path between the clouds, such as an encrypted tunnel over the internet, with a failover tested by 2027-01-20; R-14 scored 2 x 5 before treatment and 1 x 3 after; reversing the move would cost about EUR 240,000 (2,000 hours at EUR 120)"
     used_in: [risk-register, migration-plan, tco, case]
     why: "The front end and the batch depend on one link while the service spans two clouds; the reversal cost follows the handbook's request to state the exit cost of a choice."
-    status: proposed
+    status: approved
