@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540.0 232.0" width="540.0pt" height="232.0pt" role="img">
+<title>Diagram</title>
+<desc>Staff ask the answer service, which gets their groups from the identity provider, retrieves only permitted chunks from the index, sends passages to the managed model, checks every candidate document against the repositories before the prompt and escalates to the expert desks. Ingestion keeps the index in step with the repositories.</desc>
+<g font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+<line x1="166.0" y1="50.0" x2="190.0" y2="50.0" stroke="#707070" stroke-width="1"/>
+<polygon points="190.0,50.0 182.0,54.0 182.0,46.0" fill="#707070"/>
+<line x1="350.0" y1="52.0" x2="374.0" y2="52.0" stroke="#707070" stroke-width="1"/>
+<polygon points="374.0,52.0 366.0,56.0 366.0,48.0" fill="#707070"/>
+<line x1="270.0" y1="106.0" x2="270.0" y2="126.0" stroke="#707070" stroke-width="1"/>
+<polygon points="270.0,126.0 266.0,118.0 274.0,118.0" fill="#707070"/>
+<polyline points="350.0,60.0 358.0,60.0 358.0,172.0 374.0,172.0" fill="none" stroke="#707070" stroke-width="1"/>
+<polygon points="374.0,172.0 366.0,176.0 366.0,168.0" fill="#707070"/>
+<polyline points="190.0,58.0 174.0,58.0 174.0,176.0 166.0,176.0" fill="none" stroke="#707070" stroke-width="1"/>
+<polygon points="166.0,176.0 174.0,172.0 174.0,180.0" fill="#707070"/>
+<line x1="374.0" y1="180.0" x2="350.0" y2="180.0" stroke="#707070" stroke-width="1"/>
+<polygon points="350.0,180.0 358.0,176.0 358.0,184.0" fill="#707070"/>
+<rect x="6.0" y="34.0" width="160.0" height="72.0" rx="6" ry="6" fill="#08427B" stroke="#08427B" stroke-width="1"/>
+<text x="86.0" y="62.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Staff</text>
+<text x="86.0" y="74.6" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Person]</text>
+<text x="86.0" y="85.9" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Claims, underwriting</text>
+<rect x="190.0" y="6.0" width="160.0" height="100.0" rx="6" ry="6" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<text x="270.0" y="48.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Answer service</text>
+<text x="270.0" y="60.6" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Container: Containers]</text>
+<text x="270.0" y="71.9" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Filters, checks</text>
+<rect x="374.0" y="6.0" width="160.0" height="100.0" rx="6" ry="6" fill="#999999" stroke="#999999" stroke-width="1"/>
+<text x="454.0" y="48.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Managed model</text>
+<text x="454.0" y="60.6" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Software System]</text>
+<text x="454.0" y="71.9" font-size="9.0" text-anchor="middle" fill="#FFFFFF">EU region</text>
+<rect x="6.0" y="126.0" width="160.0" height="100.0" rx="6" ry="6" fill="#999999" stroke="#999999" stroke-width="1"/>
+<text x="86.0" y="168.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Expert desks</text>
+<text x="86.0" y="180.6" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Software System]</text>
+<text x="86.0" y="191.9" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Escalations</text>
+<path d="M 190.0,138.0 L 190.0,214.0 A 80.0,12.0 0 0 0 350.0,214.0 L 350.0,138.0 Z" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<ellipse cx="270.0" cy="138.0" rx="80.0" ry="12.0" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<text x="270.0" y="168.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Retrieval index</text>
+<text x="270.0" y="180.6" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Database: Hybrid search]</text>
+<text x="270.0" y="191.9" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Access groups</text>
+<rect x="374.0" y="126.0" width="160.0" height="100.0" rx="6" ry="6" fill="#999999" stroke="#999999" stroke-width="1"/>
+<text x="454.0" y="168.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Repositories</text>
+<text x="454.0" y="180.6" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Software System]</text>
+<text x="454.0" y="191.9" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Five sources</text>
+<circle cx="86.0" cy="20.0" r="14.0" fill="#08427B" stroke="#08427B" stroke-width="1"/>
+</g>
+</svg>
